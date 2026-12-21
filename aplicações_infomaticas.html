@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WaveLab Telecom & Jogos — Wi-Fi, Dados Binários, Osciloscópio & Motor 2D (OP3)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --border: #374151;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --pink: #f43f5e;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 20px;
+      margin-bottom: 16px;
+    }
+
+    header h1 { font-size: 1.3rem; color: var(--accent); }
+    header p { font-size: 0.88rem; color: var(--muted); }
+
+    .tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 920px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    canvas {
+      width: 100%;
+      background: #060a14;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      display: block;
+    }
+
+    input[type="text"], select {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .formula-box {
+      background: #060a14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px;
+      text-align: center;
+      font-family: 'Consolas', monospace;
+      font-size: 0.98rem;
+      margin: 10px 0;
+      color: var(--accent);
+    }
+
+    .slider-group { margin-bottom: 13px; }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+    }
+    .slider-header span.tag { font-weight: 700; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .metric {
+      background: var(--panel-2);
+      padding: 8px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .metric .label { font-size: 0.72rem; color: var(--muted); }
+    .metric .val { font-size: 0.94rem; font-weight: 700; color: #fff; margin-top: 2px; }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+    button.action {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.84rem;
+      transition: opacity 0.2s;
+    }
+    button.action:hover { opacity: 0.9; }
+    .btn-secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary.active-mode { border-color: var(--accent); background: rgba(56, 189, 248, 0.2); color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-amber { background: var(--amber); color: #0f172a; }
+    .btn-purple { background: var(--purple); color: #fff; }
+
+    /* CHIPS DE BITS */
+    .bit-strip {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .bit-btn {
+      background: var(--panel-2);
+      border: 2px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 8px 4px;
+      font-family: 'Consolas', monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .bit-btn.bit-one {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    /* CODE SNIPPET BOX */
+    .code-box {
+      background: #060a14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: 'Consolas', monospace;
+      font-size: 0.8rem;
+      color: #e2e8f0;
+      overflow-x: auto;
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+    .kw { color: #c084fc; }
+    .fn { color: #38bdf8; }
+    .num { color: #fbbf24; }
+    .cm { color: #64748b; }
+
+    /* TOGGLES DE MECÂNICAS DO JOGO */
+    .mech-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .mech-item {
+      background: #060a14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .mech-item label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .mech-formula {
+      font-family: 'Consolas', monospace;
+      font-size: 0.78rem;
+      color: var(--amber);
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>WaveLab Telecom & Jogos — Funções Periódicas na Informática (OP3)</h1>
+      <p>App 2: 1. Wi-Fi (2.4 vs 5 GHz) • 2. Modulação de Bits (1 e 0) • 3. Osciloscópio & Parâmetro d • 4. Motor de Jogos 2D</p>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('wifi', this)">1. Wi-Fi: 2.4 GHz vs 5 GHz (GEI)</button>
+    <button class="tab-btn" onclick="switchTab('modem', this)">2. Enviar Bits (1 e 0) por Ondas</button>
+    <button class="tab-btn" onclick="switchTab('scope', this)">3. Osciloscópio & Desafio f(x) = a·sin(bx+c)+d</button>
+    <button class="tab-btn" onclick="switchTab('game', this)">4. Motor de Jogos 2D (PSI)</button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 1: WI-FI 2.4 GHz VS 5 GHz (FREQUÊNCIA b vs ALCANCE / PAREDES)      -->
+  <!-- ===================================================================== -->
+  <div id="tab-wifi" class="tab-content active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>
+          <span>Propagação do Sinal Wi-Fi Através de Paredes</span>
+          <div style="display:flex; gap:6px;">
+            <button id="btnWifi24" class="action btn-secondary active-mode" onclick="setWifiBand(2.4)">📶 Banda 2.4 GHz</button>
+            <button id="btnWifi5" class="action btn-secondary" onclick="setWifiBand(5)">⚡ Banda 5 GHz</button>
+          </div>
+        </h2>
+        <canvas id="wifiCanvas" width="660" height="310"></canvas>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="label">Frequência (b)</div>
+            <div class="val" id="mWifiFreq" style="color: var(--accent);">2.4 GHz</div>
+          </div>
+          <div class="metric">
+            <div class="label">Velocidade Máx.</div>
+            <div class="val" id="mWifiSpeed" style="color: var(--green);">~150 Mbps</div>
+          </div>
+          <div class="metric">
+            <div class="label">Sinal no Telemóvel</div>
+            <div class="val" id="mWifiSignal" style="color: var(--amber);">72% (Bom)</div>
+          </div>
+          <div class="metric">
+            <div class="label">Estado da Ligação</div>
+            <div class="val" id="mWifiStatus">Estável</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>O Dilema das Redes: Frequência (b) vs. Amplitude (a)</h2>
+        <p style="font-size: 0.84rem; color: var(--muted);">
+          No modelo <strong>y(x) = a(x)·sin(b·x)</strong>, a frequência <strong>b</strong> define quantos dados cabem por segundo, enquanto a amplitude <strong>a</strong> representa a potência do sinal que chega ao teu dispositivo.
+        </p>
+
+        <div class="formula-box" id="wifiFormula" style="font-size: 0.92rem;">
+          Sinal(x) = a(x)·sin(2.4·x) — Ciclos largos, atravessa bem obstáculos
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="tag" style="color: var(--amber);">Número de Paredes de Betão entre o Router e o PC</span>
+            <span id="valWifiWalls">1 parede</span>
+          </div>
+          <input type="range" id="sliderWifiWalls" min="0" max="4" step="1" value="1" oninput="drawWifiCanvas()" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="tag" style="color: var(--accent);">Distância ao Router (metros)</span>
+            <span id="valWifiDist">12 m</span>
+          </div>
+          <input type="range" id="sliderWifiDist" min="2" max="25" step="1" value="12" oninput="drawWifiCanvas()" />
+        </div>
+
+        <div style="background: var(--panel-2); padding: 12px; border-radius: 8px; font-size: 0.84rem; color: #e2e8f0; margin-top: 12px;">
+          <strong>Experimenta na aula (11.º GEI):</strong><br/>
+          1. Coloca <strong>3 paredes</strong> e alterna entre <strong>2.4 GHz</strong> e <strong>5 GHz</strong>.<br/>
+          2. Repara que nos <strong>5 GHz</strong> as ondas estão muito apertadas (<strong>b grande</strong> = mais dados por segundo), mas cada parede corta drasticamente a altura da onda (<strong>amplitude a</strong> cai quase a zero!).<br/>
+          3. Nos <strong>2.4 GHz</strong> o período é maior, mas a onda contorna e atravessa as paredes sem perder tanta amplitude.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 2: MODULAÇÃO DIGITAL (ENVIAR BITS 1 E 0 POR ONDAS)                -->
+  <!-- ===================================================================== -->
+  <div id="tab-modem" class="tab-content">
+    <div class="grid-2">
+      <div class="card">
+        <h2>
+          <span>Como o Wi-Fi / Fibra / 5G Transmite 1s e 0s</span>
+          <span id="modemByteTag" style="font-size:0.84rem; color:var(--amber); font-family:Consolas,monospace;">Byte: 01000001 ('A')</span>
+        </h2>
+        <canvas id="modemCanvas" width="660" height="310"></canvas>
+
+        <div style="margin-top: 10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; color:var(--muted);">
+            <span>Clica nos bits abaixo para alternar entre <strong>0</strong> e <strong>1</strong>:</span>
+            <span>ASCII = <strong id="asciiPreview" style="color:var(--green);">'A' (65)</strong></span>
+          </div>
+          <div class="bit-strip" id="bitStrip"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Escolhe a Técnica de Modulação (a, b ou c)</h2>
+        <p style="font-size: 0.84rem; color: var(--muted);">
+          Um cabo de rede ou antena não envia "números" — envia uma <strong>onda sinusoidal</strong>. Para distinguir um <strong>1</strong> de um <strong>0</strong>, o transmissor muda um dos parâmetros da função <strong>a·sin(bx + c)</strong>:
+        </p>
+
+        <div class="btn-row" style="margin-top: 12px;">
+          <button id="modASK" class="action btn-secondary active-mode" style="flex:1;" onclick="setModMode('ASK')">
+            1. Mudar Amplitude (a)<br/><span style="font-size:0.72rem; font-weight:400;">ASK (Onda alta = 1, baixa = 0)</span>
+          </button>
+          <button id="modFSK" class="action btn-secondary" style="flex:1;" onclick="setModMode('FSK')">
+            2. Mudar Frequência (b)<br/><span style="font-size:0.72rem; font-weight:400;">FSK (Rápida = 1, Lenta = 0)</span>
+          </button>
+          <button id="modPSK" class="action btn-secondary" style="flex:1;" onclick="setModMode('PSK')">
+            3. Mudar Fase (c = π)<br/><span style="font-size:0.72rem; font-weight:400;">PSK (Inverte onda = 1)</span>
+          </button>
+        </div>
+
+        <div class="formula-box" id="modemFormula" style="font-size: 0.9rem; margin-top: 12px;">
+          Bit 0 → 0.3·sin(2x) &nbsp;|&nbsp; Bit 1 → 1.5·sin(2x)
+        </div>
+
+        <div style="margin-top: 12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <label style="font-size:0.84rem; font-weight:600;">Converter letra para 8 bits:</label>
+          <input type="text" id="asciiInput" value="A" maxlength="1" style="width:55px; text-align:center; font-weight:bold; font-size:1rem;" oninput="onAsciiCharInput()" />
+          <button class="action btn-secondary" onclick="randomBits()">🎲 Bits Aleatórios</button>
+        </div>
+
+        <div style="background: var(--panel-2); padding: 12px; border-radius: 8px; font-size: 0.84rem; color: #e2e8f0; margin-top: 12px;">
+          <strong>Ligação direta ao Manual (OP3):</strong><br/>
+          • <strong>ASK:</strong> Usa o parâmetro <strong>a</strong> (Amplitude).<br/>
+          • <strong>FSK:</strong> Usa o parâmetro <strong>b</strong> (Frequência / Período) — usado em Bluetooth e rádio.<br/>
+          • <strong>PSK:</strong> Usa o parâmetro <strong>c = π</strong> (Deslocamento horizontal / inversão) — base do <strong>Wi-Fi moderno (QAM)</strong> e <strong>5G</strong>!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 3: OSCILOSCÓPIO & PARÂMETRO d (EXERCÍCIO INTERATIVO TIPO Q.35)     -->
+  <!-- ===================================================================== -->
+  <div id="tab-scope" class="tab-content">
+    <div class="grid-2">
+      <div class="card">
+        <h2>
+          <span>Osciloscópio Digital — Modo Engenharia & Desafio</span>
+          <div style="display:flex; gap:6px;">
+            <button id="btnScopeFree" class="action btn-secondary active-mode" onclick="setScopeMode('free')">🔬 Modo Livre</button>
+            <button id="btnScopeChallenge" class="action btn-amber" onclick="setScopeMode('challenge')">🎯 Desafio: Clonar Sinal</button>
+          </div>
+        </h2>
+        <canvas id="scopeCanvas" width="660" height="310"></canvas>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="label">Contradomínio [d−a, d+a]</div>
+            <div class="val" id="mScopeRange" style="color: var(--accent);">[-1.0, 1.0] V</div>
+          </div>
+          <div class="metric">
+            <div class="label">Período (P₀ = 2π/b)</div>
+            <div class="val" id="mScopePeriod" style="color: var(--green);">2.00π</div>
+          </div>
+          <div class="metric">
+            <div class="label">Tensão Média (Offset d)</div>
+            <div class="val" id="mScopeOffset" style="color: var(--purple);">0.0 V</div>
+          </div>
+          <div class="metric">
+            <div class="label">Estado do Desafio</div>
+            <div class="val" id="mScopeMatch" style="color: var(--muted);">Modo Livre</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Os 4 Parâmetros: f(x) = a·sin(bx + c) + d</h2>
+        <div class="formula-box" id="scopeFormula" style="font-size: 0.96rem;">
+          f(x) = 1.0·sin(1.0x + 0.00) + 0.0
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="tag" style="color: var(--accent);">a — Amplitude (Tensão de pico AC)</span>
+            <span id="valScopeA">1.0 V</span>
+          </div>
+          <input type="range" id="sliderScopeA" min="0.5" max="2.5" step="0.5" value="1.0" oninput="updateScope()" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="tag" style="color: var(--green);">b — Frequência Angular (Aperta / Alarga)</span>
+            <span id="valScopeB">1.0</span>
+          </div>
+          <input type="range" id="sliderScopeB" min="0.5" max="3.0" step="0.5" value="1.0" oninput="updateScope()" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="tag" style="color: var(--pink);">c — Fase (Desloca para a Esquerda / Direita)</span>
+            <span id="valScopeC">0.00 rad</span>
+          </div>
+          <input type="range" id="sliderScopeC" min="0" max="4.71" step="1.57" value="0" oninput="updateScope()" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="tag" style="color: var(--purple);">d — Deslocamento Vertical (Tensão DC / Eixo Médio)</span>
+            <span id="valScopeD">0.0 V</span>
+          </div>
+          <input type="range" id="sliderScopeD" min="-2.0" max="2.5" step="0.5" value="0.0" oninput="updateScope()" />
+        </div>
+
+        <div id="challengePanel" style="display:none; background: rgba(245, 158, 11, 0.12); border: 1px solid var(--amber); padding: 10px; border-radius: 8px; font-size: 0.84rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="color: var(--amber);">🎯 Missão: Sobrepõe a linha azul à onda tracejada amarela!</strong>
+            <button class="action btn-amber" style="padding:4px 8px; font-size:0.78rem;" onclick="newScopeChallenge()">Novo Sinal</button>
+          </div>
+          <p id="challengeHint" style="margin-top:4px; color:#e2e8f0;">Dica: Olha primeiro para o máximo e mínimo para descobrir <strong>d</strong> e <strong>a</strong>!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 4: MOTOR DE JOGOS 2D (11.º PSI — Math.sin e Math.cos NA PRÁTICA)  -->
+  <!-- ===================================================================== -->
+  <div id="tab-game" class="tab-content">
+    <div class="grid-2">
+      <div class="card">
+        <h2>
+          <span>Arena 2D — Usa Setas / WASD para Mover e Espaço para Disparar</span>
+          <button class="action btn-secondary" onclick="resetGame()">🔄 Reiniciar Arena</button>
+        </h2>
+        <canvas id="gameCanvas" width="660" height="360"></canvas>
+        <div class="btn-row" style="justify-content:space-between;">
+          <span style="font-size:0.82rem; color:var(--muted);">Teclas: <strong>W A S D</strong> ou <strong>Setas</strong> (mover) • <strong>Espaço</strong> (disparar)</span>
+          <span id="gameScore" style="font-weight:700; color:var(--amber);">Moedas recolhidas: 0</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Código Real por Trás de Cada Objeto (JavaScript / C#)</h2>
+        <p style="font-size: 0.83rem; color: var(--muted);">
+          Liga ou desliga cada mecânica e vê a linha de código exata que os programadores usam nos motores de jogos:
+        </p>
+
+        <div class="mech-list">
+          <div class="mech-item">
+            <label><input type="checkbox" id="chkCoinFloat" checked /> 🪙 Moedas a Flutuar (Idle)</label>
+            <span class="mech-formula">y = y0 + 18 * sin(4 * t)</span>
+          </div>
+          <div class="mech-item">
+            <label><input type="checkbox" id="chkPlatform" checked /> 🟩 Plataforma Móvel Horizontal</label>
+            <span class="mech-formula">x = x0 + 110 * sin(1.5 * t)</span>
+          </div>
+          <div class="mech-item">
+            <label><input type="checkbox" id="chkEnemy" checked /> 👾 Drone Inimigo (Onda)</label>
+            <span class="mech-formula">y = 180 + 95 * sin(2.5 * t)</span>
+          </div>
+          <div class="mech-item">
+            <label><input type="checkbox" id="chkRadar" checked /> 📡 Radar Giratório (Círculo)</label>
+            <span class="mech-formula">x = r·cos(α), y = r·sin(α)</span>
+          </div>
+        </div>
+
+        <div class="slider-group" style="margin-top: 12px;">
+          <div class="slider-header">
+            <span class="tag" style="color: var(--accent);">Ângulo de Tiro da Nave (α)</span>
+            <span id="valShipAngle">0° (0.00 rad)</span>
+          </div>
+          <input type="range" id="sliderShipAngle" min="0" max="360" step="5" value="0" oninput="updateShipAngle()" />
+        </div>
+
+        <div class="code-box" id="gameCodeBox">
+<span class="cm">// Movimento da bala na direção do ângulo α (em radianos!):</span>
+<span class="kw">const</span> rad = angleDeg * Math.PI / <span class="num">180</span>;
+bullet.vx = speed * Math.<span class="fn">cos</span>(rad); <span class="cm">// Eixo X (Adjacente)</span>
+bullet.vy = speed * Math.<span class="fn">sin</span>(rad); <span class="cm">// Eixo Y (Oposto)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // NAVEGAÇÃO ENTRE SEPARADORES
+  // =========================================================================
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    btn.classList.add('active');
+
+    if (tabId === 'wifi') drawWifiCanvas();
+    if (tabId === 'modem') drawModemCanvas();
+    if (tabId === 'scope') updateScope();
+  }
+
+  function drawGrid(ctx, w, h, scaleY) {
+    ctx.clearRect(0, 0, w, h);
+    const midY = h / 2;
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= w; x += 40) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = midY % scaleY; y <= h; y += scaleY) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
+  }
+
+  // =========================================================================
+  // TAB 1: WI-FI 2.4 GHz VS 5 GHz
+  // =========================================================================
+  let wifiBand = 2.4;
+  let wifiAnimPhase = 0;
+
+  function setWifiBand(band) {
+    wifiBand = band;
+    document.getElementById('btnWifi24').classList.toggle('active-mode', band === 2.4);
+    document.getElementById('btnWifi5').classList.toggle('active-mode', band === 5);
+    drawWifiCanvas();
+  }
+
+  function drawWifiCanvas() {
+    const walls = parseInt(document.getElementById('sliderWifiWalls').value, 10);
+    const dist = parseInt(document.getElementById('sliderWifiDist').value, 10);
+
+    document.getElementById('valWifiWalls').textContent = walls === 1 ? '1 parede' : `${walls} paredes`;
+    document.getElementById('valWifiDist').textContent = `${dist} m`;
+
+    const is5G = wifiBand === 5;
+    const freqFactor = is5G ? 5.2 : 2.2;
+    const wallLoss = is5G ? 0.52 : 0.78;
+    const distLoss = is5G ? 0.032 : 0.015;
+
+    document.getElementById('mWifiFreq').textContent = is5G ? '5.0 GHz (b alto)' : '2.4 GHz (b baixo)';
+    document.getElementById('mWifiSpeed').textContent = is5G ? '~866 Mbps' : '~150 Mbps';
+    document.getElementById('wifiFormula').textContent = is5G
+      ? `Sinal(x) = a(x)·sin(5.0·x) — Ciclos 2× mais apertados (+ dados, - alcance)`
+      : `Sinal(x) = a(x)·sin(2.4·x) — Ciclos largos (- dados, + penetração)`;
+
+    const canvas = document.getElementById('wifiCanvas');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const midY = h / 2;
+
+    drawGrid(ctx, w, h, 45);
+
+    const startX = 65;
+    const phoneX = startX + (dist / 25) * (w - 130);
+
+    // Posições das paredes entre o router e o telemóvel
+    const wallPositions = [];
+    for (let i = 1; i <= walls; i++) {
+      wallPositions.push(startX + (i / (walls + 1)) * (phoneX - startX));
+    }
+
+    // Desenhar paredes
+    wallPositions.forEach(wx => {
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.fillRect(wx - 6, 30, 12, h - 60);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(wx - 6, 30, 12, h - 60);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '11px sans-serif';
+      ctx.fillText('Parede', wx - 18, 22);
+    });
+
+    // Desenhar onda até ao telemóvel
+    let finalAmp = 1.0;
+    ctx.strokeStyle = is5G ? '#a855f7' : '#38bdf8';
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+
+    for (let px = startX; px <= phoneX; px++) {
+      const normDist = (px - startX) / (w - 130);
+      let amp = Math.max(0.05, 1.0 - normDist * (distLoss * 25));
+      wallPositions.forEach(wx => {
+        if (px > wx) amp *= wallLoss;
+      });
+      if (px === Math.floor(phoneX)) finalAmp = amp;
+
+      const x = (px - startX) * 0.055;
+      const y = amp * 95 * Math.sin(freqFactor * x - wifiAnimPhase);
+      const py = midY - y;
+      px === startX ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Ícone do Router
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.fillRect(18, midY - 22, 42, 44);
+    ctx.strokeRect(18, midY - 22, 42, 44);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillText('Router', 22, midY + 4);
+
+    // Ícone do Telemóvel
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = '#10b981';
+    ctx.fillRect(phoneX, midY - 24, 34, 48);
+    ctx.strokeRect(phoneX, midY - 24, 34, 48);
+    ctx.fillStyle = '#10b981';
+    ctx.fillText('PC', phoneX + 9, midY + 4);
+
+    const pct = Math.min(100, Math.round(finalAmp * 100));
+    const sigEl = document.getElementById('mWifiSignal');
+    const stEl = document.getElementById('mWifiStatus');
+    sigEl.textContent = `${pct}%`;
+
+    if (pct >= 50) {
+      sigEl.style.color = '#10b981';
+      stEl.textContent = 'Excelente';
+      stEl.style.color = '#10b981';
+    } else if (pct >= 20) {
+      sigEl.style.color = '#f59e0b';
+      stEl.textContent = 'Fraco (Lento)';
+      stEl.style.color = '#f59e0b';
+    } else {
+      sigEl.style.color = '#f43f5e';
+      stEl.textContent = 'Sem Rede!';
+      stEl.style.color = '#f43f5e';
+    }
+  }
+
+  function animateWifiLoop() {
+    wifiAnimPhase += 0.08;
+    if (document.getElementById('tab-wifi').classList.contains('active')) {
+      drawWifiCanvas();
+    }
+    requestAnimationFrame(animateWifiLoop);
+  }
+
+  // =========================================================================
+  // TAB 2: MODULAÇÃO DE BITS (1 e 0)
+  // =========================================================================
+  let bits = [0, 1, 0, 0, 0, 0, 0, 1]; // 'A' = 65
+  let modMode = 'ASK';
+
+  function initModemUI() {
+    const strip = document.getElementById('bitStrip');
+    strip.innerHTML = '';
+    bits.forEach((b, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'bit-btn' + (b === 1 ? ' bit-one' : '');
+      btn.id = 'bitBtn_' + idx;
+      btn.textContent = b;
+      btn.onclick = () => {
+        bits[idx] = bits[idx] === 1 ? 0 : 1;
+        updateModemLabels();
+        drawModemCanvas();
+      };
+      strip.appendChild(btn);
+    });
+    updateModemLabels();
+  }
+
+  function updateModemLabels() {
+    bits.forEach((b, idx) => {
+      const btn = document.getElementById('bitBtn_' + idx);
+      if (btn) {
+        btn.textContent = b;
+        btn.classList.toggle('bit-one', b === 1);
+      }
+    });
+    const binStr = bits.join('');
+    const code = parseInt(binStr, 2);
+    const ch = (code >= 32 && code <= 126) ? `'${String.fromCharCode(code)}'` : 'Controlo';
+    document.getElementById('modemByteTag').textContent = `Byte: ${binStr}`;
+    document.getElementById('asciiPreview').textContent = `${ch} (${code})`;
+  }
+
+  function onAsciiCharInput() {
+    const val = document.getElementById('asciiInput').value;
+    if (!val) return;
+    const code = val.charCodeAt(0);
+    const bin = code.toString(2).padStart(8, '0').slice(-8);
+    bits = bin.split('').map(Number);
+    updateModemLabels();
+    drawModemCanvas();
+  }
+
+  function randomBits() {
+    bits = bits.map(() => (Math.random() > 0.5 ? 1 : 0));
+    updateModemLabels();
+    drawModemCanvas();
+  }
+
+  function setModMode(mode) {
+    modMode = mode;
+    ['ASK', 'FSK', 'PSK'].forEach(m => {
+      document.getElementById('mod' + m).classList.toggle('active-mode', m === mode);
+    });
+    if (mode === 'ASK') {
+      document.getElementById('modemFormula').textContent = 'Bit 0 → 0.3·sin(2x)  |  Bit 1 → 1.5·sin(2x)  [Muda Amplitude a]';
+    } else if (mode === 'FSK') {
+      document.getElementById('modemFormula').textContent = 'Bit 0 → sin(1.5x)  |  Bit 1 → sin(4.5x)  [Muda Frequência b]';
+    } else {
+      document.getElementById('modemFormula').textContent = 'Bit 0 → sin(2x)  |  Bit 1 → sin(2x + π)  [Inverte Fase c]';
+    }
+    drawModemCanvas();
+  }
+
+  function drawModemCanvas() {
+    const canvas = document.getElementById('modemCanvas');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const midY = h / 2;
+    const scaleY = 65;
+
+    drawGrid(ctx, w, h, scaleY);
+
+    const bitW = w / 8;
+
+    bits.forEach((bit, idx) => {
+      const x0 = idx * bitW;
+
+      // Fundo destacado para bit 1
+      if (bit === 1) {
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
+        ctx.fillRect(x0, 0, bitW, h);
+      }
+
+      // Divisória vertical do bit
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0, h); ctx.stroke();
+
+      // Etiqueta 0 ou 1 no topo
+      ctx.fillStyle = bit === 1 ? '#10b981' : '#94a3b8';
+      ctx.font = 'bold 16px Consolas, monospace';
+      ctx.fillText(bit.toString(), x0 + bitW / 2 - 5, 24);
+
+      // Desenhar onda correspondente ao bit
+      ctx.strokeStyle = bit === 1 ? '#10b981' : '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+
+      for (let lx = 0; lx <= bitW; lx++) {
+        const px = x0 + lx;
+        const u = (lx / bitW) * (2 * Math.PI); // 1 ciclo base por bit
+        let y = 0;
+
+        if (modMode === 'ASK') {
+          const amp = bit === 1 ? 1.45 : 0.3;
+          y = amp * Math.sin(u);
+        } else if (modMode === 'FSK') {
+          const freq = bit === 1 ? 3 : 1;
+          y = 1.1 * Math.sin(freq * u);
+        } else {
+          const phase = bit === 1 ? Math.PI : 0;
+          y = 1.1 * Math.sin(u + phase);
+        }
+
+        const py = midY - y * scaleY;
+        lx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    });
+  }
+
+  // =========================================================================
+  // TAB 3: OSCILOSCÓPIO & PARÂMETRO d (DESAFIO CLONAR SINAL)
+  // =========================================================================
+  let scopeMode = 'free';
+  let targetParams = { a: 1.5, b: 2.0, c: 0, d: 1.0 };
+
+  function setScopeMode(mode) {
+    scopeMode = mode;
+    document.getElementById('btnScopeFree').classList.toggle('active-mode', mode === 'free');
+    document.getElementById('btnScopeChallenge').classList.toggle('active-mode', mode === 'challenge');
+    document.getElementById('challengePanel').style.display = mode === 'challenge' ? 'block' : 'none';
+    if (mode === 'challenge') newScopeChallenge();
+    else updateScope();
+  }
+
+  function newScopeChallenge() {
+    const aOpts = [0.5, 1.0, 1.5, 2.0];
+    const bOpts = [0.5, 1.0, 1.5, 2.0, 2.5];
+    const cOpts = [0, 1.57, 3.14];
+    const dOpts = [-1.5, -1.0, -0.5, 0.5, 1.0, 1.5, 2.0];
+
+    targetParams = {
+      a: aOpts[Math.floor(Math.random() * aOpts.length)],
+      b: bOpts[Math.floor(Math.random() * bOpts.length)],
+      c: cOpts[Math.floor(Math.random() * cOpts.length)],
+      d: dOpts[Math.floor(Math.random() * dOpts.length)]
+    };
+
+    const yMin = (targetParams.d - targetParams.a).toFixed(1);
+    const yMax = (targetParams.d + targetParams.a).toFixed(1);
+    document.getElementById('challengeHint').innerHTML =
+      `Alvo: Máximo = <strong>${yMax} V</strong>, Mínimo = <strong>${yMin} V</strong>. Descobre o eixo médio <strong>d = (Máx + Mín)/2</strong> e a amplitude <strong>a = (Máx − Mín)/2</strong>!`;
+    updateScope();
+  }
+
+  function updateScope() {
+    const a = parseFloat(document.getElementById('sliderScopeA').value);
+    const b = parseFloat(document.getElementById('sliderScopeB').value);
+    const c = parseFloat(document.getElementById('sliderScopeC').value);
+    const d = parseFloat(document.getElementById('sliderScopeD').value);
+
+    document.getElementById('valScopeA').textContent = `${a.toFixed(1)} V`;
+    document.getElementById('valScopeB').textContent = b.toFixed(1);
+    document.getElementById('valScopeC').textContent = `${c.toFixed(2)} rad`;
+    document.getElementById('valScopeD').textContent = `${d.toFixed(1)} V`;
+
+    const signD = d >= 0 ? `+ ${d.toFixed(1)}` : `− ${Math.abs(d).toFixed(1)}`;
+    document.getElementById('scopeFormula').textContent =
+      `f(x) = ${a.toFixed(1)}·sin(${b.toFixed(1)}x + ${c.toFixed(2)}) ${signD}`;
+
+    document.getElementById('mScopeRange').textContent = `[${(d - a).toFixed(1)}, ${(d + a).toFixed(1)}] V`;
+    document.getElementById('mScopePeriod').textContent = `${(2 / b).toFixed(2)}π`;
+    document.getElementById('mScopeOffset').textContent = `${d.toFixed(1)} V`;
+
+    const canvas = document.getElementById('scopeCanvas');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const midY = h / 2;
+    const scaleX = w / (4 * Math.PI);
+    const scaleY = 38;
+
+    drawGrid(ctx, w, h, scaleY);
+
+    // Linha tracejada do eixo médio y = d
+    const pyD = midY - d * scaleY;
+    ctx.strokeStyle = 'rgba(168, 85, 247, 0.65)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(0, pyD); ctx.lineTo(w, pyD); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#c084fc';
+    ctx.font = '12px sans-serif';
+    ctx.fillText(`Eixo médio d = ${d.toFixed(1)} V`, 12, pyD - 6);
+
+    // Se modo desafio, desenhar onda alvo amarela tracejada
+    const matchEl = document.getElementById('mScopeMatch');
+    if (scopeMode === 'challenge') {
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.85)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      for (let px = 0; px <= w; px++) {
+        const x = px / scaleX;
+        const yT = targetParams.a * Math.sin(targetParams.b * x + targetParams.c) + targetParams.d;
+        const py = midY - yT * scaleY;
+        px === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Verificar coincidência
+      let maxErr = 0;
+      for (let x = 0; x <= 4 * Math.PI; x += 0.1) {
+        const yU = a * Math.sin(b * x + c) + d;
+        const yT = targetParams.a * Math.sin(targetParams.b * x + targetParams.c) + targetParams.d;
+        maxErr = Math.max(maxErr, Math.abs(yU - yT));
+      }
+
+      if (maxErr < 0.08) {
+        matchEl.textContent = '✅ Sinal Clonado!';
+        matchEl.style.color = '#10b981';
+      } else {
+        matchEl.textContent = 'A ajustar...';
+        matchEl.style.color = '#f59e0b';
+      }
+    } else {
+      matchEl.textContent = 'Modo Livre';
+      matchEl.style.color = '#9ca3af';
+    }
+
+    // Onda do utilizador (Azul)
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let px = 0; px <= w; px++) {
+      const x = px / scaleX;
+      const y = a * Math.sin(b * x + c) + d;
+      const py = midY - y * scaleY;
+      px === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+
+  // =========================================================================
+  // TAB 4: MOTOR DE JOGOS 2D (11.º PSI)
+  // =========================================================================
+  const keys = {};
+  window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (e.code === 'Space' && document.getElementById('tab-game').classList.contains('active')) {
+      e.preventDefault();
+      fireBullet();
+    }
+  });
+  window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+  let gameTime = 0;
+  let score = 0;
+  let ship = { x: 80, y: 180, angleDeg: 0 };
+  let bullets = [];
+  let coins = [
+    { x: 240, baseY: 95, collected: false, phase: 0 },
+    { x: 370, baseY: 255, collected: false, phase: 1.5 },
+    { x: 510, baseY: 110, collected: false, phase: 3.0 }
+  ];
+
+  function resetGame() {
+    ship = { x: 80, y: 180, angleDeg: 0 };
+    document.getElementById('sliderShipAngle').value = 0;
+    updateShipAngle();
+    bullets = [];
+    score = 0;
+    document.getElementById('gameScore').textContent = 'Moedas recolhidas: 0';
+    coins.forEach(c => c.collected = false);
+  }
+
+  function updateShipAngle() {
+    const deg = parseInt(document.getElementById('sliderShipAngle').value, 10);
+    ship.angleDeg = deg;
+    const rad = (deg * Math.PI) / 180;
+    document.getElementById('valShipAngle').textContent = `${deg}° (${rad.toFixed(2)} rad)`;
+  }
+
+  function fireBullet() {
+    const rad = (ship.angleDeg * Math.PI) / 180;
+    const speed = 6.5;
+    bullets.push({
+      x: ship.x + Math.cos(rad) * 20,
+      y: ship.y + Math.sin(rad) * 20,
+      vx: speed * Math.cos(rad),
+      vy: speed * Math.sin(rad)
+    });
+  }
+
+  function updateAndDrawGame() {
+    if (!document.getElementById('tab-game').classList.contains('active')) {
+      requestAnimationFrame(updateAndDrawGame);
+      return;
+    }
+
+    gameTime += 0.035;
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Grelha subtil de coordenadas
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y <= h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+    // Movimento da nave
+    const moveSpeed = 3.2;
+    if (keys['ArrowUp'] || keys['KeyW']) ship.y = Math.max(24, ship.y - moveSpeed);
+    if (keys['ArrowDown'] || keys['KeyS']) ship.y = Math.min(h - 24, ship.y + moveSpeed);
+    if (keys['ArrowLeft'] || keys['KeyA']) ship.x = Math.max(24, ship.x - moveSpeed);
+    if (keys['ArrowRight'] || keys['KeyD']) ship.x = Math.min(w - 24, ship.x + moveSpeed);
+
+    // 1. Radar giratório (x = cx + r*cos(a), y = cy + r*sin(a))
+    if (document.getElementById('chkRadar').checked) {
+      const rcx = 580, rcy = 290, rr = 46;
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(rcx, rcy, rr, 0, Math.PI * 2); ctx.stroke();
+
+      const radarAng = gameTime * 2.2;
+      const rx = rcx + rr * Math.cos(radarAng);
+      const ry = rcy + rr * Math.sin(radarAng);
+      ctx.strokeStyle = '#10b981';
+      ctx.beginPath(); ctx.moveTo(rcx, rcy); ctx.lineTo(rx, ry); ctx.stroke();
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath(); ctx.arc(rx, ry, 4, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 2. Plataforma móvel (x = x0 + 110 * sin(1.5 * t))
+    const platOn = document.getElementById('chkPlatform').checked;
+    const platX = platOn ? 330 + 110 * Math.sin(1.5 * gameTime) : 330;
+    const platY = 315;
+    ctx.fillStyle = '#10b981';
+    ctx.fillRect(platX - 45, platY, 90, 12);
+
+    // 3. Moedas a flutuar (y = y0 + 18 * sin(4 * t))
+    const floatOn = document.getElementById('chkCoinFloat').checked;
+    coins.forEach(c => {
+      if (c.collected) return;
+      const cy = floatOn ? c.baseY + 18 * Math.sin(4 * gameTime + c.phase) : c.baseY;
+
+      // Colisão com a nave
+      if (Math.hypot(ship.x - c.x, ship.y - cy) < 26) {
+        c.collected = true;
+        score++;
+        document.getElementById('gameScore').textContent = `Moedas recolhidas: ${score}`;
+        if (score === coins.length) {
+          setTimeout(() => coins.forEach(item => item.collected = false), 900);
+        }
+      }
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.arc(c.x, cy, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fef3c7';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    });
+
+    // 4. Drone inimigo em patrulha sinusoidal
+    const enemyOn = document.getElementById('chkEnemy').checked;
+    const enemyX = 460;
+    const enemyY = enemyOn ? 180 + 95 * Math.sin(2.5 * gameTime) : 180;
+    ctx.fillStyle = '#f43f5e';
+    ctx.beginPath(); ctx.arc(enemyX, enemyY, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(enemyX - 7, enemyY - 3, 5, 5);
+    ctx.fillRect(enemyX + 2, enemyY - 3, 5, 5);
+
+    // 5. Balas (vx = v*cos(a), vy = v*sin(a))
+    bullets.forEach(b => {
+      b.x += b.vx;
+      b.y += b.vy;
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(b.x, b.y, 4.5, 0, Math.PI * 2); ctx.fill();
+    });
+    bullets = bullets.filter(b => b.x > 0 && b.x < w && b.y > 0 && b.y < h);
+
+    // 6. Desenhar Nave e Vetor de Direção (cos, sin)
+    const rad = (ship.angleDeg * Math.PI) / 180;
+    ctx.save();
+    ctx.translate(ship.x, ship.y);
+    ctx.rotate(rad);
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.moveTo(18, 0);
+    ctx.lineTo(-12, -11);
+    ctx.lineTo(-7, 0);
+    ctx.lineTo(-12, 11);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Linha de mira tracejada
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(ship.x, ship.y);
+    ctx.lineTo(ship.x + Math.cos(rad) * 55, ship.y + Math.sin(rad) * 55);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    requestAnimationFrame(updateAndDrawGame);
+  }
+
+  // Inicialização
+  drawWifiCanvas();
+  animateWifiLoop();
+  initModemUI();
+  drawModemCanvas();
+  updateScope();
+  updateShipAngle();
+  updateAndDrawGame();
+</script>
+</body>
+</html>

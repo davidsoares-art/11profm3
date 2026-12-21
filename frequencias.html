@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ressonância & Ilusão Strobe — Funções Periódicas (16:9 Canva)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html, body {
+            background-color: #070b14;
+            color: #e2e8f0;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1e293b;
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #06b6d4;
+            cursor: pointer;
+            border: 2px solid #090d16;
+            box-shadow: 0 0 8px rgba(6, 182, 212, 0.7);
+            transition: transform 0.12s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        canvas {
+            touch-action: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .glass-panel {
+            background: rgba(13, 20, 36, 0.92);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(51, 65, 85, 0.65);
+        }
+        .tab-active {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(244, 63, 94, 0.25));
+            border-color: rgba(34, 211, 238, 0.75);
+            color: #ffffff;
+        }
+        .tab-inactive {
+            background: rgba(15, 23, 42, 0.7);
+            border-color: rgba(51, 65, 85, 0.5);
+            color: #94a3b8;
+        }
+        .tab-inactive:hover {
+            color: #f1f5f9;
+            border-color: rgba(100, 116, 139, 0.8);
+        }
+    </style>
+</head>
+<body class="min-h-screen lg:h-screen flex flex-col justify-center font-sans antialiased selection:bg-cyan-500 selection:text-slate-950 p-2 sm:p-3">
+
+    <main class="max-w-7xl w-full mx-auto flex flex-col gap-2.5">
+        
+        <!-- BARRA SUPERIOR COMPACTA (16:9 CANVA) -->
+        <header class="glass-panel rounded-xl px-3 py-2 shadow-lg flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                <h1 class="text-sm sm:text-base font-extrabold text-white tracking-tight">
+                    Ressonância & Ilusões de Vídeo <span class="text-cyan-400 font-mono text-xs font-normal hidden sm:inline">• Quando Dois Ciclos Se Encontram</span>
+                </h1>
+            </div>
+
+            <nav class="flex flex-wrap items-center gap-1.5">
+                <button id="nav-tab-1" onclick="switchTab(1)" class="tab-active px-2.5 py-1.5 rounded-lg border text-xs font-bold transition flex items-center gap-1.5">
+                    <span class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-300">01</span>
+                    <span>Ressonância & Anti-Terramoto</span>
+                </button>
+
+                <button id="nav-tab-2" onclick="switchTab(2)" class="tab-inactive px-2.5 py-1.5 rounded-lg border text-xs font-bold transition flex items-center gap-1.5">
+                    <span class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300">02</span>
+                    <span>Ilusão Strobe / Roda ao Contrário (FPS)</span>
+                </button>
+            </nav>
+        </header>
+
+        <!-- ===================================================================== -->
+        <!-- SEPARADOR 1: RESSONÂNCIA (COPO / PONTE) & PÊNDULO ANTI-TERRAMOTO      -->
+        <!-- ===================================================================== -->
+        <section id="view-tab-1" class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+            
+            <!-- LADO ESQUERDO (7 COLUNAS): CANVAS + CONTROLOS -->
+            <div class="lg:col-span-7 glass-panel rounded-xl p-3 flex flex-col justify-between shadow-xl">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span id="res-badge" class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-500/30 shrink-0">Frequência Natural = 2,0 Hz</span>
+                        <h2 id="res-title" class="text-sm sm:text-base font-bold text-white truncate">Sintoniza a Vibração até Atingir a Ressonância</h2>
+                    </div>
+                    <button onclick="resetResonance()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-mono font-bold text-amber-300 shrink-0 transition">
+                        ↺ Repor Estrutura
+                    </button>
+                </div>
+
+                <!-- Canvas da Estrutura + Gráfico de Amplitude -->
+                <div class="relative w-full h-[230px] sm:h-[250px] bg-slate-950 rounded-lg border border-slate-800 overflow-hidden">
+                    <canvas id="canvas-resonance"></canvas>
+                </div>
+
+                <!-- Controlos: Frequência Externa + Modo Amortecedor Anti-Terramoto -->
+                <div class="mt-2.5 space-y-2">
+                    <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800">
+                        <div class="flex justify-between text-xs font-mono mb-1">
+                            <span class="text-cyan-300 font-bold">Frequência do Vento / Som / Passos (f):</span>
+                            <span id="val-drive-freq" class="text-white font-extrabold">1,20 Hz <span class="text-slate-400 font-normal">(Natural: 2,00 Hz)</span></span>
+                        </div>
+                        <input type="range" id="slider-drive-freq" min="0.50" max="3.50" step="0.05" value="1.20" class="w-full" oninput="onResFreqChange()">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button onclick="setResPreset(1.20, false)" class="py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 transition">
+                            1. Desalinhado (1,2 Hz)
+                        </button>
+                        <button onclick="setResPreset(2.00, false)" class="py-1.5 px-2 rounded-lg bg-rose-950/75 hover:bg-rose-900 border border-rose-500/60 text-[11px] font-bold text-rose-200 transition">
+                            2. Ressonância! (2,0 Hz)
+                        </button>
+                        <button id="btn-damper" onclick="toggleDamper()" class="py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-[11px] font-bold text-emerald-300 transition">
+                            🛡️ Esfera Anti-Terramoto: OFF
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LADO DIREITO (5 COLUNAS): VARIÁVEIS (x vs y) + EXPLICAÇÃO -->
+            <div class="lg:col-span-5 flex flex-col justify-between gap-2">
+                
+                <!-- PAINEL VARIÁVEIS DA FUNÇÃO PERIÓDICA -->
+                <div class="glass-panel rounded-xl p-3 shadow-lg border border-slate-700/80 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-white font-bold">Variáveis da Função Periódica</span>
+                        <span class="text-[11px] font-mono text-slate-400">y = A(t)·sin(2πft)</span>
+                    </div>
+
+                    <div class="p-2 rounded-lg bg-cyan-950/40 border border-cyan-500/40">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-mono uppercase font-bold text-cyan-300">Variável Independente (x)</span>
+                            <span class="text-[10px] font-mono text-cyan-400">Eixo Horizontal →</span>
+                        </div>
+                        <div class="text-xs sm:text-sm font-bold text-white mt-0.5">
+                            Tempo decorrido (x) em segundos (s)
+                        </div>
+                    </div>
+
+                    <div class="p-2 rounded-lg bg-emerald-950/40 border border-emerald-500/40">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-mono uppercase font-bold text-emerald-300">Variável Dependente (y)</span>
+                            <span class="text-[10px] font-mono text-emerald-400">Eixo Vertical ↑</span>
+                        </div>
+                        <div class="text-xs sm:text-sm font-bold text-white mt-0.5">
+                            Desvio lateral do topo do edifício / copo (y)
+                        </div>
+                    </div>
+
+                    <div class="p-2 rounded-lg bg-amber-950/35 border border-amber-500/40 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[10px] font-mono uppercase font-bold text-amber-300 block">Período Natural da Estrutura (P)</span>
+                            <span class="text-[11px] text-slate-300">P = 1 / 2,0 Hz</span>
+                        </div>
+                        <div class="text-sm sm:text-base font-extrabold font-mono text-amber-300 text-right shrink-0">
+                            0,50 s
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Explicação Prática e Fascinante -->
+                <div class="glass-panel rounded-xl p-3 shadow-lg bg-gradient-to-br from-slate-900/95 to-rose-950/30 border border-rose-500/30 flex-1 flex flex-col justify-between">
+                    <div>
+                        <span class="text-[10px] font-mono uppercase tracking-wider text-rose-300 font-bold">✦ O Que Acontece Aqui?</span>
+                        <p id="res-explanation" class="text-xs text-slate-200 leading-snug mt-1">
+                            Quando empurras um baloiço exatamente no mesmo ritmo em que ele vai e volta (<strong>2,0 Hz</strong>), cada ciclo soma energia ao anterior: a <strong>Amplitude (a)</strong> dispara até partir um copo de cristal ou derrubar uma ponte (Tacoma Narrows, 1940).
+                        </p>
+                        <p class="text-xs text-emerald-200 leading-snug mt-1.5">
+                            <strong>Solução Real (Taipei 101):</strong> Penduram uma esfera de aço de <strong>660 toneladas</strong> no topo que oscila <strong>em oposição de fase (c = π)</strong>, anulando o abanão!
+                        </p>
+                    </div>
+                    <div class="mt-2 pt-1.5 border-t border-slate-800 text-[11px] text-cyan-200 font-mono truncate">
+                        Igual ao Cancelamento de Ruído (ANC), mas num arranha-céus!
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SEPARADOR 2: ILUSÃO STROBE / RODA A ANDAR PARA TRÁS (FPS)             -->
+        <!-- ===================================================================== -->
+        <section id="view-tab-2" class="hidden grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+            
+            <!-- LADO ESQUERDO (7 COLUNAS): RODA REAL VS CÂMARA FPS -->
+            <div class="lg:col-span-7 glass-panel rounded-xl p-3 flex flex-col justify-between shadow-xl">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span id="strobe-badge" class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/30 shrink-0">Câmara: 24 FPS</span>
+                        <h2 id="strobe-title" class="text-sm sm:text-base font-bold text-white truncate">Porque é que a Roda Parece Andar para Trás no Vídeo?</h2>
+                    </div>
+                    <span id="strobe-direction-tag" class="px-2.5 py-1 rounded-lg bg-rose-950/80 border border-rose-500/40 text-[11px] font-mono font-bold text-rose-300 shrink-0">
+                        ◀ Ilusão: Anda para Trás!
+                    </span>
+                </div>
+
+                <!-- Canvas Duplo: Roda Real (60fps contínuo) vs Câmara (24 FPS strobe) -->
+                <div class="relative w-full h-[230px] sm:h-[250px] bg-slate-950 rounded-lg border border-slate-800 overflow-hidden">
+                    <canvas id="canvas-strobe"></canvas>
+                </div>
+
+                <!-- Controlos de Rotação da Roda vs FPS -->
+                <div class="mt-2.5 space-y-2">
+                    <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800">
+                        <div class="flex justify-between text-xs font-mono mb-1">
+                            <span class="text-amber-300 font-bold">Velocidade da Roda (voltas/segundo):</span>
+                            <span id="val-wheel-rps" class="text-white font-extrabold">22,0 voltas/s <span class="text-slate-400 font-normal">(Câmara: 24 fotos/s)</span></span>
+                        </div>
+                        <input type="range" id="slider-wheel-rps" min="2" max="30" step="0.5" value="22" class="w-full" oninput="onStrobeChange()">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button onclick="setWheelRps(6)" class="py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-emerald-300 transition">
+                            1. Devagar (6 v/s → Frente)
+                        </button>
+                        <button onclick="setWheelRps(24)" class="py-1.5 px-2 rounded-lg bg-amber-950/75 hover:bg-amber-900 border border-amber-500/50 text-[11px] font-bold text-amber-200 transition">
+                            2. Igual ao FPS (24 v/s → Parada!)
+                        </button>
+                        <button onclick="setWheelRps(22)" class="py-1.5 px-2 rounded-lg bg-rose-950/75 hover:bg-rose-900 border border-rose-500/50 text-[11px] font-bold text-rose-200 transition">
+                            3. Quase 1 volta (22 v/s → Trás!)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LADO DIREITO (5 COLUNAS): VARIÁVEIS + EXPLICAÇÃO ALIASING -->
+            <div class="lg:col-span-5 flex flex-col justify-between gap-2">
+                
+                <div class="glass-panel rounded-xl p-3 shadow-lg border border-slate-700/80 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-white font-bold">Dois Ciclos a Competir</span>
+                        <span class="text-[11px] font-mono text-slate-400">Aliasing / Efeito Strobe</span>
+                    </div>
+
+                    <div class="p-2 rounded-lg bg-cyan-950/40 border border-cyan-500/40">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-mono uppercase font-bold text-cyan-300">Variável Independente (x)</span>
+                            <span class="text-[10px] font-mono text-cyan-400">Tempo / Fotograma</span>
+                        </div>
+                        <div class="text-xs sm:text-sm font-bold text-white mt-0.5">
+                            Instante de cada foto da câmara (x = n · 1/24 s)
+                        </div>
+                    </div>
+
+                    <div class="p-2 rounded-lg bg-emerald-950/40 border border-emerald-500/40">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-mono uppercase font-bold text-emerald-300">Variável Dependente (y)</span>
+                            <span class="text-[10px] font-mono text-emerald-400">Altura da Marca</span>
+                        </div>
+                        <div class="text-xs sm:text-sm font-bold text-white mt-0.5">
+                            Posição angular / vertical da marca na roda (y)
+                        </div>
+                    </div>
+
+                    <div class="p-2 rounded-lg bg-amber-950/35 border border-amber-500/40 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[10px] font-mono uppercase font-bold text-amber-300 block">Avanço por Fotograma</span>
+                            <span id="strobe-deg-note" class="text-[11px] text-slate-300">330° por foto (= -30° para trás!)</span>
+                        </div>
+                        <div id="strobe-deg" class="text-sm sm:text-base font-extrabold font-mono text-amber-300 text-right shrink-0">
+                            330°
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-xl p-3 shadow-lg bg-gradient-to-br from-slate-900/95 to-cyan-950/30 border border-cyan-500/30 flex-1 flex flex-col justify-between">
+                    <div>
+                        <span class="text-[10px] font-mono uppercase tracking-wider text-cyan-300 font-bold">✦ O Truque que Engana o Teu Cérebro</span>
+                        <p class="text-xs text-slate-200 leading-snug mt-1">
+                            Uma câmara de cinema ou telemóvel não grava contínuo — tira <strong>24 ou 30 fotos por segundo</strong>. Se a roda der <strong>quase uma volta completa (330°)</strong> entre duas fotos, o teu cérebro liga o caminho mais curto e acha que ela recuou <strong>-30° para trás</strong>!
+                        </p>
+                        <p class="text-xs text-purple-200 leading-snug mt-1.5">
+                            <strong>Na Informática (Aliasing):</strong> É por isso que placas de som e sensores têm de amostrar o sinal a mais do dobro da frequência (Teorema de Nyquist) para não distorcerem o áudio!
+                        </p>
+                    </div>
+                    <div class="mt-2 pt-1.5 border-t border-slate-800 text-[11px] text-cyan-200 font-mono truncate">
+                        Período da Roda ≈ Período da Câmara → Ilusão Ótica!
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const state = {
+            activeTab: 1,
+            // Tab 1: Ressonância
+            naturalFreq: 2.0,
+            driveFreq: 1.20,
+            damperOn: false,
+            resTime: 0,
+            resAmp: 0.12,
+            shattered: false,
+            resHistory: [],
+            // Tab 2: Efeito Strobe
+            cameraFps: 24,
+            wheelRps: 22.0,
+            realAngle: 0,
+            camAngle: 0,
+            camAccumulator: 0,
+            lastTime: 0
+        };
+
+        function setupCanvas(canvas) {
+            if (!canvas || !canvas.parentElement) return null;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return null;
+            const dpr = window.devicePixelRatio || 1;
+            if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+                canvas.width = Math.round(rect.width * dpr);
+                canvas.height = Math.round(rect.height * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, width: rect.width, height: rect.height };
+        }
+
+        function switchTab(tab) {
+            state.activeTab = tab;
+            [1, 2].forEach(idx => {
+                const btn = document.getElementById(`nav-tab-${idx}`);
+                const view = document.getElementById(`view-tab-${idx}`);
+                if (idx === tab) {
+                    btn.className = 'tab-active px-2.5 py-1.5 rounded-lg border text-xs font-bold transition flex items-center gap-1.5';
+                    view.classList.remove('hidden');
+                    view.classList.add('grid');
+                } else {
+                    btn.className = 'tab-inactive px-2.5 py-1.5 rounded-lg border text-xs font-bold transition flex items-center gap-1.5';
+                    view.classList.add('hidden');
+                    view.classList.remove('grid');
+                }
+            });
+        }
+
+        // =========================================================================
+        // TAB 1: RESSONÂNCIA
+        // =========================================================================
+        function onResFreqChange() {
+            state.driveFreq = parseFloat(document.getElementById('slider-drive-freq').value);
+            document.getElementById('val-drive-freq').innerHTML =
+                `${state.driveFreq.toFixed(2).replace('.', ',')} Hz <span class="text-slate-400 font-normal">(Natural: 2,00 Hz)</span>`;
+        }
+
+        function setResPreset(freq, damper) {
+            state.driveFreq = freq;
+            state.damperOn = damper;
+            state.shattered = false;
+            state.resAmp = 0.15;
+            document.getElementById('slider-drive-freq').value = freq;
+            onResFreqChange();
+            updateDamperBtn();
+        }
+
+        function toggleDamper() {
+            state.damperOn = !state.damperOn;
+            if (state.damperOn) state.shattered = false;
+            updateDamperBtn();
+        }
+
+        function updateDamperBtn() {
+            const btn = document.getElementById('btn-damper');
+            if (state.damperOn) {
+                btn.className = 'py-1.5 px-2 rounded-lg bg-emerald-950/90 border border-emerald-400 text-[11px] font-bold text-emerald-200 transition shadow-md shadow-emerald-500/20';
+                btn.textContent = '🛡️ Esfera Anti-Terramoto: ON';
+            } else {
+                btn.className = 'py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-[11px] font-bold text-emerald-300 transition';
+                btn.textContent = '🛡️ Esfera Anti-Terramoto: OFF';
+            }
+        }
+
+        function resetResonance() {
+            state.shattered = false;
+            state.resAmp = 0.12;
+            state.resHistory = [];
+        }
+
+        function drawResonance() {
+            const canvas = document.getElementById('canvas-resonance');
+            const setup = setupCanvas(canvas);
+            if (!setup) return;
+            const { ctx, width, height } = setup;
+
+            ctx.fillStyle = '#050811';
+            ctx.fillRect(0, 0, width, height);
+
+            // Esquerda (38%): Prédio / Estrutura Oscilante + Esfera Taipei 101
+            const bldBaseX = width * 0.19;
+            const bldBaseY = height - 22;
+            const bldH = height - 56;
+            const bldW = 46;
+
+            // Solo
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(14, bldBaseY);
+            ctx.lineTo(width * 0.35, bldBaseY);
+            ctx.stroke();
+
+            const swayPx = Math.sin(state.resTime * state.driveFreq * Math.PI * 2) * (state.resAmp * 44);
+            const isDanger = state.resAmp > 0.72;
+
+            // Edifício / Torre flexível
+            ctx.save();
+            ctx.strokeStyle = state.shattered ? '#f43f5e' : (isDanger ? '#fb7185' : '#38bdf8');
+            ctx.fillStyle = state.shattered ? 'rgba(244, 63, 94, 0.18)' : 'rgba(56, 189, 248, 0.12)';
+            ctx.lineWidth = 2.2;
+
+            ctx.beginPath();
+            ctx.moveTo(bldBaseX - bldW / 2, bldBaseY);
+            ctx.quadraticCurveTo(bldBaseX - bldW / 2 + swayPx * 0.3, bldBaseY - bldH * 0.5, bldBaseX - bldW / 2 + swayPx, bldBaseY - bldH);
+            ctx.lineTo(bldBaseX + bldW / 2 + swayPx, bldBaseY - bldH);
+            ctx.quadraticCurveTo(bldBaseX + bldW / 2 + swayPx * 0.3, bldBaseY - bldH * 0.5, bldBaseX + bldW / 2, bldBaseY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Esfera Anti-Terramoto (Taipei 101) em oposição de fase!
+            if (state.damperOn) {
+                const topX = bldBaseX + swayPx;
+                const topY = bldBaseY - bldH + 10;
+                const ballX = topX - swayPx * 0.85; // Oposição de fase (c = π)
+                const ballY = topY + 34;
+
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(topX, topY);
+                ctx.lineTo(ballX, ballY);
+                ctx.stroke();
+
+                ctx.fillStyle = '#10b981';
+                ctx.beginPath();
+                ctx.arc(ballX, ballY, 9, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // Estado textual debaixo do prédio
+            ctx.font = 'bold 10px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            if (state.shattered) {
+                ctx.fillStyle = '#f43f5e';
+                ctx.fillText('💥 LIMITE DE RESSONÂNCIA!', bldBaseX, height - 6);
+            } else if (state.damperOn) {
+                ctx.fillStyle = '#34d399';
+                ctx.fillText('🛡️ Fase Oposta (Anulado)', bldBaseX, height - 6);
+            } else if (isDanger) {
+                ctx.fillStyle = '#fb7185';
+                ctx.fillText('⚠ RESSONÂNCIA A CRESCER!', bldBaseX, height - 6);
+            } else {
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText('Oscilação Estável', bldBaseX, height - 6);
+            }
+
+            // Direita (62%): Gráfico da Amplitude ao Longo do Tempo
+            const gLeft = width * 0.40;
+            const gRight = width - 16;
+            const gW = gRight - gLeft;
+            const gCy = height * 0.50;
+            const gAmp = height * 0.36;
+
+            // Linha limite de rutura
+            const limitYTop = gCy - gAmp * 0.88;
+            const limitYBot = gCy + gAmp * 0.88;
+            ctx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(gLeft, limitYTop); ctx.lineTo(gRight, limitYTop);
+            ctx.moveTo(gLeft, limitYBot); ctx.lineTo(gRight, limitYBot);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#fb7185';
+            ctx.font = 'bold 9.5px JetBrains Mono, monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText('Limite Estrutural (Amplitude Máx.)', gRight, limitYTop - 4);
+
+            // Eixos X e Y
+            ctx.strokeStyle = 'rgba(34, 211, 238, 0.45)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(gLeft, gCy); ctx.lineTo(gRight, gCy);
+            ctx.stroke();
+
+            ctx.fillStyle = '#34d399';
+            ctx.textAlign = 'left';
+            ctx.fillText('↑ y: Desvio da Estrutura', gLeft, 16);
+
+            ctx.fillStyle = '#22d3ee';
+            ctx.textAlign = 'right';
+            ctx.fillText('x: Tempo (s) →', gRight, height - 8);
+
+            // Desenhar histórico da onda
+            if (state.resHistory.length > 1) {
+                ctx.strokeStyle = state.shattered ? '#f43f5e' : (state.damperOn ? '#10b981' : '#38bdf8');
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                const len = state.resHistory.length;
+                for (let i = 0; i < len; i++) {
+                    const px = gLeft + (i / 180) * gW;
+                    const py = gCy - state.resHistory[i] * gAmp;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+            }
+        }
+
+        // =========================================================================
+        // TAB 2: EFEITO STROBE (RODA AO CONTRÁRIO)
+        // =========================================================================
+        function onStrobeChange() {
+            state.wheelRps = parseFloat(document.getElementById('slider-wheel-rps').value);
+            updateStrobeLabels();
+        }
+
+        function setWheelRps(val) {
+            state.wheelRps = val;
+            document.getElementById('slider-wheel-rps').value = val;
+            updateStrobeLabels();
+        }
+
+        function updateStrobeLabels() {
+            document.getElementById('val-wheel-rps').innerHTML =
+                `${state.wheelRps.toFixed(1).replace('.', ',')} voltas/s <span class="text-slate-400 font-normal">(Câmara: 24 fotos/s)</span>`;
+
+            const degPerFrame = ((state.wheelRps / state.cameraFps) * 360) % 360;
+            const signedDeg = degPerFrame > 180 ? degPerFrame - 360 : degPerFrame;
+
+            document.getElementById('strobe-deg').textContent = `${Math.round(degPerFrame)}°`;
+            const tag = document.getElementById('strobe-direction-tag');
+            const note = document.getElementById('strobe-deg-note');
+
+            if (Math.abs(signedDeg) < 4) {
+                tag.className = 'px-2.5 py-1 rounded-lg bg-amber-950/80 border border-amber-500/40 text-[11px] font-mono font-bold text-amber-300 shrink-0';
+                tag.textContent = '⏸ Ilusão: Roda Parada!';
+                note.textContent = '360° exatos por foto = parece congelada!';
+            } else if (signedDeg < 0) {
+                tag.className = 'px-2.5 py-1 rounded-lg bg-rose-950/80 border border-rose-500/40 text-[11px] font-mono font-bold text-rose-300 shrink-0';
+                tag.textContent = '◀ Ilusão: Anda para Trás!';
+                note.textContent = `${Math.round(degPerFrame)}°/foto (= ${Math.round(signedDeg)}° para trás!)`;
+            } else {
+                tag.className = 'px-2.5 py-1 rounded-lg bg-emerald-950/80 border border-emerald-500/40 text-[11px] font-mono font-bold text-emerald-300 shrink-0';
+                tag.textContent = '▶ Anda para a Frente';
+                note.textContent = `+${Math.round(signedDeg)}° por fotograma (normal)`;
+            }
+        }
+
+        function drawWheel(ctx, cx, cy, r, angle, color, label, sublabel) {
+            // Pneu exterior
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 8;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r - 4, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // 6 Raios da jante
+            for (let i = 0; i < 6; i++) {
+                const a = angle + (i * Math.PI) / 3;
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(cx + (r - 6) * Math.cos(a), cy + (r - 6) * Math.sin(a));
+                ctx.stroke();
+            }
+
+            // Marca vermelha/amarela num único raio para seguir com os olhos!
+            const mx = cx + (r - 12) * Math.cos(angle);
+            const my = cy + (r - 12) * Math.sin(angle);
+            ctx.fillStyle = '#f43f5e';
+            ctx.beginPath();
+            ctx.arc(mx, my, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Eixo central
+            ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Legendas
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, cx, 20);
+
+            ctx.fillStyle = color;
+            ctx.font = 'bold 10px JetBrains Mono, monospace';
+            ctx.fillText(sublabel, cx, heightLabelY(cy, r));
+        }
+
+        function heightLabelY(cy, r) {
+            return cy + r + 18;
+        }
+
+        function drawStrobe() {
+            const canvas = document.getElementById('canvas-strobe');
+            const setup = setupCanvas(canvas);
+            if (!setup) return;
+            const { ctx, width, height } = setup;
+
+            ctx.fillStyle = '#050811';
+            ctx.fillRect(0, 0, width, height);
+
+            // Divisória central
+            ctx.strokeStyle = 'rgba(51, 65, 85, 0.6)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(width * 0.5, 12);
+            ctx.lineTo(width * 0.5, height - 12);
+            ctx.stroke();
+
+            const r = Math.min(width * 0.16, height * 0.34);
+            const cy = height * 0.49;
+
+            // Esquerda: Olho Humano / Realidade (roda sempre no sentido horário ▶)
+            drawWheel(ctx, width * 0.25, cy, r, state.realAngle, '#38bdf8', 'REALIDADE (Contínuo)', 'Roda sempre ▶ Horário');
+
+            // Direita: Câmara de Vídeo a 24 FPS (amostragem discreta)
+            drawWheel(ctx, width * 0.75, cy, r, state.camAngle, '#fbbf24', 'CÂMARA DE VÍDEO (24 FPS)', 'O que vês no ecrã!');
+        }
+
+        // =========================================================================
+        // LOOP PRINCIPAL (60 FPS)
+        // =========================================================================
+        function loop(ts) {
+            if (!state.lastTime) state.lastTime = ts;
+            const dt = Math.min(0.05, (ts - state.lastTime) / 1000);
+            state.lastTime = ts;
+
+            if (state.activeTab === 1) {
+                state.resTime += dt;
+                const diff = Math.abs(state.driveFreq - state.naturalFreq);
+                // Quanto mais perto de 2.00 Hz, maior a amplitude alvo
+                let targetAmp = 0.08 / Math.max(0.08, diff);
+                targetAmp = Math.min(1.05, targetAmp);
+                if (state.damperOn) targetAmp *= 0.14;
+
+                state.resAmp += (targetAmp - state.resAmp) * dt * 1.4;
+                if (state.resAmp > 0.88 && !state.damperOn) {
+                    state.shattered = true;
+                }
+
+                const yVal = Math.sin(state.resTime * state.driveFreq * Math.PI * 2) * state.resAmp;
+                state.resHistory.push(yVal);
+                if (state.resHistory.length > 180) state.resHistory.shift();
+
+                drawResonance();
+            } else {
+                // Velocidade visual abrandada 6x para o olho conseguir acompanhar a rotação real
+                const visualScale = 1 / 6;
+                state.realAngle += dt * state.wheelRps * Math.PI * 2 * visualScale;
+
+                const frameInterval = 1 / (state.cameraFps * visualScale);
+                state.camAccumulator += dt;
+                if (state.camAccumulator >= frameInterval) {
+                    state.camAccumulator -= frameInterval;
+                    // Avanço angular exato da roda num fotograma real (1/24s)
+                    state.camAngle += (state.wheelRps / state.cameraFps) * Math.PI * 2;
+                }
+                drawStrobe();
+            }
+
+            requestAnimationFrame(loop);
+        }
+
+        window.addEventListener('resize', () => {
+            if (state.activeTab === 1) drawResonance();
+            else drawStrobe();
+        });
+
+        window.onload = function () {
+            onResFreqChange();
+            updateStrobeLabels();
+            requestAnimationFrame(loop);
+        };
+    </script>
+</body>
+</html>

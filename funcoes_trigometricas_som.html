@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WaveLab Som — Notas, Ondas na Água, ANC, Acordes & Voz (OP3)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --border: #374151;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --pink: #f43f5e;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 20px;
+      margin-bottom: 16px;
+    }
+
+    header h1 { font-size: 1.3rem; color: var(--accent); }
+    header p { font-size: 0.88rem; color: var(--muted); }
+
+    .tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 920px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    canvas {
+      width: 100%;
+      background: #060a14;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      display: block;
+    }
+
+    input[type="text"], select {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .formula-box {
+      background: #060a14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      font-family: 'Consolas', monospace;
+      font-size: 1.02rem;
+      margin: 12px 0;
+      color: var(--accent);
+    }
+
+    .slider-group { margin-bottom: 15px; }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+    .slider-header span.tag { font-weight: 700; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .metric {
+      background: var(--panel-2);
+      padding: 8px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .metric .label { font-size: 0.72rem; color: var(--muted); }
+    .metric .val { font-size: 0.95rem; font-weight: 700; color: #fff; margin-top: 2px; }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+    button.action {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.84rem;
+      transition: opacity 0.2s;
+    }
+    button.action:hover { opacity: 0.9; }
+    .btn-audio { background: var(--green); color: #052e16; }
+    .btn-audio.playing { background: var(--pink); color: #fff; }
+    .btn-secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary.active-mode { border-color: var(--accent); background: rgba(56, 189, 248, 0.18); color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-amber { background: var(--amber); color: #0f172a; }
+    .btn-purple { background: var(--purple); color: #fff; }
+
+    /* PIANO */
+    .piano-wrap {
+      margin-top: 8px;
+      background: #060a14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .piano-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .piano-keys {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 4px;
+    }
+    .key-btn {
+      background: #f8fafc;
+      color: #0f172a;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      padding: 9px 4px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-align: center;
+    }
+    .key-btn:active, .key-btn.active-note {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: #fff;
+    }
+    .key-btn span {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: #475569;
+      margin-top: 2px;
+    }
+
+    /* REGRAS DE INTERFERÊNCIA (LAGO / BANHEIRA) */
+    .wave-rules {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .rule-pill {
+      background: #060a14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+    .rule-pill strong { display: block; font-size: 0.92rem; margin-bottom: 2px; }
+
+    /* MISTURADOR DE ONDAS (TAB 4) */
+    .channel-card {
+      background: #060a14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+    }
+    .channel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      gap: 8px;
+    }
+    .channel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .channel-sliders {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      font-size: 0.78rem;
+    }
+
+    /* SEQUENCIADOR MUSICAL */
+    .seq-box {
+      margin-top: 12px;
+      background: #060a14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .seq-timeline {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 10px 0;
+      min-height: 44px;
+      align-items: center;
+    }
+    .seq-block {
+      background: var(--panel-2);
+      border: 2px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .seq-block.playing-step {
+      background: var(--amber);
+      color: #0f172a;
+      border-color: #fff;
+      transform: scale(1.06);
+    }
+    .seq-remove {
+      background: rgba(244, 63, 94, 0.25);
+      color: #fb7185;
+      border: none;
+      border-radius: 4px;
+      padding: 1px 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    /* VOGAIS E PALAVRAS (TAB 5) */
+    .vowel-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .vowel-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 4px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      text-align: center;
+    }
+    .vowel-btn.active-vowel {
+      background: var(--amber);
+      color: #0f172a;
+      border-color: #fff;
+    }
+    .vowel-btn span {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 400;
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>WaveLab Som — Funções Trigonométricas na Música & Voz</h1>
+      <p>App 1 (OP3): 1. Notas Simples • 2. Ondas na Água (Soma & Fase c) • 3. Cancelamento de Ruído • 4. Acordes • 5. Voz</p>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('simple', this)">1. Notas Simples (a & b)</button>
+    <button class="tab-btn" onclick="switchTab('water', this)">2. Ondas na Água (Soma & Fase c)</button>
+    <button class="tab-btn" onclick="switchTab('anc', this)">3. Cancelamento de Ruído (ANC)</button>
+    <button class="tab-btn" onclick="switchTab('mixer', this)">4. Acordes & Criador de Música</button>
+    <button class="tab-btn" onclick="switchTab('speech', this)">5. Fala Humana (Letras & Palavras)</button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 1: NOTAS SIMPLES (APENAS a e b)                                   -->
+  <!-- ===================================================================== -->
+  <div id="tab-simple" class="tab-content active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>
+          <span>Osciloscópio — Onda Seno Pura</span>
+          <div style="display:flex; gap:6px;">
+            <button id="simpleAudioBtn" class="action btn-audio" onclick="toggleSimpleAudio()">🔊 Ligar Som Contínuo</button>
+            <button class="action btn-secondary" onclick="playSimplePulse(simpleFreq)">🔁 Repetir Nota</button>
+          </div>
+        </h2>
+        <canvas id="simpleCanvas" width="660" height="310"></canvas>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="label">Frequência (f)</div>
+            <div class="val" id="mFreq" style="color: var(--green);">440.0 Hz</div>
+          </div>
+          <div class="metric">
+            <div class="label">Nota Musical</div>
+            <div class="val" id="mNote" style="color: var(--amber);">Lá4 (A4)</div>
+          </div>
+          <div class="metric">
+            <div class="label">Período Matemático (P₀)</div>
+            <div class="val" id="mPeriod">1.00π (3.14)</div>
+          </div>
+          <div class="metric">
+            <div class="label">Contradomínio [-a, a]</div>
+            <div class="val" id="mRange">[-1.0, 1.0]</div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="action btn-secondary" onclick="resetSimpleParams()">Repor Padrão (Lá 440 Hz)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Teclado de 1 Oitava (Dó4 a Dó5)</h2>
+        <div class="piano-wrap">
+          <div class="piano-header">
+            <span>Clica numa nota para ouvir e ver a onda:</span>
+            <button class="action btn-secondary" style="padding:4px 8px; font-size:0.78rem;" onclick="playSimplePulse(simpleFreq)">🔁 Repetir</button>
+          </div>
+          <div class="piano-keys" id="pianoKeys"></div>
+        </div>
+
+        <h2 style="margin-top: 16px;">Parâmetros de f(x) = a·sin(bx)</h2>
+        <div class="formula-box" id="liveFormula">f(x) = 1.0·sin(2.00x)</div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="tag" style="color: var(--accent);">a — Amplitude (Volume / Altura da onda)</span>
+            <span id="valA">1.0</span>
+          </div>
+          <input type="range" id="sliderA" min="0.2" max="2.5" step="0.1" value="1.0" oninput="onSimpleSliderChange()" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="tag" style="color: var(--green);">b — Frequência / Tom (Grave ↔ Agudo)</span>
+            <span id="valB">2.00 (440 Hz)</span>
+          </div>
+          <input type="range" id="sliderB" min="1.0" max="4.5" step="0.05" value="2.0" oninput="onSimpleSliderChange()" />
+        </div>
+
+        <div style="background: var(--panel-2); padding: 12px; border-radius: 8px; font-size: 0.84rem; color: #e2e8f0; margin-top: 14px;">
+          <strong>Resumo rápido:</strong><br/>
+          • Aumentar <strong>a</strong> estica a onda na vertical → <strong>mais volume</strong>.<br/>
+          • Aumentar <strong>b</strong> aperta as ondas → <strong>som mais agudo</strong> (menor período).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 2: ONDAS NA ÁGUA (LAGO / BANHEIRA — SOMA E FASE c)                -->
+  <!-- ===================================================================== -->
+  <div id="tab-water" class="tab-content">
+    <div class="grid-2">
+      <div class="card">
+        <h2>
+          <span>Duas Ondas a Cruzarem-se num Lago ou Banheira</span>
+          <div style="display:flex; gap:6px;">
+            <button id="waterAnimBtn" class="action btn-primary" onclick="toggleWaterAnim()">⏸ Pausar Água</button>
+          </div>
+        </h2>
+        <canvas id="waterCanvas" width="660" height="310"></canvas>
+
+        <div class="wave-rules">
+          <div class="rule-pill" style="border-color: var(--green);">
+            <strong style="color: var(--green);">+ + = + + (Crista + Crista)</strong>
+            <span>Quando duas cristas se encontram, a onda na água fica <strong>com o dobro da altura</strong>!</span>
+          </div>
+          <div class="rule-pill" style="border-color: var(--amber);">
+            <strong style="color: var(--amber);">+ − = 0 (Crista + Vale)</strong>
+            <span>Quando uma crista bate num vale, <strong>anulam-se</strong> e a água fica lisa (zero)!</span>
+          </div>
+          <div class="rule-pill" style="border-color: var(--accent);">
+            <strong style="color: var(--accent);">− − = − − (Vale + Vale)</strong>
+            <span>Quando dois vales se juntam, forma-se uma <strong>cava duas vezes mais funda</strong>!</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Direção das Ondas & Atraso / Fase (c)</h2>
+        <p style="font-size: 0.84rem; color: var(--muted);">
+          Vê duas ondas a encontrarem-se na água: a <strong style="color:#38bdf8;">Onda Azul</strong> e a <strong style="color:#f43f5e;">Onda Vermelha</strong>. A superfície real da água (<strong style="color:#ffffff;">Linha Branca</strong>) é a <strong>soma matemática</strong> das duas em cada ponto!
+        </p>
+
+        <div class="btn-row" style="margin-bottom: 8px;">
+          <span style="font-size:0.82rem; color:var(--muted); font-weight:600;">Sentido:</span>
+          <button id="btnDirOpposite" class="action btn-secondary active-mode" onclick="setWaterDirection('opposite')">↔ Sentidos Opostos (Choque frontal)</button>
+          <button id="btnDirSame" class="action btn-secondary" onclick="setWaterDirection('same')">→ Mesmo Sentido (Perseguição)</button>
+        </div>
+
+        <div class="formula-box" id="waterFormula" style="font-size: 0.92rem;">
+          Água(x) = 1.0·sin(2x − t) + 1.0·sin(2x + t + 0.00)
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="tag" style="color: var(--pink);">c — Deslocamento Horizontal (Fase / Atraso da 2.ª onda)</span>
+            <span id="valWaterC">0.00 rad (0°)</span>
+          </div>
+          <input type="range" id="sliderWaterC" min="0" max="6.283" step="0.02" value="0" oninput="drawWaterCanvas()" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="tag" style="color: var(--accent);">Altura (a) das duas ondas na água</span>
+            <span id="valWaterA">1.0</span>
+          </div>
+          <input type="range" id="sliderWaterA" min="0.4" max="1.4" step="0.1" value="1.0" oninput="drawWaterCanvas()" />
+        </div>
+
+        <div class="btn-row">
+          <button class="action btn-secondary" onclick="setWaterPhase(0)">c = 0 (Alinhadas: + + = + +)</button>
+          <button class="action btn-secondary" onclick="setWaterPhase(1.5708)">c = π/2 (Meio desfasadas)</button>
+          <button class="action btn-amber" onclick="setWaterPhase(3.1416)">c = π (Opostas: + − = 0)</button>
+        </div>
+
+        <div id="waterTipBox" style="background: var(--panel-2); padding: 12px; border-radius: 8px; font-size: 0.84rem; color: #e2e8f0; margin-top: 12px;">
+          <strong>Em Sentidos Opostos (como numa banheira):</strong><br/>
+          Repara como as duas ondas passam uma pela outra! Nos instantes em que as cristas coincidem, a água salta ao dobro (<strong>++ = ++</strong>); meio instante depois, a crista de uma bate no vale da outra e a água fica totalmente plana (<strong>+− = 0</strong>)!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 3: CANCELAMENTO DE RUÍDO (ANC — APLICAÇÃO NO SOM)                 -->
+  <!-- ===================================================================== -->
+  <div id="tab-anc" class="tab-content">
+    <div class="grid-2">
+      <div class="card">
+        <h2>
+          <span>Aplicação no Som: Auscultadores com Cancelamento de Ruído</span>
+          <button id="ancAudioBtn" class="action btn-audio" onclick="toggleAncAudio()">🔊 Ouvir Resultado (Linha Branca)</button>
+        </h2>
+        <canvas id="ancCanvas" width="660" height="310"></canvas>
+
+        <div class="metrics" style="grid-template-columns: repeat(3, 1fr); margin-top: 12px;">
+          <div class="metric">
+            <div class="label">Atraso / Fase (c)</div>
+            <div class="val" id="ancPhaseMetric" style="color: var(--pink);">0.00 rad (0°)</div>
+          </div>
+          <div class="metric">
+            <div class="label">Volume Resultante</div>
+            <div class="val" id="ancResultAmp" style="color: var(--green);">2.00 (Dobro!)</div>
+          </div>
+          <div class="metric">
+            <div class="label">O que ouves nos fones</div>
+            <div class="val" id="ancState" style="color: var(--green);">Ruído Amplificado</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Testa o Cancelamento de Ruído ao Vivo</h2>
+        <p style="font-size: 0.84rem; color: var(--muted);">
+          Agora aplica a mesma regra da água ao som! Liga o áudio à esquerda, arrasta o atraso <strong>c</strong> até <strong>π (180°)</strong> e ouve o som desaparecer quando <strong style="color:#38bdf8;">Ruído</strong> + <strong style="color:#f43f5e;">Onda dos Fones</strong> = <strong>0</strong>.
+        </p>
+
+        <div class="formula-box" id="ancFormula" style="font-size: 0.95rem;">
+          Som(x) = sin(2x) + sin(2x + 0.00)
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="tag" style="color: var(--pink);">c — Fase da onda emitida pelo auscultador</span>
+            <span id="valAncC">0.00 rad (0°)</span>
+          </div>
+          <input type="range" id="sliderAncC" min="0" max="6.283" step="0.02" value="0" oninput="updateAncScope()" />
+        </div>
+
+        <div class="btn-row">
+          <button class="action btn-secondary" onclick="setAncPhase(0)">c = 0 (Sem cancelamento: + + = + +)</button>
+          <button class="action btn-amber" onclick="setAncPhase(3.1416)">🎧 Ligar ANC: c = π (+ − = 0 Silêncio!)</button>
+        </div>
+
+        <div style="background: var(--panel-2); padding: 12px; border-radius: 8px; font-size: 0.84rem; color: #e2e8f0; margin-top: 14px;">
+          <strong>Como funcionam os AirPods / Sony / Bose ANC na vida real:</strong><br/>
+          1. Um microfone exterior capta a onda do ruído (ex.: motor do autocarro).<br/>
+          2. O chip calcula exatamente a mesma onda atrasada de meia volta (<strong>c = π</strong>, ou seja, <strong>−sin(bx)</strong>).<br/>
+          3. A coluna dentro do ouvido toca essa onda oposta: como <strong>crista + vale = 0</strong>, o teu tímpano não vibra e ouves silêncio!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 4: MISTURADOR DE ONDAS & CRIADOR DE MÚSICA                        -->
+  <!-- ===================================================================== -->
+  <div id="tab-mixer" class="tab-content">
+    <div class="grid-2">
+      <div class="card">
+        <h2>
+          <span>Onda Composta (Soma dos 4 Canais)</span>
+          <div style="display:flex; gap:6px;">
+            <button id="mixerAudioBtn" class="action btn-audio" onclick="toggleMixerAudio()">🔊 Ouvir Contínuo</button>
+            <button class="action btn-amber" onclick="playMixerPulse()">▶ Tocar Acorde (1.2s)</button>
+          </div>
+        </h2>
+        <canvas id="mixerCanvas" width="660" height="270"></canvas>
+        <div class="formula-box" id="mixerFormula" style="font-size: 0.86rem;">
+          y(x) = Onda 1 + Onda 2 + Onda 3 + Onda 4
+        </div>
+
+        <!-- CRIADOR DE MÚSICA POR SEQUÊNCIA DE ACORDES -->
+        <div class="seq-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span style="font-weight:700; color:var(--amber); font-size:0.95rem;">🎵 Compositor: Sequência de Acordes</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <label style="font-size:0.8rem; color:var(--muted);">Ritmo:</label>
+              <select id="bpmSelect">
+                <option value="95">Lento (95 BPM)</option>
+                <option value="120" selected>Normal (120 BPM)</option>
+                <option value="150">Rápido (150 BPM)</option>
+              </select>
+              <button id="playSongBtn" class="action btn-purple" onclick="toggleSongPlayback()">▶ Tocar Música</button>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top:8px;">
+            <select id="addChordSelect">
+              <option value="C_MAJ">Dó Maior (C)</option>
+              <option value="G_MAJ">Sol Maior (G)</option>
+              <option value="A_MIN">Lá Menor (Am)</option>
+              <option value="F_MAJ">Fá Maior (F)</option>
+              <option value="D_MIN">Ré Menor (Dm)</option>
+              <option value="E_MAJ">Mi Maior (E)</option>
+              <option value="C_MAJ7">Dó Maior 7.ª (4 ondas!)</option>
+            </select>
+            <button class="action btn-primary" onclick="addChordToSequence()">+ Adicionar Acorde</button>
+            <button class="action btn-secondary" onclick="clearSequence()">Limpar</button>
+          </div>
+
+          <div class="seq-timeline" id="seqTimeline"></div>
+
+          <div class="btn-row" style="margin-top:4px;">
+            <span style="font-size:0.78rem; color:var(--muted);">Músicas prontas:</span>
+            <button class="action btn-secondary" style="padding:4px 8px; font-size:0.78rem;" onclick="loadSongPreset('POP')">Pop Clássico (C - G - Am - F)</button>
+            <button class="action btn-secondary" style="padding:4px 8px; font-size:0.78rem;" onclick="loadSongPreset('SAD')">Balada (Am - F - C - G)</button>
+            <button class="action btn-secondary" style="padding:4px 8px; font-size:0.78rem;" onclick="loadSongPreset('JAZZ')">Jazz Suave (Dm - G - Cmaj7)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Mesa de Mistura (4 Ondas Simples)</h2>
+        <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 8px;">
+          Ativa até <strong>4 ondas seno</strong> ao mesmo tempo. A linha <strong>branca</strong> no gráfico é a soma matemática das ondas ativas.
+        </p>
+        <div id="mixerChannels"></div>
+
+        <div class="btn-row">
+          <span style="font-size:0.8rem; color:var(--muted);">Testar acordes:</span>
+          <button class="action btn-secondary" style="padding:5px 9px; font-size:0.8rem;" onclick="loadChordToMixer('C_MAJ', true)">Dó Maior (3)</button>
+          <button class="action btn-secondary" style="padding:5px 9px; font-size:0.8rem;" onclick="loadChordToMixer('C_MAJ7', true)">Dó Maj7 (4 ondas)</button>
+          <button class="action btn-secondary" style="padding:5px 9px; font-size:0.8rem;" onclick="loadChordToMixer('A_MIN', true)">Lá Menor (3)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 5: FALA HUMANA (LETRAS E PRONÚNCIA DE PALAVRAS)                   -->
+  <!-- ===================================================================== -->
+  <div id="tab-speech" class="tab-content">
+    <div class="grid-2">
+      <div class="card">
+        <h2>
+          <span>Osciloscópio Vocal — Como a Voz Muda por Letra</span>
+          <button class="action btn-amber" onclick="speakSelectedWord()">🗣️ Ouvir Palavra Selecionada</button>
+        </h2>
+        <canvas id="speechCanvas" width="660" height="310"></canvas>
+
+        <div style="margin-top: 12px; background: #060a14; border: 1px solid var(--border); border-radius: 10px; padding: 12px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <label style="font-size: 0.88rem; font-weight: 700; color: var(--accent);">Escolhe ou escreve uma palavra:</label>
+            <select id="wordPreset" onchange="onWordPresetChange()">
+              <option value="CASA">CASA (ca - sa)</option>
+              <option value="MESA">MESA (me - sa)</option>
+              <option value="SOM">SOM (s - o - m)</option>
+              <option value="OLA">OLÁ (o - lá)</option>
+              <option value="SOPA">SOPA (so - pa)</option>
+              <option value="MOTA">MOTA (mo - ta)</option>
+              <option value="PIANO">PIANO (pi - a - no)</option>
+            </select>
+            <input type="text" id="customWordInput" value="CASA" maxlength="10" style="width: 130px; text-transform: uppercase; font-weight: bold;" oninput="onCustomWordInput()" />
+            <button class="action btn-primary" onclick="speakSelectedWord()">▶ Pronunciar</button>
+          </div>
+          <p id="wordBreakdownText" style="font-size: 0.83rem; color: #cbd5e1; margin-top: 8px;"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Cada Letra = Uma Mistura Diferente de Ondas</h2>
+        <p style="font-size: 0.84rem; color: var(--muted);">
+          Clica numa letra abaixo para ouvir o som isolado desse fonema e ver a sua assinatura trigonométrica (<strong>Formantes</strong>):
+        </p>
+
+        <div class="vowel-grid" id="letterButtons"></div>
+
+        <div class="formula-box" id="phonemeFormula" style="font-size: 0.88rem; text-align: left; padding: 12px;">
+          Seleciona uma letra acima para ver a fórmula da onda.
+        </div>
+
+        <div style="background: var(--panel-2); padding: 12px; border-radius: 8px; font-size: 0.84rem; color: #e2e8f0;">
+          <strong>Por que é que a voz humana é importante na Informática?</strong><br/>
+          • <strong>Vogais (A, E, I, O, U):</strong> São ondas periódicas complexas. A garganta vibra numa frequência base (~135 Hz) e a boca amplifica múltiplos exatos (harmónicos) diferentes para cada vogal.<br/>
+          • <strong>Consoantes como o S ou F:</strong> Não são periódicas — são ondas de altíssima frequência (~4800 Hz) criadas pelo ar a passar nos dentes.<br/>
+          • <strong>Compressão MP3 / Discord / Chamadas:</strong> O telemóvel decompõe a tua voz em somas de senos e cossenos (<em>Transformada de Fourier</em>) e envia apenas os números dos harmónicos principais!
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // MOTOR DE ÁUDIO GLOBAL
+  // =========================================================================
+  let audioCtx = null;
+  function ensureAudioCtx() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function stopAllAudio() {
+    stopSimpleAudio();
+    stopAncAudio();
+    stopMixerAudio();
+    stopSongPlayback();
+  }
+
+  function switchTab(tabId, btn) {
+    stopAllAudio();
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    btn.classList.add('active');
+
+    if (tabId === 'simple') updateSimpleScope();
+    if (tabId === 'water') drawWaterCanvas();
+    if (tabId === 'anc') updateAncScope();
+    if (tabId === 'mixer') updateMixer();
+    if (tabId === 'speech') drawSpeechCanvas();
+  }
+
+  function drawGrid(ctx, w, h, scaleY) {
+    ctx.clearRect(0, 0, w, h);
+    const midY = h / 2;
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1;
+
+    for (let x = 0; x <= w; x += 40) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = midY % scaleY; y <= h; y += scaleY) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
+  }
+
+  // =========================================================================
+  // TAB 1: NOTAS SIMPLES (APENAS a e b)
+  // =========================================================================
+  const octaveNotes = [
+    { name: 'Dó4', freq: 261.63 },
+    { name: 'Ré4', freq: 293.66 },
+    { name: 'Mi4', freq: 329.63 },
+    { name: 'Fá4', freq: 349.23 },
+    { name: 'Sol4', freq: 392.00 },
+    { name: 'Lá4', freq: 440.00 },
+    { name: 'Si4', freq: 493.88 },
+    { name: 'Dó5', freq: 523.25 }
+  ];
+
+  const allNotes = [
+    { name: 'Fá3 (F3)', freq: 174.61 }, { name: 'Sol3 (G3)', freq: 196.00 }, { name: 'Lá3 (A3)', freq: 220.00 },
+    { name: 'Si3 (B3)', freq: 246.94 }, { name: 'Dó4 (C4)', freq: 261.63 }, { name: 'Dó#4 (C#4)', freq: 277.18 },
+    { name: 'Ré4 (D4)', freq: 293.66 }, { name: 'Ré#4 (D#4)', freq: 311.13 }, { name: 'Mi4 (E4)', freq: 329.63 },
+    { name: 'Fá4 (F4)', freq: 349.23 }, { name: 'Fá#4 (F#4)', freq: 369.99 }, { name: 'Sol4 (G4)', freq: 392.00 },
+    { name: 'Sol#4 (G#4)', freq: 415.30 }, { name: 'Lá4 (A4)', freq: 440.00 }, { name: 'Lá#4 (A#4)', freq: 466.16 },
+    { name: 'Si4 (B4)', freq: 493.88 }, { name: 'Dó5 (C5)', freq: 523.25 }, { name: 'Ré5 (D5)', freq: 587.33 },
+    { name: 'Mi5 (E5)', freq: 659.25 }, { name: 'Sol5 (G5)', freq: 783.99 }, { name: 'Lá5 (A5)', freq: 880.00 }
+  ];
+
+  let simpleFreq = 440.0;
+  let simpleOsc = null;
+  let simpleGain = null;
+  let simplePlaying = false;
+
+  function getClosestNote(freq) {
+    let best = allNotes[0];
+    let minDiff = Math.abs(freq - best.freq);
+    for (const n of allNotes) {
+      const diff = Math.abs(freq - n.freq);
+      if (diff < minDiff) { minDiff = diff; best = n; }
+    }
+    return best.name;
+  }
+
+  function initPiano() {
+    const container = document.getElementById('pianoKeys');
+    container.innerHTML = '';
+    octaveNotes.forEach((n, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'key-btn' + (n.freq === 440.0 ? ' active-note' : '');
+      btn.id = 'noteBtn_' + idx;
+      btn.innerHTML = `${n.name}<span>${Math.round(n.freq)} Hz</span>`;
+      btn.onclick = () => {
+        simpleFreq = n.freq;
+        document.getElementById('sliderB').value = +(n.freq / 220).toFixed(2);
+        document.querySelectorAll('.key-btn').forEach(b => b.classList.remove('active-note'));
+        btn.classList.add('active-note');
+        updateSimpleScope();
+        playSimplePulse(n.freq);
+      };
+      container.appendChild(btn);
+    });
+  }
+
+  function toggleSimpleAudio() {
+    if (simplePlaying) { stopSimpleAudio(); return; }
+    ensureAudioCtx();
+    simpleOsc = audioCtx.createOscillator();
+    simpleGain = audioCtx.createGain();
+    simpleOsc.type = 'sine';
+    simpleOsc.frequency.value = simpleFreq;
+    simpleOsc.connect(simpleGain);
+    simpleGain.connect(audioCtx.destination);
+    simpleOsc.start();
+    simplePlaying = true;
+    const btn = document.getElementById('simpleAudioBtn');
+    btn.textContent = '🔇 Desligar Som';
+    btn.classList.add('playing');
+    updateSimpleAudio();
+  }
+
+  function stopSimpleAudio() {
+    if (simpleOsc) { try { simpleOsc.stop(); } catch (e) {} simpleOsc = null; }
+    simplePlaying = false;
+    const btn = document.getElementById('simpleAudioBtn');
+    btn.textContent = '🔊 Ligar Som Contínuo';
+    btn.classList.remove('playing');
+  }
+
+  function updateSimpleAudio() {
+    if (!simplePlaying || !simpleOsc || !simpleGain) return;
+    const a = parseFloat(document.getElementById('sliderA').value);
+    const vol = Math.min(0.32, a * 0.13);
+    simpleOsc.frequency.setTargetAtTime(simpleFreq, audioCtx.currentTime, 0.03);
+    simpleGain.gain.setTargetAtTime(vol, audioCtx.currentTime, 0.03);
+  }
+
+  function playSimplePulse(freq) {
+    if (simplePlaying) { updateSimpleAudio(); return; }
+    ensureAudioCtx();
+    const a = parseFloat(document.getElementById('sliderA').value);
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    const now = audioCtx.currentTime;
+    const peak = Math.min(0.35, a * 0.15);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(peak, now + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.78);
+  }
+
+  function resetSimpleParams() {
+    document.getElementById('sliderA').value = 1.0;
+    document.getElementById('sliderB').value = 2.0;
+    simpleFreq = 440.0;
+    updateSimpleScope();
+  }
+
+  function onSimpleSliderChange() {
+    const b = parseFloat(document.getElementById('sliderB').value);
+    simpleFreq = +(220 * b).toFixed(1);
+    document.querySelectorAll('.key-btn').forEach(btn => btn.classList.remove('active-note'));
+    updateSimpleScope();
+  }
+
+  function updateSimpleScope() {
+    const a = parseFloat(document.getElementById('sliderA').value);
+    const b = parseFloat(document.getElementById('sliderB').value);
+
+    document.getElementById('valA').textContent = a.toFixed(1);
+    document.getElementById('valB').textContent = `${b.toFixed(2)} (${simpleFreq.toFixed(0)} Hz)`;
+
+    document.getElementById('mFreq').textContent = simpleFreq.toFixed(1) + ' Hz';
+    document.getElementById('mNote').textContent = getClosestNote(simpleFreq);
+
+    document.getElementById('liveFormula').textContent = `f(x) = ${a.toFixed(1)}·sin(${b.toFixed(2)}x)`;
+
+    const period = (2 * Math.PI) / b;
+    document.getElementById('mPeriod').textContent = `${(2 / b).toFixed(2)}π (${period.toFixed(2)})`;
+    document.getElementById('mRange').textContent = `[-${a.toFixed(1)}, ${a.toFixed(1)}]`;
+
+    updateSimpleAudio();
+
+    const canvas = document.getElementById('simpleCanvas');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const midY = h / 2;
+    const scaleX = w / (4 * Math.PI);
+    const scaleY = 46;
+
+    drawGrid(ctx, w, h, scaleY);
+
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let px = 0; px <= w; px++) {
+      const x = px / scaleX;
+      const y = a * Math.sin(b * x);
+      const py = midY - y * scaleY;
+      px === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+
+  // =========================================================================
+  // TAB 2: ONDAS NA ÁGUA (LAGO / BANHEIRA — SOMA, SENTIDOS OPOSTOS & FASE c)
+  // =========================================================================
+  let waterTime = 0;
+  let waterAnimRunning = true;
+  let waterDirection = 'opposite'; // 'opposite' ou 'same'
+
+  function setWaterDirection(dir) {
+    waterDirection = dir;
+    document.getElementById('btnDirOpposite').classList.toggle('active-mode', dir === 'opposite');
+    document.getElementById('btnDirSame').classList.toggle('active-mode', dir === 'same');
+    document.getElementById('waterTipBox').innerHTML = dir === 'opposite'
+      ? '<strong>Em Sentidos Opostos (como numa banheira):</strong><br/>Repara como as duas ondas passam uma pela outra! Nos instantes em que as cristas coincidem, a água salta ao dobro (<strong>++ = ++</strong>); meio instante depois, a crista de uma bate no vale da outra e a água fica totalmente plana (<strong>+− = 0</strong>)!'
+      : '<strong>No Mesmo Sentido (Perseguição):</strong><br/>As duas ondas viajam juntas para a direita. Aqui vês o efeito fixo do deslocamento horizontal <strong>c</strong>: se <strong>c = 0</strong> somam-se sempre; se <strong>c = π</strong> anulam-se continuamente!';
+    drawWaterCanvas();
+  }
+
+  function setWaterPhase(val) {
+    document.getElementById('sliderWaterC').value = val;
+    drawWaterCanvas();
+  }
+
+  function toggleWaterAnim() {
+    waterAnimRunning = !waterAnimRunning;
+    document.getElementById('waterAnimBtn').textContent = waterAnimRunning ? '⏸ Pausar Água' : '▶ Animar Água';
+    if (waterAnimRunning) animateWaterLoop();
+  }
+
+  function animateWaterLoop() {
+    if (!waterAnimRunning) return;
+    waterTime += 0.04;
+    if (document.getElementById('tab-water').classList.contains('active')) {
+      drawWaterCanvas();
+    }
+    requestAnimationFrame(animateWaterLoop);
+  }
+
+  function drawWaterCanvas() {
+    const c = parseFloat(document.getElementById('sliderWaterC').value);
+    const a = parseFloat(document.getElementById('sliderWaterA').value);
+    const deg = Math.round((c * 180) / Math.PI);
+
+    document.getElementById('valWaterC').textContent = `${c.toFixed(2)} rad (${deg}°)`;
+    document.getElementById('valWaterA').textContent = a.toFixed(1);
+
+    const sign2 = waterDirection === 'opposite' ? '+ t' : '− t';
+    document.getElementById('waterFormula').textContent =
+      `Água(x) = ${a.toFixed(1)}·sin(2x − t) + ${a.toFixed(1)}·sin(2x ${sign2} + ${c.toFixed(2)})`;
+
+    const canvas = document.getElementById('waterCanvas');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const midY = h / 2;
+    const scaleX = w / (4 * Math.PI);
+    const scaleY = 48;
+
+    drawGrid(ctx, w, h, scaleY);
+
+    const getY1 = (x) => a * Math.sin(2 * x - waterTime);
+    const getY2 = (x) => waterDirection === 'opposite'
+      ? a * Math.sin(2 * x + waterTime + c)
+      : a * Math.sin(2 * x - waterTime + c);
+
+    // Preenchimento suave de água por baixo da curva resultante
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    for (let px = 0; px <= w; px++) {
+      const x = px / scaleX;
+      const py = midY - (getY1(x) + getY2(x)) * scaleY;
+      ctx.lineTo(px, py);
+    }
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Onda 1 (Azul -> direita)
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.78)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let px = 0; px <= w; px++) {
+      const x = px / scaleX;
+      const py = midY - getY1(x) * scaleY;
+      px === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Onda 2 (Vermelha tracejada)
+    ctx.strokeStyle = 'rgba(244, 63, 94, 0.88)';
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    for (let px = 0; px <= w; px++) {
+      const x = px / scaleX;
+      const py = midY - getY2(x) * scaleY;
+      px === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Superfície da água resultante (Branco forte)
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    for (let px = 0; px <= w; px++) {
+      const x = px / scaleX;
+      const py = midY - (getY1(x) + getY2(x)) * scaleY;
+      px === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText('— Onda 1 (→ Direita)', 14, 22);
+    ctx.fillStyle = '#f43f5e';
+    ctx.fillText(waterDirection === 'opposite' ? '--- Onda 2 (← Esquerda)' : '--- Onda 2 (→ Direita)', 165, 22);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('— Superfície Real (Soma)', 345, 22);
+  }
+
+  // =========================================================================
+  // TAB 3: CANCELAMENTO DE RUÍDO (ANC — APLICAÇÃO NO SOM)
+  // =========================================================================
+  let ancOsc = null;
+  let ancGain = null;
+  let ancPlaying = false;
+
+  function setAncPhase(val) {
+    document.getElementById('sliderAncC').value = val;
+    updateAncScope();
+  }
+
+  function toggleAncAudio() {
+    if (ancPlaying) { stopAncAudio(); return; }
+    ensureAudioCtx();
+    ancOsc = audioCtx.createOscillator();
+    ancGain = audioCtx.createGain();
+    ancOsc.type = 'sine';
+    ancOsc.frequency.value = 330;
+    ancOsc.connect(ancGain);
+    ancGain.connect(audioCtx.destination);
+    ancOsc.start();
+    ancPlaying = true;
+    const btn = document.getElementById('ancAudioBtn');
+    btn.textContent = '🔇 Desligar Som';
+    btn.classList.add('playing');
+    updateAncScope();
+  }
+
+  function stopAncAudio() {
+    if (ancOsc) { try { ancOsc.stop(); } catch (e) {} ancOsc = null; }
+    ancPlaying = false;
+    const btn = document.getElementById('ancAudioBtn');
+    btn.textContent = '🔊 Ouvir Resultado (Linha Branca)';
+    btn.classList.remove('playing');
+  }
+
+  function updateAncScope() {
+    const c = parseFloat(document.getElementById('sliderAncC').value);
+    const deg = Math.round((c * 180) / Math.PI);
+    const phaseText = `${c.toFixed(2)} rad (${deg}°)`;
+    document.getElementById('valAncC').textContent = phaseText;
+    document.getElementById('ancPhaseMetric').textContent = phaseText;
+    document.getElementById('ancFormula').textContent = `Som(x) = sin(2x) + sin(2x + ${c.toFixed(2)})`;
+
+    const resAmp = Math.abs(2 * Math.cos(c / 2));
+    document.getElementById('ancResultAmp').textContent = resAmp.toFixed(2);
+
+    const stateEl = document.getElementById('ancState');
+    const ampEl = document.getElementById('ancResultAmp');
+    if (resAmp < 0.12) {
+      stateEl.textContent = '🔇 Silêncio Total (+ − = 0)';
+      stateEl.style.color = '#f59e0b';
+      ampEl.style.color = '#f59e0b';
+    } else if (resAmp > 1.85) {
+      stateEl.textContent = '🔊 Ruído Amplificado (+ + = + +)';
+      stateEl.style.color = '#10b981';
+      ampEl.style.color = '#10b981';
+    } else {
+      stateEl.textContent = '〰️ Cancelamento Parcial';
+      stateEl.style.color = '#38bdf8';
+      ampEl.style.color = '#38bdf8';
+    }
+
+    if (ancPlaying && ancGain) {
+      ancGain.gain.setTargetAtTime(resAmp * 0.11, audioCtx.currentTime, 0.03);
+    }
+
+    const canvas = document.getElementById('ancCanvas');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const midY = h / 2;
+    const scaleX = w / (4 * Math.PI);
+    const scaleY = 55;
+
+    drawGrid(ctx, w, h, scaleY);
+
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let px = 0; px <= w; px++) {
+      const x = px / scaleX;
+      const y1 = Math.sin(2 * x);
+      const py = midY - y1 * scaleY;
+      px === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(244, 63, 94, 0.85)';
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    for (let px = 0; px <= w; px++) {
+      const x = px / scaleX;
+      const y2 = Math.sin(2 * x + c);
+      const py = midY - y2 * scaleY;
+      px === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    for (let px = 0; px <= w; px++) {
+      const x = px / scaleX;
+      const ySum = Math.sin(2 * x) + Math.sin(2 * x + c);
+      const py = midY - ySum * scaleY;
+      px === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText('— Ruído Exterior', 14, 22);
+    ctx.fillStyle = '#f43f5e';
+    ctx.fillText('--- Onda do Auscultador (c)', 145, 22);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('— O que chega ao ouvido', 325, 22);
+  }
+
+  // =========================================================================
+  // TAB 4: MISTURADOR DE 4 ONDAS & SEQUENCIADOR MUSICAL
+  // =========================================================================
+  const mixerState = [
+    { active: true,  freq: 261.63, amp: 1.0, solid: '#38bdf8', alpha: 'rgba(56, 189, 248, 0.55)', name: 'Onda 1 (Azul)' },
+    { active: true,  freq: 329.63, amp: 0.8, solid: '#10b981', alpha: 'rgba(16, 185, 129, 0.55)', name: 'Onda 2 (Verde)' },
+    { active: true,  freq: 392.00, amp: 0.8, solid: '#f59e0b', alpha: 'rgba(245, 158, 11, 0.65)', name: 'Onda 3 (Laranja)' },
+    { active: true,  freq: 493.88, amp: 0.6, solid: '#a855f7', alpha: 'rgba(168, 85, 247, 0.65)', name: 'Onda 4 (Roxo)' }
+  ];
+
+  const chordLibrary = {
+    C_MAJ:  { label: 'C (Dó Maior)',  freqs: [261.63, 329.63, 392.00], amps: [1.0, 0.8, 0.8] },
+    G_MAJ:  { label: 'G (Sol Maior)', freqs: [196.00, 246.94, 293.66], amps: [1.0, 0.8, 0.8] },
+    A_MIN:  { label: 'Am (Lá Menor)', freqs: [220.00, 261.63, 329.63], amps: [1.0, 0.8, 0.8] },
+    F_MAJ:  { label: 'F (Fá Maior)',  freqs: [174.61, 220.00, 261.63], amps: [1.0, 0.8, 0.8] },
+    D_MIN:  { label: 'Dm (Ré Menor)', freqs: [293.66, 349.23, 440.00], amps: [1.0, 0.8, 0.8] },
+    E_MAJ:  { label: 'E (Mi Maior)',  freqs: [164.81, 207.65, 246.94], amps: [1.0, 0.8, 0.8] },
+    C_MAJ7: { label: 'Cmaj7 (4 Ondas)', freqs: [261.63, 329.63, 392.00, 493.88], amps: [1.0, 0.8, 0.8, 0.65] }
+  };
+
+  let mixerOscs = [];
+  let mixerGains = [];
+  let mixerPlaying = false;
+
+  function initMixerUI() {
+    const container = document.getElementById('mixerChannels');
+    container.innerHTML = '';
+    mixerState.forEach((ch, idx) => {
+      const div = document.createElement('div');
+      div.className = 'channel-card';
+      div.innerHTML = `
+        <div class="channel-top">
+          <div class="channel-title">
+            <input type="checkbox" id="mixOn_${idx}" ${ch.active ? 'checked' : ''} onchange="onMixerChange(${idx})" />
+            <span class="color-dot" style="background:${ch.solid};"></span>
+            <span>${ch.name}</span>
+          </div>
+          <span id="mixNoteTag_${idx}" style="font-size:0.8rem; color:${ch.solid}; font-weight:700;">
+            ${getClosestNote(ch.freq)} (${ch.freq.toFixed(0)} Hz)
+          </span>
+        </div>
+        <div class="channel-sliders">
+          <div>
+            <label>Frequência: <strong id="mixFreqVal_${idx}">${ch.freq.toFixed(0)}</strong> Hz</label>
+            <input type="range" id="mixFreq_${idx}" min="160" max="660" step="1" value="${ch.freq}" oninput="onMixerChange(${idx})" />
+          </div>
+          <div>
+            <label>Amplitude (a): <strong id="mixAmpVal_${idx}">${ch.amp.toFixed(1)}</strong></label>
+            <input type="range" id="mixAmp_${idx}" min="0.1" max="1.5" step="0.1" value="${ch.amp}" oninput="onMixerChange(${idx})" />
+          </div>
+        </div>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  function onMixerChange(idx) {
+    mixerState[idx].active = document.getElementById(`mixOn_${idx}`).checked;
+    mixerState[idx].freq = parseFloat(document.getElementById(`mixFreq_${idx}`).value);
+    mixerState[idx].amp = parseFloat(document.getElementById(`mixAmp_${idx}`).value);
+    updateMixer();
+  }
+
+  function loadChordToMixer(chordKey, shouldPlay) {
+    const chord = chordLibrary[chordKey];
+    if (!chord) return;
+    for (let i = 0; i < 4; i++) {
+      if (i < chord.freqs.length) {
+        mixerState[i].active = true;
+        mixerState[i].freq = chord.freqs[i];
+        mixerState[i].amp = chord.amps[i];
+      } else {
+        mixerState[i].active = false;
+      }
+      document.getElementById(`mixOn_${i}`).checked = mixerState[i].active;
+      document.getElementById(`mixFreq_${i}`).value = mixerState[i].freq;
+      document.getElementById(`mixAmp_${i}`).value = mixerState[i].amp;
+    }
+    updateMixer();
+    if (shouldPlay) playMixerPulse();
+  }
+
+  function updateMixer() {
+    const activeTerms = [];
+    mixerState.forEach((ch, idx) => {
+      document.getElementById(`mixFreqVal_${idx}`).textContent = ch.freq.toFixed(0);
+      document.getElementById(`mixAmpVal_${idx}`).textContent = ch.amp.toFixed(1);
+      document.getElementById(`mixNoteTag_${idx}`).textContent = `${getClosestNote(ch.freq)} (${ch.freq.toFixed(0)} Hz)`;
+
+      if (ch.active) {
+        const bRel = (ch.freq / 220).toFixed(2);
+        activeTerms.push(`${ch.amp.toFixed(1)}·sin(${bRel}x)`);
+      }
+
+      if (mixerPlaying && mixerOscs[idx] && mixerGains[idx]) {
+        mixerOscs[idx].frequency.setTargetAtTime(ch.freq, audioCtx.currentTime, 0.03);
+        mixerGains[idx].gain.setTargetAtTime(ch.active ? ch.amp * 0.13 : 0.0001, audioCtx.currentTime, 0.03);
+      }
+    });
+
+    document.getElementById('mixerFormula').textContent =
+      activeTerms.length > 0 ? `y(x) = ${activeTerms.join(' + ')}` : 'y(x) = 0 (Ativa pelo menos uma onda à direita)';
+
+    const canvas = document.getElementById('mixerCanvas');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const midY = h / 2;
+    const scaleX = w / (4 * Math.PI);
+    const scaleY = 38;
+
+    drawGrid(ctx, w, h, scaleY);
+
+    mixerState.forEach(ch => {
+      if (!ch.active) return;
+      const b = ch.freq / 220;
+      ctx.strokeStyle = ch.alpha;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      for (let px = 0; px <= w; px++) {
+        const x = px / scaleX;
+        const y = ch.amp * Math.sin(b * x);
+        const py = midY - y * scaleY;
+        px === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    });
+
+    if (activeTerms.length > 0) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let px = 0; px <= w; px++) {
+        const x = px / scaleX;
+        let sumY = 0;
+        mixerState.forEach(ch => {
+          if (ch.active) sumY += ch.amp * Math.sin((ch.freq / 220) * x);
+        });
+        const py = midY - sumY * scaleY;
+        px === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+  }
+
+  function toggleMixerAudio() {
+    if (mixerPlaying) { stopMixerAudio(); return; }
+    stopSongPlayback();
+    ensureAudioCtx();
+    mixerOscs = [];
+    mixerGains = [];
+    mixerState.forEach(ch => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = ch.freq;
+      g.gain.value = ch.active ? ch.amp * 0.13 : 0.0001;
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start();
+      mixerOscs.push(osc);
+      mixerGains.push(g);
+    });
+    mixerPlaying = true;
+    const btn = document.getElementById('mixerAudioBtn');
+    btn.textContent = '🔇 Desligar Som';
+    btn.classList.add('playing');
+  }
+
+  function stopMixerAudio() {
+    mixerOscs.forEach(o => { try { o.stop(); } catch (e) {} });
+    mixerOscs = [];
+    mixerGains = [];
+    mixerPlaying = false;
+    const btn = document.getElementById('mixerAudioBtn');
+    btn.textContent = '🔊 Ouvir Contínuo';
+    btn.classList.remove('playing');
+  }
+
+  function playMixerPulse(durationSec = 1.2) {
+    if (mixerPlaying) return;
+    ensureAudioCtx();
+    const now = audioCtx.currentTime;
+    mixerState.forEach(ch => {
+      if (!ch.active) return;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = ch.freq;
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(ch.amp * 0.13, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + durationSec + 0.04);
+    });
+  }
+
+  // --- SEQUENCIADOR MUSICAL ---
+  let songSequence = ['C_MAJ', 'G_MAJ', 'A_MIN', 'F_MAJ'];
+  let songTimer = null;
+  let songStep = 0;
+
+  function renderSequence() {
+    const container = document.getElementById('seqTimeline');
+    container.innerHTML = '';
+    if (songSequence.length === 0) {
+      container.innerHTML = '<span style="font-size:0.82rem; color:var(--muted);">Nenhum acorde na música. Adiciona acordes acima!</span>';
+      return;
+    }
+    songSequence.forEach((key, idx) => {
+      const div = document.createElement('div');
+      div.className = 'seq-block';
+      div.id = 'seqBlock_' + idx;
+      div.innerHTML = `<span>${idx + 1}. ${chordLibrary[key].label}</span><button class="seq-remove" onclick="removeChordFromSequence(${idx})">×</button>`;
+      container.appendChild(div);
+    });
+  }
+
+  function addChordToSequence() {
+    if (songSequence.length >= 8) {
+      alert('Máximo de 8 compassos na sequência!');
+      return;
+    }
+    const val = document.getElementById('addChordSelect').value;
+    songSequence.push(val);
+    renderSequence();
+  }
+
+  function removeChordFromSequence(idx) {
+    stopSongPlayback();
+    songSequence.splice(idx, 1);
+    renderSequence();
+  }
+
+  function clearSequence() {
+    stopSongPlayback();
+    songSequence = [];
+    renderSequence();
+  }
+
+  function loadSongPreset(type) {
+    stopSongPlayback();
+    if (type === 'POP') songSequence = ['C_MAJ', 'G_MAJ', 'A_MIN', 'F_MAJ'];
+    if (type === 'SAD') songSequence = ['A_MIN', 'F_MAJ', 'C_MAJ', 'G_MAJ'];
+    if (type === 'JAZZ') songSequence = ['D_MIN', 'G_MAJ', 'C_MAJ7', 'C_MAJ7'];
+    renderSequence();
+  }
+
+  function toggleSongPlayback() {
+    if (songTimer) {
+      stopSongPlayback();
+      return;
+    }
+    if (songSequence.length === 0) return;
+    stopMixerAudio();
+    ensureAudioCtx();
+
+    const bpm = parseInt(document.getElementById('bpmSelect').value, 10);
+    const beatMs = (60 / bpm) * 1000 * 2;
+    songStep = 0;
+
+    const btn = document.getElementById('playSongBtn');
+    btn.textContent = '⏹ Parar Música';
+    btn.classList.add('playing');
+
+    const playStep = () => {
+      document.querySelectorAll('.seq-block').forEach(b => b.classList.remove('playing-step'));
+      const activeBlock = document.getElementById('seqBlock_' + songStep);
+      if (activeBlock) activeBlock.classList.add('playing-step');
+
+      const chordKey = songSequence[songStep];
+      loadChordToMixer(chordKey, false);
+      playMixerPulse((beatMs / 1000) * 0.92);
+
+      songStep = (songStep + 1) % songSequence.length;
+    };
+
+    playStep();
+    songTimer = setInterval(playStep, beatMs);
+  }
+
+  function stopSongPlayback() {
+    if (songTimer) {
+      clearInterval(songTimer);
+      songTimer = null;
+    }
+    document.querySelectorAll('.seq-block').forEach(b => b.classList.remove('playing-step'));
+    const btn = document.getElementById('playSongBtn');
+    if (btn) {
+      btn.textContent = '▶ Tocar Música';
+      btn.classList.remove('playing');
+    }
+  }
+
+  // =========================================================================
+  // TAB 5: FALA HUMANA (LETRAS & PRONÚNCIA DE PALAVRAS)
+  // =========================================================================
+  const phonemeProfiles = {
+    A: {
+      label: 'Vogal "A"', type: 'vowel', f0: 140,
+      harmonics: [1, 2, 5, 8], weights: [1.0, 0.7, 0.55, 0.3], color: '#38bdf8',
+      desc: 'Boca bem aberta: soma a frequência base (140 Hz) com harmónicos médios fortes (5× e 8×).'
+    },
+    E: {
+      label: 'Vogal "E"', type: 'vowel', f0: 145,
+      harmonics: [1, 3, 12, 15], weights: [1.0, 0.6, 0.45, 0.35], color: '#10b981',
+      desc: 'Língua mais subida: reduz os médios e reforça harmónicos agudos (12× e 15×).'
+    },
+    I: {
+      label: 'Vogal "I"', type: 'vowel', f0: 150,
+      harmonics: [1, 2, 15, 18], weights: [1.0, 0.5, 0.5, 0.4], color: '#a855f7',
+      desc: 'Vogal mais fechada e aguda: grande separação entre o grave (1×) e os agudos (15×–18×).'
+    },
+    O: {
+      label: 'Vogal "O"', type: 'vowel', f0: 135,
+      harmonics: [1, 3, 6], weights: [1.0, 0.75, 0.4], color: '#f59e0b',
+      desc: 'Lábios arredondados: concentra quase toda a energia nos harmónicos graves (1×, 3×, 6×).'
+    },
+    U: {
+      label: 'Vogal "U"', type: 'vowel', f0: 130,
+      harmonics: [1, 2, 5], weights: [1.0, 0.6, 0.25], color: '#6366f1',
+      desc: 'Som mais próximo de uma onda seno pura: predomina a fundamental (1×) e o 2.º harmónico.'
+    },
+    S: {
+      label: 'Consoante "S"', type: 'fricative', centerFreq: 4800, color: '#f43f5e',
+      desc: 'Sopro nos dentes (~4800 Hz): onda super-rápida e irregular (ruído filtrado de alta frequência).'
+    },
+    C: {
+      label: 'Consoante "C/P/T"', type: 'plosive', centerFreq: 1800, color: '#ec4899',
+      desc: 'Explosão curta de ar (~1800 Hz): pico brusco de curta duração antes da vogal.'
+    }
+  };
+
+  let currentWord = 'CASA';
+  let highlightedLetter = null;
+
+  function initSpeechUI() {
+    const container = document.getElementById('letterButtons');
+    container.innerHTML = '';
+    Object.keys(phonemeProfiles).forEach(key => {
+      const p = phonemeProfiles[key];
+      const btn = document.createElement('button');
+      btn.className = 'vowel-btn';
+      btn.id = 'letBtn_' + key;
+      btn.innerHTML = `${key}<span>${p.type === 'vowel' ? 'Vogal' : 'Cons.'}</span>`;
+      btn.onclick = () => {
+        highlightedLetter = key;
+        document.querySelectorAll('.vowel-btn').forEach(b => b.classList.remove('active-vowel'));
+        btn.classList.add('active-vowel');
+        showPhonemeInfo(key);
+        playSinglePhoneme(key);
+        drawSpeechCanvas();
+      };
+      container.appendChild(btn);
+    });
+    updateWordBreakdown();
+  }
+
+  function showPhonemeInfo(key) {
+    const p = phonemeProfiles[key];
+    let formula = '';
+    if (p.type === 'vowel') {
+      const terms = p.harmonics.map((h, i) => `${p.weights[i]}·sin(${h}·ωt)`).join(' + ');
+      formula = `<strong>${p.label}:</strong> y(t) = ${terms}<br/><span style="color:#9ca3af; font-family:sans-serif; font-size:0.82rem;">${p.desc}</span>`;
+    } else {
+      formula = `<strong>${p.label}:</strong> Onda aperiódica centrada em ~${p.centerFreq} Hz<br/><span style="color:#9ca3af; font-family:sans-serif; font-size:0.82rem;">${p.desc}</span>`;
+    }
+    document.getElementById('phonemeFormula').innerHTML = formula;
+  }
+
+  function mapCharToProfile(ch) {
+    const c = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+    if ('AEIOU'.includes(c)) return c;
+    if ('SZCÇX'.includes(c)) return 'S';
+    return 'C';
+  }
+
+  function onWordPresetChange() {
+    const val = document.getElementById('wordPreset').value;
+    document.getElementById('customWordInput').value = val;
+    currentWord = val;
+    highlightedLetter = null;
+    document.querySelectorAll('.vowel-btn').forEach(b => b.classList.remove('active-vowel'));
+    updateWordBreakdown();
+    drawSpeechCanvas();
+  }
+
+  function onCustomWordInput() {
+    const raw = document.getElementById('customWordInput').value.toUpperCase().replace(/[^A-ZÁÀÂÃÉÊÍÓÔÕÚÇ]/g, '');
+    currentWord = raw || 'CASA';
+    highlightedLetter = null;
+    document.querySelectorAll('.vowel-btn').forEach(b => b.classList.remove('active-vowel'));
+    updateWordBreakdown();
+    drawSpeechCanvas();
+  }
+
+  function updateWordBreakdown() {
+    const letters = currentWord.split('');
+    const summary = letters.map(l => {
+      const profKey = mapCharToProfile(l);
+      const p = phonemeProfiles[profKey];
+      return `<strong style="color:${p.color};">${l}</strong> (${p.type === 'vowel' ? 'vogal periódica' : 'consoante rápida'})`;
+    }).join(' → ');
+    document.getElementById('wordBreakdownText').innerHTML = `Sequência de ondas em <strong>"${currentWord}"</strong>: ${summary}`;
+  }
+
+  function playSinglePhoneme(key) {
+    ensureAudioCtx();
+    const now = audioCtx.currentTime;
+    const p = phonemeProfiles[key];
+    if (p.type === 'vowel') {
+      synthesizeVowel(p, now, 0.45, 0.24);
+    } else {
+      synthesizeNoise(now, p.type === 'plosive' ? 0.08 : 0.28, p.centerFreq, 0.18);
+    }
+  }
+
+  function speakSelectedWord() {
+    ensureAudioCtx();
+    const letters = currentWord.split('');
+    let t = audioCtx.currentTime + 0.02;
+
+    letters.forEach((ch, idx) => {
+      const profKey = mapCharToProfile(ch);
+      const p = phonemeProfiles[profKey];
+      const isLast = idx === letters.length - 1;
+      if (p.type === 'vowel') {
+        const dur = isLast ? 0.24 : 0.26;
+        const amp = isLast ? 0.16 : 0.24;
+        synthesizeVowel(p, t, dur, amp);
+        t += dur + 0.01;
+      } else if (p.type === 'plosive') {
+        synthesizeNoise(t, 0.055, p.centerFreq, 0.18);
+        t += 0.06;
+      } else {
+        synthesizeNoise(t, 0.18, p.centerFreq, 0.15);
+        t += 0.19;
+      }
+    });
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(currentWord.toLowerCase());
+      utter.lang = 'pt-PT';
+      utter.rate = 0.85;
+      utter.volume = 0.85;
+      window.speechSynthesis.speak(utter);
+    }
+  }
+
+  function synthesizeVowel(profile, startTime, duration, amp) {
+    profile.harmonics.forEach((h, i) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = profile.f0 * h;
+      const peak = amp * profile.weights[i] * 0.38;
+      g.gain.setValueAtTime(0.001, startTime);
+      g.gain.linearRampToValueAtTime(peak, startTime + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.02);
+    });
+  }
+
+  function synthesizeNoise(startTime, duration, centerFreq, amp) {
+    const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+    const src = audioCtx.createBufferSource();
+    src.buffer = buffer;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = centerFreq;
+    filter.Q.value = 3.2;
+
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(amp, startTime);
+    g.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(audioCtx.destination);
+    src.start(startTime);
+  }
+
+  function drawSpeechCanvas() {
+    const canvas = document.getElementById('speechCanvas');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const midY = h / 2;
+    const scaleY = 42;
+
+    drawGrid(ctx, w, h, scaleY);
+
+    if (highlightedLetter) {
+      const p = phonemeProfiles[highlightedLetter];
+      ctx.fillStyle = p.color;
+      ctx.font = 'bold 14px sans-serif';
+      ctx.fillText(`Zoom na assinatura da letra: ${p.label}`, 14, 24);
+
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      for (let px = 0; px <= w; px++) {
+        const t = px * 0.04;
+        let y = 0;
+        if (p.type === 'vowel') {
+          p.harmonics.forEach((harm, i) => {
+            y += p.weights[i] * Math.sin(harm * t);
+          });
+        } else if (p.type === 'fricative') {
+          y = 0.85 * (Math.sin(px * 1.3) + 0.7 * Math.sin(px * 2.3) + 0.5 * Math.sin(px * 3.7));
+        } else {
+          y = Math.exp(-px * 0.008) * 2.0 * Math.sin(px * 0.85) * Math.cos(px * 1.7);
+        }
+        const py = midY - y * scaleY * 0.85;
+        px === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      return;
+    }
+
+    const letters = currentWord.split('');
+    const segW = w / letters.length;
+
+    letters.forEach((ch, idx) => {
+      const profKey = mapCharToProfile(ch);
+      const p = phonemeProfiles[profKey];
+      const x0 = idx * segW;
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0, h); ctx.stroke();
+
+      ctx.fillStyle = p.color;
+      ctx.font = 'bold 14px sans-serif';
+      ctx.fillText(`"${ch}"`, x0 + segW / 2 - 10, 22);
+
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let localX = 0; localX <= segW; localX++) {
+        const px = x0 + localX;
+        const norm = localX / segW;
+        const env = Math.sin(norm * Math.PI);
+        let y = 0;
+
+        if (p.type === 'vowel') {
+          const t = localX * 0.085;
+          p.harmonics.forEach((harm, i) => {
+            y += p.weights[i] * Math.sin(harm * t);
+          });
+          y *= env * 0.85;
+        } else if (p.type === 'fricative') {
+          y = env * 0.8 * (Math.sin(localX * 1.6) + Math.sin(localX * 2.9));
+        } else {
+          y = Math.exp(-norm * 4) * 1.8 * Math.sin(localX * 0.9) * Math.cos(localX * 2.1);
+        }
+
+        const py = midY - y * scaleY;
+        localX === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    });
+  }
+
+  // Inicialização
+  initPiano();
+  initMixerUI();
+  renderSequence();
+  initSpeechUI();
+  updateSimpleScope();
+  drawWaterCanvas();
+  animateWaterLoop();
+  updateAncScope();
+  updateMixer();
+  drawSpeechCanvas();
+</script>
+</body>
+</html>
