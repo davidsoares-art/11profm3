@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coordenadas Cartesianas — Abcissa (x) e Ordenada (y)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fontes: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html, body {
+            height: 100%;
+            background-color: #070b14;
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+        canvas {
+            touch-action: none;
+            cursor: crosshair;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex items-center justify-center p-3 sm:p-5 font-sans antialiased selection:bg-cyan-500 selection:text-slate-950">
+
+    <!-- Contentor 16:9 compacto para apresentação no Canva -->
+    <main class="w-full max-w-6xl bg-slate-900/95 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] backdrop-blur-md">
+        
+        <!-- Coluna Esquerda: Plano Cartesiano Interativo -->
+        <section class="p-4 sm:p-5 flex flex-col gap-3 border-b lg:border-b-0 lg:border-r border-slate-800/80">
+            <!-- Barra superior com modo Explorar / Desafio -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div id="status-banner" class="text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl border bg-slate-950/90 border-slate-800 text-slate-300">
+                    Clica ou arrasta o ponto <strong class="text-white font-mono">P</strong> no referencial
+                </div>
+
+                <div class="inline-flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+                    <button id="btn-explore" type="button" onclick="setMode('explore')"
+                        class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-500 text-slate-950 shadow">
+                        Explorar
+                    </button>
+                    <button id="btn-quiz" type="button" onclick="setMode('quiz')"
+                        class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">
+                        Desafio Rápido
+                    </button>
+                </div>
+            </div>
+
+            <!-- Canvas do Referencial Cartesiano -->
+            <div id="canvas-wrapper" class="relative w-full h-[320px] sm:h-[400px] lg:h-[430px] bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden shadow-inner">
+                <canvas id="coordCanvas" class="w-full h-full block"></canvas>
+
+                <!-- Etiqueta do Quadrante -->
+                <div id="quadrant-badge" class="absolute top-3 left-3 bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-200 backdrop-blur-sm">
+                    1.º Quadrante
+                </div>
+            </div>
+        </section>
+
+        <!-- Coluna Direita: Leitura de Abcissa e Ordenada -->
+        <section class="p-5 sm:p-6 flex flex-col justify-between gap-5">
+            <div class="space-y-4">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
+                        Coordenadas Cartesianas
+                    </h1>
+                    <p class="text-sm text-slate-400 mt-1">
+                        Para localizar um ponto no plano, damos sempre o par ordenado <span class="font-mono text-white font-bold">(x, y)</span>.
+                    </p>
+                </div>
+
+                <!-- Mostrador Grande de P(x, y) -->
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 text-center shadow-inner">
+                    <div class="text-[11px] font-mono uppercase tracking-widest text-slate-400 mb-1">Ponto no Plano</div>
+                    <div id="point-display" class="text-4xl sm:text-5xl font-mono font-extrabold tracking-tight text-white">
+                        P(<span class="text-cyan-400">3</span>, <span class="text-amber-400">2</span>)
+                    </div>
+                </div>
+
+                <!-- Cartões Explicativos: Abcissa vs Ordenada -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-cyan-500/10 border border-cyan-500/30 rounded-2xl p-3.5">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Abcissa (eixo Ox)</div>
+                        <div id="val-x" class="text-3xl font-mono font-extrabold text-cyan-400 mt-1">3</div>
+                        <div class="text-xs text-slate-300 mt-1">Deslocamento <strong class="text-white">horizontal</strong> (← esquerda / direita →)</div>
+                    </div>
+
+                    <div class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3.5">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Ordenada (eixo Oy)</div>
+                        <div id="val-y" class="text-3xl font-mono font-extrabold text-amber-400 mt-1">2</div>
+                        <div class="text-xs text-slate-300 mt-1">Deslocamento <strong class="text-white">vertical</strong> (↓ baixo / cima ↑)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Painel Inferior: Dica no modo Explorar OU Pergunta no modo Desafio -->
+            <div id="explore-footer" class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-2">
+                <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Regra Rápida para Não Trocar</div>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    Primeiro andas para o lado (<strong class="text-cyan-400">x</strong> — abcissa), depois sobes ou desces (<strong class="text-amber-400">y</strong> — ordenada).
+                </p>
+                <div class="pt-1 flex flex-wrap gap-2">
+                    <button type="button" onclick="setPoint(3, 2)" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 transition">(3, 2)</button>
+                    <button type="button" onclick="setPoint(-4, 3)" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 transition">(-4, 3)</button>
+                    <button type="button" onclick="setPoint(-2, -3)" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 transition">(-2, -3)</button>
+                    <button type="button" onclick="setPoint(4, -2)" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 transition">(4, -2)</button>
+                    <button type="button" onclick="setPoint(0, 0)" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Origem (0, 0)</button>
+                </div>
+            </div>
+
+            <div id="quiz-footer" class="hidden bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Qual é o ponto?</span>
+                    <span id="quiz-score" class="text-xs font-mono font-bold text-slate-400">Acertos: 0</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label class="text-xs text-slate-400 font-mono">x:</label>
+                    <input id="input-x" type="number" min="-5" max="5" step="1" placeholder="?" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-center font-mono font-bold text-cyan-300 focus:outline-none focus:border-cyan-400">
+                    <label class="text-xs text-slate-400 font-mono ml-2">y:</label>
+                    <input id="input-y" type="number" min="-5" max="5" step="1" placeholder="?" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-center font-mono font-bold text-amber-300 focus:outline-none focus:border-amber-400">
+                    <button type="button" onclick="checkQuiz()" class="ml-auto px-3.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition">
+                        Verificar
+                    </button>
+                </div>
+                <div class="flex items-center justify-between gap-2 min-h-[20px]">
+                    <span id="quiz-feedback" class="text-xs font-semibold"></span>
+                    <button type="button" onclick="newQuizPoint()" class="text-xs font-semibold text-slate-300 hover:text-white underline">
+                        Novo ponto
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const RANGE = 5; // Eixos de -5 a 5
+        const state = {
+            x: 3,
+            y: 2,
+            mode: 'explore', // 'explore' | 'quiz'
+            isDragging: false,
+            quizScore: 0,
+            revealed: true
+        };
+
+        const canvas = document.getElementById('coordCanvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        function getLayout() {
+            const rect = wrapper.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+            const pad = 34;
+            const size = Math.min(w, h) - pad * 2;
+            const step = size / (RANGE * 2);
+            const cx = w / 2;
+            const cy = h / 2;
+            return { w, h, cx, cy, step, size };
+        }
+
+        function toCanvas(x, y, layout) {
+            return {
+                px: layout.cx + x * layout.step,
+                py: layout.cy - y * layout.step
+            };
+        }
+
+        function fromCanvas(px, py, layout) {
+            const x = Math.round((px - layout.cx) / layout.step);
+            const y = Math.round((layout.cy - py) / layout.step);
+            return {
+                x: Math.max(-RANGE, Math.min(RANGE, x)),
+                y: Math.max(-RANGE, Math.min(RANGE, y))
+            };
+        }
+
+        function getQuadrantLabel(x, y) {
+            if (x === 0 && y === 0) return 'Origem (0, 0)';
+            if (x === 0) return 'Sobre o eixo Oy (Ordenadas)';
+            if (y === 0) return 'Sobre o eixo Ox (Abcissas)';
+            if (x > 0 && y > 0) return '1.º Quadrante (+, +)';
+            if (x < 0 && y > 0) return '2.º Quadrante (−, +)';
+            if (x < 0 && y < 0) return '3.º Quadrante (−, −)';
+            return '4.º Quadrante (+, −)';
+        }
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            draw();
+        }
+
+        function setPoint(x, y) {
+            if (state.mode === 'quiz') return;
+            state.x = x;
+            state.y = y;
+            updateUI();
+            draw();
+        }
+
+        function setMode(mode) {
+            state.mode = mode;
+            const btnExplore = document.getElementById('btn-explore');
+            const btnQuiz = document.getElementById('btn-quiz');
+            const exploreFooter = document.getElementById('explore-footer');
+            const quizFooter = document.getElementById('quiz-footer');
+            const banner = document.getElementById('status-banner');
+
+            if (mode === 'explore') {
+                state.revealed = true;
+                btnExplore.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-500 text-slate-950 shadow';
+                btnQuiz.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
+                exploreFooter.classList.remove('hidden');
+                quizFooter.classList.add('hidden');
+                banner.innerHTML = 'Clica ou arrasta o ponto <strong class="text-white font-mono">P</strong> no referencial';
+            } else {
+                btnQuiz.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-500 text-slate-950 shadow';
+                btnExplore.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
+                exploreFooter.classList.add('hidden');
+                quizFooter.classList.remove('hidden');
+                banner.innerHTML = 'Lê o ponto <strong class="text-white font-mono">P</strong> no gráfico e escreve <strong class="text-cyan-400">x</strong> e <strong class="text-amber-400">y</strong>';
+                newQuizPoint();
+            }
+            updateUI();
+            draw();
+        }
+
+        function newQuizPoint() {
+            let nx, ny;
+            do {
+                nx = Math.floor(Math.random() * (RANGE * 2 + 1)) - RANGE;
+                ny = Math.floor(Math.random() * (RANGE * 2 + 1)) - RANGE;
+            } while (nx === state.x && ny === state.y);
+            state.x = nx;
+            state.y = ny;
+            state.revealed = false;
+            document.getElementById('input-x').value = '';
+            document.getElementById('input-y').value = '';
+            document.getElementById('quiz-feedback').textContent = '';
+            document.getElementById('input-x').focus();
+            updateUI();
+            draw();
+        }
+
+        function checkQuiz() {
+            const ix = parseInt(document.getElementById('input-x').value, 10);
+            const iy = parseInt(document.getElementById('input-y').value, 10);
+            const fb = document.getElementById('quiz-feedback');
+
+            if (isNaN(ix) || isNaN(iy)) {
+                fb.className = 'text-xs font-semibold text-amber-400';
+                fb.textContent = 'Preenche os dois valores (x e y).';
+                return;
+            }
+
+            if (ix === state.x && iy === state.y) {
+                state.revealed = true;
+                state.quizScore += 1;
+                document.getElementById('quiz-score').textContent = `Acertos: ${state.quizScore}`;
+                fb.className = 'text-xs font-semibold text-emerald-400';
+                fb.textContent = '✓ Certo! P(' + state.x + ', ' + state.y + ')';
+            } else {
+                fb.className = 'text-xs font-semibold text-rose-400';
+                fb.textContent = '✗ Tenta outra vez (primeiro x, depois y).';
+            }
+            updateUI();
+            draw();
+        }
+
+        function updateUI() {
+            const qBadge = document.getElementById('quadrant-badge');
+            qBadge.textContent = getQuadrantLabel(state.x, state.y);
+
+            const pDisp = document.getElementById('point-display');
+            const valX = document.getElementById('val-x');
+            const valY = document.getElementById('val-y');
+
+            if (state.revealed) {
+                pDisp.innerHTML = `P(<span class="text-cyan-400">${state.x}</span>, <span class="text-amber-400">${state.y}</span>)`;
+                valX.textContent = state.x;
+                valY.textContent = state.y;
+            } else {
+                pDisp.innerHTML = `P(<span class="text-cyan-400">?</span>, <span class="text-amber-400">?</span>)`;
+                valX.textContent = '?';
+                valY.textContent = '?';
+            }
+        }
+
+        function draw() {
+            const layout = getLayout();
+            const { w, h, cx, cy, step } = layout;
+            if (w <= 0 || h <= 0) return;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // 1. Grelha cartesiana
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            for (let i = -RANGE; i <= RANGE; i++) {
+                const { px } = toCanvas(i, 0, layout);
+                const { py } = toCanvas(0, i, layout);
+
+                ctx.beginPath();
+                ctx.moveTo(px, cy - RANGE * step);
+                ctx.lineTo(px, cy + RANGE * step);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(cx - RANGE * step, py);
+                ctx.lineTo(cx + RANGE * step, py);
+                ctx.stroke();
+            }
+
+            // 2. Eixos Ox (Abcissas) e Oy (Ordenadas)
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(cx - RANGE * step - 12, cy);
+            ctx.lineTo(cx + RANGE * step + 18, cy);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy + RANGE * step + 12);
+            ctx.lineTo(cx, cy - RANGE * step - 18);
+            ctx.stroke();
+
+            // Setas e nomes dos eixos
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = '700 13px "JetBrains Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('x', cx + RANGE * step + 22, cy + 4);
+
+            ctx.fillStyle = '#f59e0b';
+            ctx.textAlign = 'center';
+            ctx.fillText('y', cx, cy - RANGE * step - 24);
+
+            // Números dos eixos
+            ctx.font = '600 11px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#94a3b8';
+            for (let i = -RANGE; i <= RANGE; i++) {
+                if (i === 0) continue;
+                const { px } = toCanvas(i, 0, layout);
+                const { py } = toCanvas(0, i, layout);
+                ctx.textAlign = 'center';
+                ctx.fillText(i.toString(), px, cy + 16);
+                ctx.textAlign = 'right';
+                ctx.fillText(i.toString(), cx - 8, py + 4);
+            }
+
+            // 3. Linhas de projeção (Abcissa e Ordenada)
+            const p = toCanvas(state.x, state.y, layout);
+
+            if (state.x !== 0 || state.y !== 0) {
+                // Segmento horizontal (Abcissa x) destacado no eixo Ox
+                ctx.save();
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(p.px, cy);
+                ctx.stroke();
+
+                // Projeção vertical tracejada até ao eixo Oy (altura y)
+                ctx.strokeStyle = 'rgba(245, 158, 11, 0.85)';
+                ctx.lineWidth = 2.5;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(p.px, cy);
+                ctx.lineTo(p.px, p.py);
+                ctx.stroke();
+
+                // Segmento vertical destacado no eixo Oy
+                ctx.setLineDash([]);
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(cx, p.py);
+                ctx.stroke();
+
+                // Projeção horizontal tracejada até ao eixo Ox
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+                ctx.lineWidth = 2.5;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(cx, p.py);
+                ctx.lineTo(p.px, p.py);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 4. Ponto P(x, y)
+            ctx.save();
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(p.px, p.py, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 13px "JetBrains Mono", monospace';
+            ctx.textAlign = state.x >= 0 ? 'left' : 'right';
+            const labelText = state.revealed ? `P(${state.x}, ${state.y})` : 'P(?, ?)';
+            ctx.fillText(labelText, p.px + (state.x >= 0 ? 12 : -12), p.py + (state.y >= 0 ? -12 : 18));
+            ctx.restore();
+        }
+
+        function handlePointer(e) {
+            if (state.mode !== 'explore') return;
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            const px = clientX - rect.left;
+            const py = clientY - rect.top;
+            const pt = fromCanvas(px, py, getLayout());
+            if (pt.x !== state.x || pt.y !== state.y) {
+                state.x = pt.x;
+                state.y = pt.y;
+                updateUI();
+                draw();
+            }
+        }
+
+        canvas.addEventListener('mousedown', (e) => { state.isDragging = true; handlePointer(e); });
+        canvas.addEventListener('mousemove', (e) => { if (state.isDragging) handlePointer(e); });
+        window.addEventListener('mouseup', () => { state.isDragging = false; });
+
+        canvas.addEventListener('touchstart', (e) => { state.isDragging = true; handlePointer(e); }, { passive: true });
+        canvas.addEventListener('touchmove', (e) => { if (state.isDragging) handlePointer(e); }, { passive: true });
+        window.addEventListener('touchend', () => { state.isDragging = false; });
+
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function () {
+            resizeCanvas();
+            updateUI();
+        };
+    </script>
+</body>
+</html>

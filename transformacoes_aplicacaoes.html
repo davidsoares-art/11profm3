@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrigLab: Modelos Matemáticos Animados</title>
+  <style>
+    :root {
+      --bg-app: #090d16;
+      --bg-panel: #111827;
+      --bg-card: #182235;
+      --bg-input: #0f172a;
+      --border: #2a374f;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-cyan: #06b6d4;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-pink: #f43f5e;
+      --accent-purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.3;
+      padding: 6px;
+    }
+
+    .container { max-width: 1360px; margin: 0 auto; }
+
+    .grid-models {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .grid-models { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+
+    .card-title { font-size: 0.9rem; font-weight: 700; color: #fff; }
+
+    .scenario-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+
+    .scen-btn {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .scen-btn:hover { border-color: var(--accent-blue); color: #fff; }
+    .scen-btn.active {
+      background-color: var(--accent-blue);
+      color: #06101d;
+      border-color: var(--accent-blue);
+    }
+
+    .toggle-group { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-pill input { accent-color: var(--accent-blue); cursor: pointer; }
+
+    .canvas-wrap {
+      width: 100%;
+      background-color: #060a12;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    canvas { display: block; width: 100%; height: auto; cursor: crosshair; }
+
+    /* Barra de Reprodução & Sonda */
+    .play-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 8px;
+      margin-top: 6px;
+      font-size: 0.77rem;
+    }
+
+    .play-controls { display: flex; align-items: center; gap: 5px; }
+
+    .btn-play {
+      background-color: var(--accent-green);
+      color: #04130d;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-weight: 800;
+      font-size: 0.74rem;
+      cursor: pointer;
+      min-width: 76px;
+    }
+
+    .btn-play.paused { background-color: var(--accent-amber); color: #160e02; }
+
+    .speed-btn {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 3px 6px;
+      border-radius: 5px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .speed-btn.active { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+
+    .probe-slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 5px;
+      border-radius: 4px;
+      background: #0f172a;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .probe-readout {
+      font-family: 'Consolas', monospace;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 0.76rem;
+      white-space: nowrap;
+    }
+
+    /* Cartões de Parâmetros */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 650px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .stat-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 7px;
+    }
+
+    .stat-box .s-title {
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .stat-box .s-main {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fff;
+      font-family: 'Consolas', monospace;
+    }
+
+    /* Coluna Direita */
+    .context-box {
+      background-color: rgba(56, 189, 248, 0.07);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 0.75rem;
+      color: #e0f2fe;
+      margin-bottom: 6px;
+    }
+
+    .formula-box {
+      background-color: #060a12;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 9px;
+      text-align: center;
+      font-family: 'Consolas', monospace;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      margin-bottom: 6px;
+    }
+
+    .formula-hidden {
+      color: var(--text-muted);
+      font-style: italic;
+      font-weight: 500;
+      font-size: 0.78rem;
+    }
+
+    .quiz-panel {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+
+    .quiz-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      background-color: rgba(168, 85, 247, 0.18);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .q-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.76rem;
+    }
+
+    .q-row:last-of-type { border-bottom: none; }
+    .q-label { flex: 1; color: var(--text-main); }
+    .q-input-group { display: flex; align-items: center; gap: 4px; }
+
+    .q-input {
+      width: 64px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-family: 'Consolas', monospace;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 3px 5px;
+      border-radius: 5px;
+      text-align: center;
+      outline: none;
+    }
+
+    .q-input:focus { border-color: var(--accent-blue); }
+    .q-input.correct { border-color: var(--accent-green); background-color: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
+    .q-input.wrong { border-color: var(--accent-pink); background-color: rgba(244, 63, 94, 0.15); color: #fda4af; }
+    .q-unit { font-size: 0.72rem; color: var(--text-muted); min-width: 24px; }
+
+    .btn-row { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+
+    .btn {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { border-color: var(--accent-blue); }
+    .btn-primary { background-color: var(--accent-blue); color: #06101d; border-color: var(--accent-blue); }
+    .btn-primary:hover { background-color: #7dd3fc; }
+
+    .feedback-msg { margin-top: 5px; font-size: 0.73rem; font-weight: 600; min-height: 16px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <main class="grid-models">
+      <!-- Coluna Esquerda: Simulação Física + Gráfico Sincronizado -->
+      <div class="card">
+        <div class="card-header">
+          <div class="scenario-tabs">
+            <button class="scen-btn active" id="tab-roda" onclick="selectScenario('roda')">🎡 Roda Gigante</button>
+            <button class="scen-btn" id="tab-mare" onclick="selectScenario('mare')">🌊 Marés</button>
+            <button class="scen-btn" id="tab-temp" onclick="selectScenario('temp')">🌡️ Temperatura</button>
+            <button class="scen-btn" id="tab-leitura" onclick="selectScenario('leitura')">📐 Círculo &amp; Gráfico</button>
+          </div>
+          <div class="toggle-group">
+            <label class="check-pill">
+              <input type="checkbox" id="chkShowGuides" checked onchange="drawScene()" />
+              Guias
+            </label>
+            <label class="check-pill">
+              <input type="checkbox" id="chkShowFormula" onchange="toggleFormulaVisibility()" />
+              Expressão
+            </label>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="sceneCanvas" width="820" height="275"></canvas>
+        </div>
+
+        <!-- Barra de Animação + Leitor Manual -->
+        <div class="play-bar">
+          <div class="play-controls">
+            <button class="btn-play" id="btnPlayPause" onclick="togglePlay()">⏸ Pausa</button>
+            <button class="speed-btn active" id="spd-1" onclick="setSpeed(1)">1×</button>
+            <button class="speed-btn" id="spd-2" onclick="setSpeed(2)">2×</button>
+          </div>
+          <div class="probe-slider-wrap">
+            <input type="range" id="probeSlider" min="0" max="80" step="0.2" value="0" oninput="onManualSlide()" />
+          </div>
+          <div class="probe-readout" id="probeReadout">t = 0.0 s → h(t) = 2.0 m</div>
+        </div>
+
+        <!-- Cartões de Extração -->
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="s-title">1. Máximo &amp; Mínimo</div>
+            <div class="s-main" id="statExtremes">Máx: 32 m | Mín: 2 m</div>
+          </div>
+          <div class="stat-box">
+            <div class="s-title">2. Eixo Médio d = (M+m)/2</div>
+            <div class="s-main" id="statMidline">d = 17 m</div>
+          </div>
+          <div class="stat-box">
+            <div class="s-title">3. Amplitude |a| = (M−m)/2</div>
+            <div class="s-main" id="statAmp">|a| = 15 m</div>
+          </div>
+          <div class="stat-box">
+            <div class="s-title">4. Período P₀ &amp; b = 2π/P₀</div>
+            <div class="s-main" id="statPeriod">P₀ = 40 s | b = π/20</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coluna Direita: Contexto, Expressão e Perguntas -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title" id="scenTitle">Modelo 1: Roda Gigante</span>
+          <button class="btn" onclick="resetQuiz()">↺ Limpar</button>
+        </div>
+
+        <div class="context-box" id="scenDesc">
+          Observa a cabine vermelha a girar: entra a <strong>2 m</strong> do solo, sobe até aos <strong>32 m</strong> e completa 1 volta em <strong>40 s</strong>.
+        </div>
+
+        <div class="formula-box" id="formulaBox">
+          <span class="formula-hidden">Expressão oculta — deduz pelo gráfico ou ativa "Expressão"</span>
+        </div>
+
+        <div class="quiz-panel">
+          <div class="quiz-header">
+            <span style="font-size: 0.77rem; font-weight: 700; color: #fff;">Leitura &amp; Dedução do Gráfico</span>
+            <span class="quiz-badge">4 Questões</span>
+          </div>
+
+          <div id="questionsContainer"></div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="checkAnswers()">✓ Verificar</button>
+            <button class="btn" onclick="revealAnswers()">👁️ Solução</button>
+          </div>
+          <div class="feedback-msg" id="feedbackMsg"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const SCENARIOS = {
+      roda: {
+        title: 'Modelo 1: Roda Gigante',
+        desc: 'A cabine vermelha parte no ponto mais baixo a <strong>2 m</strong> do solo e atinge o topo a <strong>32 m</strong>. Cada volta demora <strong>40 s</strong>. Repara na projeção horizontal da altura no gráfico!',
+        xLabel: 't (s)', yLabel: 'h (m)', xUnit: 's', yUnit: 'm',
+        tMin: 0, tMax: 80, tStep: 0.2, tTickStep: 10,
+        yMinAxis: 0, yMaxAxis: 36, yTickStep: 6,
+        simRate: 6.5, // unidades de t por segundo real
+        evalFn: t => -15 * Math.cos((Math.PI / 20) * t) + 17,
+        formulaStr: 'h(t) = 17 − 15·cos((π/20)·t)',
+        extremesStr: 'Máx: 32 m | Mín: 2 m',
+        midlineStr: 'd = 17 m',
+        ampStr: '|a| = 15 m',
+        periodStr: 'P₀ = 40 s | b = π/20',
+        questions: [
+          { id: 'q1', label: 'Altura média (parâmetro d):', answer: 17, tol: 0.2, unit: 'm' },
+          { id: 'q2', label: 'Raio da roda (amplitude |a|):', answer: 15, tol: 0.2, unit: 'm' },
+          { id: 'q3', label: 'Período P₀ (tempo de 1 volta):', answer: 40, tol: 0.5, unit: 's' },
+          { id: 'q4', label: 'Altura da cabine aos t = 10 s:', answer: 17, tol: 0.3, unit: 'm' }
+        ]
+      },
+      mare: {
+        title: 'Modelo 2: Altura da Maré (Porto)',
+        desc: 'A maré oscila entre <strong>0,8 m</strong> (baixa-mar) e <strong>3,6 m</strong> (preia-mar), num ciclo periódico de <strong>12 horas</strong>. Observa o nível da água e o barco a acompanhar a curva.',
+        xLabel: 't (h)', yLabel: 'A (m)', xUnit: 'h', yUnit: 'm',
+        tMin: 0, tMax: 24, tStep: 0.1, tTickStep: 3,
+        yMinAxis: 0, yMaxAxis: 4.4, yTickStep: 1,
+        simRate: 2.2,
+        evalFn: t => 1.4 * Math.sin((Math.PI / 6) * t) + 2.2,
+        formulaStr: 'A(t) = 2,2 + 1,4·sin((π/6)·t)',
+        extremesStr: 'Máx: 3,6 m | Mín: 0,8 m',
+        midlineStr: 'd = 2,2 m',
+        ampStr: '|a| = 1,4 m',
+        periodStr: 'P₀ = 12 h | b = π/6',
+        questions: [
+          { id: 'q1', label: 'Nível médio da maré (d):', answer: 2.2, tol: 0.1, unit: 'm' },
+          { id: 'q2', label: 'Amplitude da maré (|a|):', answer: 1.4, tol: 0.1, unit: 'm' },
+          { id: 'q3', label: 'Instante da 1.ª preia-mar (máx):', answer: 3, tol: 0.2, unit: 'h' },
+          { id: 'q4', label: 'Altura da maré às t = 9 h:', answer: 0.8, tol: 0.1, unit: 'm' }
+        ]
+      },
+      temp: {
+        title: 'Modelo 3: Temperatura Diária',
+        desc: 'A temperatura oscila entre <strong>14 °C</strong> (às 4 h) e <strong>26 °C</strong> (às 16 h), repetindo-se a cada <strong>24 horas</strong>. Vê o termómetro e o ciclo dia/noite sincronizados.',
+        xLabel: 't (h)', yLabel: 'T (°C)', xUnit: 'h', yUnit: '°C',
+        tMin: 0, tMax: 48, tStep: 0.2, tTickStep: 4,
+        yMinAxis: 8, yMaxAxis: 30, yTickStep: 4,
+        simRate: 4.0,
+        evalFn: t => -6 * Math.cos((Math.PI / 12) * (t - 4)) + 20,
+        formulaStr: 'T(t) = 20 − 6·cos((π/12)·(t − 4))',
+        extremesStr: 'Máx: 26 °C | Mín: 14 °C',
+        midlineStr: 'd = 20 °C',
+        ampStr: '|a| = 6 °C',
+        periodStr: 'P₀ = 24 h | b = π/12',
+        questions: [
+          { id: 'q1', label: 'Temperatura média (d):', answer: 20, tol: 0.2, unit: '°C' },
+          { id: 'q2', label: 'Variação em torno da média (|a|):', answer: 6, tol: 0.2, unit: '°C' },
+          { id: 'q3', label: 'Período do ciclo diário (P₀):', answer: 24, tol: 0.5, unit: 'h' },
+          { id: 'q4', label: 'Temperatura às t = 10 h:', answer: 20, tol: 0.3, unit: '°C' }
+        ]
+      },
+      leitura: {
+        title: 'Modelo 4: Círculo & Gráfico f(x)',
+        desc: 'O ponto roda a velocidade dupla (<strong>2x</strong>) numa circunferência de raio <strong>3</strong> centrada em <strong>y = 1</strong>, gerando <strong>f(x) = a·sin(bx) + d</strong>.',
+        xLabel: 'x (rad)', yLabel: 'f(x)', xUnit: 'rad', yUnit: '',
+        isPiAxis: true,
+        tMin: 0, tMax: 2 * Math.PI, tStep: 0.02, tTickStep: Math.PI / 4,
+        yMinAxis: -3, yMaxAxis: 6, yTickStep: 1,
+        simRate: 0.65,
+        evalFn: x => 3 * Math.sin(2 * x) + 1,
+        formulaStr: 'f(x) = 3·sin(2x) + 1',
+        extremesStr: 'Máx: 4 | Mín: -2',
+        midlineStr: 'd = 1',
+        ampStr: 'a = 3',
+        periodStr: 'P₀ = π | b = 2',
+        questions: [
+          { id: 'q1', label: 'Valor do parâmetro a (amplitude):', answer: 3, tol: 0.1, unit: '' },
+          { id: 'q2', label: 'Valor do parâmetro b (2π / P₀):', answer: 2, tol: 0.1, unit: '' },
+          { id: 'q3', label: 'Valor do parâmetro d (eixo médio):', answer: 1, tol: 0.1, unit: '' },
+          { id: 'q4', label: 'Contradomínio — valor máximo:', answer: 4, tol: 0.1, unit: '' }
+        ]
+      }
+    };
+
+    let currentKey = 'roda';
+    let probeT = 0;
+    let isPlaying = true;
+    let speedMult = 1;
+    let lastTimestamp = null;
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      const btn = document.getElementById('btnPlayPause');
+      if (isPlaying) {
+        btn.textContent = '⏸ Pausa';
+        btn.classList.remove('paused');
+        lastTimestamp = performance.now();
+      } else {
+        btn.textContent = '▶ Animar';
+        btn.classList.add('paused');
+      }
+    }
+
+    function setSpeed(mult) {
+      speedMult = mult;
+      document.getElementById('spd-1').classList.toggle('active', mult === 1);
+      document.getElementById('spd-2').classList.toggle('active', mult === 2);
+    }
+
+    function selectScenario(key) {
+      currentKey = key;
+      document.querySelectorAll('.scen-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById('tab-' + key).classList.add('active');
+
+      const sc = SCENARIOS[key];
+      document.getElementById('scenTitle').textContent = sc.title;
+      document.getElementById('scenDesc').innerHTML = sc.desc;
+
+      document.getElementById('statExtremes').textContent = sc.extremesStr;
+      document.getElementById('statMidline').textContent = sc.midlineStr;
+      document.getElementById('statAmp').textContent = sc.ampStr;
+      document.getElementById('statPeriod').textContent = sc.periodStr;
+
+      const slider = document.getElementById('probeSlider');
+      slider.min = sc.tMin;
+      slider.max = sc.tMax;
+      slider.step = sc.tStep;
+      probeT = sc.tMin;
+      slider.value = probeT;
+
+      toggleFormulaVisibility();
+      renderQuestions();
+      updateProbeReadout();
+      drawScene();
+    }
+
+    function toggleFormulaVisibility() {
+      const show = document.getElementById('chkShowFormula').checked;
+      const box = document.getElementById('formulaBox');
+      const sc = SCENARIOS[currentKey];
+      box.innerHTML = show
+        ? sc.formulaStr
+        : '<span class="formula-hidden">Expressão oculta — deduz pelo gráfico ou ativa "Expressão"</span>';
+    }
+
+    function formatPiShort(val) {
+      const eighths = Math.round((val / Math.PI) * 8);
+      const map = {
+        0: '0', 1: 'π/8', 2: 'π/4', 3: '3π/8', 4: 'π/2',
+        5: '5π/8', 6: '3π/4', 7: '7π/8', 8: 'π',
+        10: '5π/4', 12: '3π/2', 14: '7π/4', 16: '2π'
+      };
+      return map[eighths] !== undefined ? map[eighths] : val.toFixed(2);
+    }
+
+    function onManualSlide() {
+      probeT = parseFloat(document.getElementById('probeSlider').value);
+      updateProbeReadout();
+      drawScene();
+    }
+
+    function updateProbeReadout() {
+      const sc = SCENARIOS[currentKey];
+      const yVal = sc.evalFn(probeT);
+      const xTxt = sc.isPiAxis ? formatPiShort(probeT) : probeT.toFixed(1) + ' ' + sc.xUnit;
+      const yTxt = yVal.toFixed(2) + (sc.yUnit ? ' ' + sc.yUnit : '');
+      const fnName = currentKey === 'roda' ? 'h' : (currentKey === 'mare' ? 'A' : (currentKey === 'temp' ? 'T' : 'f'));
+      document.getElementById('probeReadout').textContent = `${sc.isPiAxis ? 'x' : 't'} = ${xTxt} → ${fnName} = ${yTxt}`;
+    }
+
+    function renderQuestions() {
+      const sc = SCENARIOS[currentKey];
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = '';
+      document.getElementById('feedbackMsg').textContent = '';
+
+      sc.questions.forEach(q => {
+        const row = document.createElement('div');
+        row.className = 'q-row';
+        row.innerHTML = `
+          <span class="q-label">${q.label}</span>
+          <div class="q-input-group">
+            <input type="text" class="q-input" id="${q.id}" placeholder="?" onkeydown="if(event.key==='Enter') checkAnswers()" />
+            <span class="q-unit">${q.unit}</span>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function resetQuiz() { renderQuestions(); }
+
+    function checkAnswers() {
+      const sc = SCENARIOS[currentKey];
+      let correctCount = 0;
+      sc.questions.forEach(q => {
+        const inp = document.getElementById(q.id);
+        const val = parseFloat(inp.value.trim().replace(',', '.'));
+        inp.classList.remove('correct', 'wrong');
+        if (!isNaN(val) && Math.abs(val - q.answer) <= q.tol) {
+          inp.classList.add('correct');
+          correctCount++;
+        } else {
+          inp.classList.add('wrong');
+        }
+      });
+
+      const fb = document.getElementById('feedbackMsg');
+      if (correctCount === sc.questions.length) {
+        fb.style.color = '#10b981';
+        fb.textContent = `Excelente! Todas as ${correctCount} leituras estão corretas.`;
+      } else {
+        fb.style.color = '#f59e0b';
+        fb.textContent = `Acertaste ${correctCount} de ${sc.questions.length}. Pausa a animação ou clica no gráfico para ler.`;
+      }
+    }
+
+    function revealAnswers() {
+      const sc = SCENARIOS[currentKey];
+      sc.questions.forEach(q => {
+        const inp = document.getElementById(q.id);
+        inp.value = String(q.answer).replace('.', ',');
+        inp.classList.remove('wrong');
+        inp.classList.add('correct');
+      });
+      document.getElementById('chkShowFormula').checked = true;
+      toggleFormulaVisibility();
+      const fb = document.getElementById('feedbackMsg');
+      fb.style.color = '#38bdf8';
+      fb.textContent = 'Solução revelada com a expressão analítica correspondente.';
+    }
+
+    function drawScene() {
+      const canvas = document.getElementById('sceneCanvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const sc = SCENARIOS[currentKey];
+      const showGuides = document.getElementById('chkShowGuides').checked;
+
+      ctx.fillStyle = '#060a12';
+      ctx.fillRect(0, 0, w, h);
+
+      // Divisão: Esquerda = Animação Física (230px), Direita = Gráfico Sincronizado
+      const simW = 225;
+      const padL = simW + 38, padR = 20, padT = 24, padB = 28;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const xRange = sc.tMax - sc.tMin;
+      const yRange = sc.yMaxAxis - sc.yMinAxis;
+      const toPxX = x => padL + ((x - sc.tMin) / xRange) * plotW;
+      const toPxY = y => padT + plotH - ((y - sc.yMinAxis) / yRange) * plotH;
+
+      const currentY = sc.evalFn(probeT);
+      const pyCurrent = toPxY(currentY);
+
+      // Separador vertical entre animação e gráfico
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(simW, 8); ctx.lineTo(simW, h - 8); ctx.stroke();
+
+      // --- 1. DESENHAR ANIMAÇÃO FÍSICA À ESQUERDA ---
+      let simPointX = simW / 2;
+
+      if (currentKey === 'roda') {
+        const cx = 112;
+        const cy = toPxY(17);
+        const rPx = Math.abs(toPxY(32) - toPxY(17));
+        const pyGround = toPxY(0);
+
+        // Chão e suporte
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(20, pyGround); ctx.lineTo(simW - 15, pyGround); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - 32, pyGround); ctx.lineTo(cx, cy); ctx.lineTo(cx + 32, pyGround);
+        ctx.stroke();
+
+        // Aro da roda gigante
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(cx, cy, rPx, 0, Math.PI * 2); ctx.stroke();
+
+        // Raios e cabines secundárias
+        const baseAngle = -Math.PI / 2 + (2 * Math.PI / 40) * probeT;
+        for (let k = 0; k < 8; k++) {
+          const ang = baseAngle + (k * Math.PI) / 4;
+          const kx = cx + rPx * Math.cos(ang);
+          const ky = cy - rPx * Math.sin(ang);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(kx, ky); ctx.stroke();
+
+          if (k > 0) {
+            ctx.fillStyle = '#64748b';
+            ctx.beginPath(); ctx.arc(kx, ky, 3.5, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // Cabine principal (destacada a vermelho/rosa)
+        const cabX = cx + rPx * Math.cos(baseAngle);
+        const cabY = cy - rPx * Math.sin(baseAngle);
+        simPointX = cabX;
+
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath(); ctx.arc(cabX, cabY, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`h = ${currentY.toFixed(1)} m`, cx, 16);
+
+      } else if (currentKey === 'mare') {
+        const boxX = 28, boxW = 165;
+        const pyTop = toPxY(4.2);
+        const pyBot = toPxY(0);
+
+        // Fundo do cais / tanque
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(boxX, pyTop, boxW, pyBot - pyTop);
+
+        // Água ondulada até pyCurrent
+        const grad = ctx.createLinearGradient(0, pyCurrent, 0, pyBot);
+        grad.addColorStop(0, 'rgba(6, 182, 212, 0.65)');
+        grad.addColorStop(1, 'rgba(14, 116, 144, 0.85)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(boxX, pyBot);
+        for (let dx = 0; dx <= boxW; dx += 5) {
+          const wave = Math.sin(dx * 0.08 + probeT * 2.5) * 2.5;
+          ctx.lineTo(boxX + dx, pyCurrent + wave);
+        }
+        ctx.lineTo(boxX + boxW, pyBot);
+        ctx.closePath();
+        ctx.fill();
+
+        // Boia / Barco a flutuar na superfície
+        const boatX = boxX + boxW * 0.62;
+        simPointX = boatX;
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.moveTo(boatX - 14, pyCurrent - 2);
+        ctx.lineTo(boatX + 14, pyCurrent - 2);
+        ctx.lineTo(boatX + 9, pyCurrent + 5);
+        ctx.lineTo(boatX - 9, pyCurrent + 5);
+        ctx.closePath();
+        ctx.fill();
+
+        // Vela
+        ctx.fillStyle = '#f1f5f9';
+        ctx.beginPath();
+        ctx.moveTo(boatX, pyCurrent - 3);
+        ctx.lineTo(boatX, pyCurrent - 18);
+        ctx.lineTo(boatX + 10, pyCurrent - 5);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Maré: ${currentY.toFixed(2)} m`, boxX + boxW / 2, 16);
+
+      } else if (currentKey === 'temp') {
+        const tx = 112;
+        const pyTop = toPxY(28);
+        const pyBot = toPxY(10);
+
+        // Indicador Dia / Noite (Sol vs Lua conforme hora do dia)
+        const hourOfDay = probeT % 24;
+        const isDay = hourOfDay >= 6 && hourOfDay <= 19;
+        ctx.fillStyle = isDay ? '#fbbf24' : '#94a3b8';
+        ctx.beginPath(); ctx.arc(52, 42, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.font = 'bold 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(isDay ? 'DIA' : 'NOITE', 52, 64);
+
+        // Tubo do termómetro
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.roundRect(tx - 8, pyTop, 16, pyBot - pyTop, 8);
+        ctx.fill();
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Coluna de mercúrio até pyCurrent
+        const tempColor = currentY > 22 ? '#f43f5e' : (currentY > 17 ? '#f59e0b' : '#38bdf8');
+        ctx.fillStyle = tempColor;
+        ctx.beginPath();
+        ctx.roundRect(tx - 5, pyCurrent, 10, pyBot - pyCurrent, 4);
+        ctx.fill();
+
+        // Bolbo inferior
+        ctx.beginPath(); ctx.arc(tx, pyBot + 4, 13, 0, Math.PI * 2); ctx.fill();
+        simPointX = tx + 5;
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.fillText(`${currentY.toFixed(1)} °C (${Math.floor(hourOfDay)}h)`, 118, 16);
+
+      } else if (currentKey === 'leitura') {
+        const cx = 112;
+        const cy = toPxY(1);
+        const rPx = Math.abs(toPxY(4) - toPxY(1));
+
+        // Eixos locais do círculo
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx - rPx - 12, cy); ctx.lineTo(cx + rPx + 12, cy);
+        ctx.moveTo(cx, cy - rPx - 12); ctx.lineTo(cx, cy + rPx + 12);
+        ctx.stroke();
+
+        // Circunferência de raio a = 3
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, rPx, 0, Math.PI * 2); ctx.stroke();
+
+        const angle = 2 * probeT;
+        const pxCirc = cx + rPx * Math.cos(angle);
+        const pyCirc = cy - rPx * Math.sin(angle);
+        simPointX = pxCirc;
+
+        // Raio vetor
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(pxCirc, pyCirc); ctx.stroke();
+
+        // Ponto giratório
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath(); ctx.arc(pxCirc, pyCirc, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Raio a=3 | Centro y=1', cx, 16);
+      }
+
+      // --- 2. GRELHA E GRÁFICO À DIREITA ---
+      ctx.font = '11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      for (let x = sc.tMin; x <= sc.tMax + 1e-5; x += sc.tTickStep) {
+        const px = toPxX(x);
+        ctx.strokeStyle = Math.abs(x - sc.tMin) < 1e-5 ? '#64748b' : '#162033';
+        ctx.lineWidth = Math.abs(x - sc.tMin) < 1e-5 ? 2 : 1;
+        ctx.beginPath(); ctx.moveTo(px, padT - 4); ctx.lineTo(px, h - padB + 4); ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        const lbl = sc.isPiAxis ? formatPiShort(x) : Math.round(x).toString();
+        ctx.fillText(lbl, px, h - 9);
+      }
+
+      ctx.textAlign = 'right';
+      for (let y = sc.yMinAxis; y <= sc.yMaxAxis + 1e-5; y += sc.yTickStep) {
+        const py = toPxY(y);
+        const isZero = Math.abs(y) < 1e-5;
+        ctx.strokeStyle = isZero ? '#64748b' : '#162033';
+        ctx.lineWidth = isZero ? 2 : 1;
+        ctx.beginPath(); ctx.moveTo(padL - 4, py); ctx.lineTo(w - padR, py); ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(Number.isInteger(y) ? y.toString() : y.toFixed(1), padL - 7, py + 4);
+      }
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(sc.yLabel, padL + 6, padT - 8);
+      ctx.textAlign = 'right';
+      ctx.fillText(sc.xLabel, w - padR, h - 9);
+
+      if (showGuides) {
+        let yMaxVal = -Infinity, yMinVal = Infinity;
+        for (let i = 0; i <= 300; i++) {
+          const val = sc.evalFn(sc.tMin + (i / 300) * xRange);
+          if (val > yMaxVal) yMaxVal = val;
+          if (val < yMinVal) yMinVal = val;
+        }
+        const yMid = (yMaxVal + yMinVal) / 2;
+
+        [yMaxVal, yMinVal].forEach((yv, idx) => {
+          const py = toPxY(yv);
+          ctx.strokeStyle = 'rgba(16, 185, 129, 0.4)';
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(w - padR, py); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#34d399';
+          ctx.textAlign = 'right';
+          ctx.fillText(`${idx === 0 ? 'Máx' : 'Mín'}=${yv.toFixed(1)}`, w - padR - 4, py - 3);
+        });
+
+        const pyMid = toPxY(yMid);
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.75)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(padL, pyMid); ctx.lineTo(w - padR, pyMid); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#fb7185';
+        ctx.textAlign = 'left';
+        ctx.fillText(`d=${yMid.toFixed(1)}`, padL + 6, pyMid - 3);
+      }
+
+      // Curva completa (suave) + Rasto percorrido (brilhante)
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= plotW; i++) {
+        const x = sc.tMin + (i / plotW) * xRange;
+        const py = toPxY(sc.evalFn(x));
+        i === 0 ? ctx.moveTo(padL + i, py) : ctx.lineTo(padL + i, py);
+      }
+      ctx.stroke();
+
+      const pxProbe = toPxX(probeT);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let i = 0; i <= pxProbe - padL; i++) {
+        const x = sc.tMin + (i / plotW) * xRange;
+        const py = toPxY(sc.evalFn(x));
+        i === 0 ? ctx.moveTo(padL + i, py) : ctx.lineTo(padL + i, py);
+      }
+      ctx.stroke();
+
+      // Linha de projeção horizontal que liga o objeto animado ao gráfico!
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.75)';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(simPointX, pyCurrent);
+      ctx.lineTo(pxProbe, pyCurrent);
+      ctx.lineTo(pxProbe, h - padB);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Ponto atual no gráfico
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath(); ctx.arc(pxProbe, pyCurrent, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+
+    function animateLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = (timestamp - lastTimestamp) / 1000;
+      lastTimestamp = timestamp;
+
+      if (isPlaying) {
+        const sc = SCENARIOS[currentKey];
+        probeT += sc.simRate * speedMult * dt;
+        if (probeT > sc.tMax) probeT = sc.tMin;
+        document.getElementById('probeSlider').value = probeT;
+        updateProbeReadout();
+        drawScene();
+      }
+      requestAnimationFrame(animateLoop);
+    }
+
+    // Clique direto no gráfico para saltar para um instante t
+    document.getElementById('sceneCanvas').addEventListener('click', function (e) {
+      const rect = this.getBoundingClientRect();
+      const scaleX = this.width / rect.width;
+      const clickX = (e.clientX - rect.left) * scaleX;
+      const padL = 225 + 38, padR = 20;
+      const plotW = this.width - padL - padR;
+      if (clickX >= padL) {
+        const sc = SCENARIOS[currentKey];
+        const ratio = Math.max(0, Math.min(1, (clickX - padL) / plotW));
+        probeT = sc.tMin + ratio * (sc.tMax - sc.tMin);
+        document.getElementById('probeSlider').value = probeT;
+        updateProbeReadout();
+        drawScene();
+      }
+    });
+
+    window.onload = function () {
+      selectScenario('roda');
+      requestAnimationFrame(animateLoop);
+    };
+  </script>
+</body>
+</html>

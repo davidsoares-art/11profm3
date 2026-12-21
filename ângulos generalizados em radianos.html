@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voltas & Espiral — Radianos</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            950: '#0a0f1a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070b14;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        canvas {
+            touch-action: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+        canvas:active {
+            cursor: grabbing;
+        }
+        .glass-panel {
+            background: rgba(13, 20, 36, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(51, 65, 85, 0.65);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 font-sans antialiased selection:bg-cyan-500 selection:text-slate-950">
+
+    <main class="max-w-6xl w-full mx-auto">
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            
+            <!-- LADO ESQUERDO: ANIMAÇÃO DO CÍRCULO E ESPIRAL (EM RADIANOS) -->
+            <div class="lg:col-span-7 glass-panel rounded-2xl p-4 flex flex-col justify-between shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-wider text-emerald-400">Simulador • Arrasto Direto Multi-Voltas (Radianos)</span>
+                        <h1 class="text-base sm:text-lg font-bold text-white">Agarra o ponto <span class="text-cyan-400 font-mono">P</span> e roda várias voltas!</h1>
+                    </div>
+                    <span class="px-3 py-1 rounded-lg text-xs font-mono font-bold bg-cyan-600/20 border border-cyan-500/40 text-cyan-300">
+                        Modo: Radianos (π)
+                    </span>
+                </div>
+
+                <!-- Canvas -->
+                <div class="relative w-full aspect-square max-h-[440px] mx-auto bg-slate-950 rounded-xl border border-slate-800 overflow-hidden shadow-inner">
+                    <canvas id="canvas-spiral"></canvas>
+                    <div class="absolute top-2.5 left-2.5 right-2.5 flex justify-between pointer-events-none text-[11px] font-mono">
+                        <span class="bg-emerald-950/90 text-emerald-300 border border-emerald-700/50 px-2.5 py-1 rounded-lg">↺ + Anti-horário (Positivo)</span>
+                        <span class="bg-rose-950/90 text-rose-300 border border-rose-700/50 px-2.5 py-1 rounded-lg">↻ − Horário (Negativo)</span>
+                    </div>
+                    <div class="absolute bottom-2.5 left-2.5 right-2.5 text-center pointer-events-none">
+                        <span class="bg-slate-900/90 text-slate-300 border border-slate-700 px-3 py-1 rounded-full text-[11px] font-mono">
+                            Dica: Clica no ponto P e roda em círculos para acumular voltas (1 volta = 2π)
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Controlos de Soma/Subtração de Voltas em Radianos -->
+                <div class="mt-4 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button onclick="addAngle(-360)" class="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-800/70 border border-rose-700/50 text-rose-200 text-xs font-mono font-bold transition">-1 Volta (-2π)</button>
+                        <button onclick="addAngle(-45)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-mono font-semibold transition">-π/4</button>
+                        <button onclick="setTotalAngle(0)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-mono font-semibold transition">Reset (0)</button>
+                        <button onclick="addAngle(45)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-mono font-semibold transition">+π/4</button>
+                        <button onclick="addAngle(360)" class="px-3 py-2 rounded-xl bg-emerald-950/70 hover:bg-emerald-800/70 border border-emerald-700/50 text-emerald-200 text-xs font-mono font-bold transition">+1 Volta (+2π)</button>
+                    </div>
+
+                    <!-- Exemplos Rápidos em Radianos -->
+                    <div class="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+                        <span class="text-[11px] text-slate-400 mr-1">Testar:</span>
+                        <button onclick="setTotalAngle(750)" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-cyan-900/60 border border-slate-700 text-xs font-mono text-cyan-300 transition">+25π/6</button>
+                        <button onclick="setTotalAngle(-420)" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-rose-900/60 border border-slate-700 text-xs font-mono text-rose-300 transition">-7π/3</button>
+                        <button onclick="setTotalAngle(1140)" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-cyan-900/60 border border-slate-700 text-xs font-mono text-cyan-300 transition">+19π/3</button>
+                        <button onclick="setTotalAngle(-780)" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-rose-900/60 border border-slate-700 text-xs font-mono text-rose-300 transition">-13π/3</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LADO DIREITO: QUADRO DE DECOMPOSIÇÃO EM RADIANOS -->
+            <div class="lg:col-span-5 flex flex-col justify-center">
+                <div class="glass-panel rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-mono text-slate-400 uppercase tracking-wider">Amplitude Total Acumulada (rad)</span>
+                        <span id="rad-approx-display" class="text-xs font-mono text-amber-400 font-bold">≈ 13.09 rad</span>
+                    </div>
+
+                    <!-- Seletor / Entrada em Frações de π ou Decimal -->
+                    <div class="flex gap-2 mb-4">
+                        <select id="preset-rad-select" onchange="setTotalAngle(Number(this.value))" class="flex-1 bg-slate-950 border border-slate-700 focus:border-cyan-500 rounded-xl px-3.5 py-2.5 text-base sm:text-lg font-mono font-bold text-white outline-none">
+                            <option value="750">25π / 6 rad (2 voltas + π/6)</option>
+                            <option value="420">7π / 3 rad (1 volta + π/3)</option>
+                            <option value="495">11π / 4 rad (1 volta + 3π/4)</option>
+                            <option value="930">31π / 6 rad (2 voltas + 7π/6)</option>
+                            <option value="660">11π / 3 rad (1 volta + 5π/3)</option>
+                            <option value="-420">-7π / 3 rad (-2 voltas + 5π/3)</option>
+                            <option value="-780">-13π / 3 rad (-3 voltas + 5π/3)</option>
+                            <option value="0">0 rad</option>
+                            <option value="custom" disabled hidden>Personalizado (arrasto / input)</option>
+                        </select>
+                        <div class="flex items-center bg-slate-950 border border-slate-700 focus-within:border-cyan-500 rounded-xl px-2.5 w-28">
+                            <input type="number" id="direct-rad-input" value="13.09" step="0.1" onchange="applyDecimalRad(Number(this.value))" class="w-full bg-transparent text-sm font-mono font-bold text-cyan-300 outline-none text-right">
+                            <span class="text-xs font-mono text-slate-400 ml-1">rad</span>
+                        </div>
+                    </div>
+
+                    <!-- Notação Generalizada: α = α₀ + n × 2π e Par Ordenado (α₀, n) -->
+                    <div class="bg-slate-950 rounded-xl p-4 border border-cyan-500/30 space-y-3">
+                        <div>
+                            <div class="text-[11px] font-mono text-cyan-400 uppercase">Notação Generalizada (α = α₀ + n × 2π):</div>
+                            <div id="formula-display" class="text-xl sm:text-2xl font-mono font-extrabold text-white mt-1">
+                                25π / 6 = π / 6 + 2 × 2π
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2.5 border-t border-slate-800/80 text-xs font-mono">
+                            <span class="text-slate-400">Par Ordenado <span class="text-white">(α₀, n)</span>:</span>
+                            <span id="pair-display" class="px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold">(π / 6, 2)</span>
+                        </div>
+
+                        <p id="sentence-display" class="text-xs sm:text-sm text-slate-300 leading-relaxed pt-1">
+                            Deu <strong>2 voltas completas</strong> (anti-horário (+)) e o lado extremidade parou em <strong>π / 6 rad</strong> (1.º Q).
+                        </p>
+                    </div>
+
+                    <!-- Cards Resumo -->
+                    <div class="grid grid-cols-3 gap-2.5 mt-4">
+                        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 text-center flex flex-col justify-center">
+                            <span class="block text-[10px] font-mono text-slate-400 uppercase">Voltas (n)</span>
+                            <span id="turns-val" class="text-base sm:text-lg font-mono font-extrabold text-emerald-400 mt-1">+2</span>
+                        </div>
+                        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 text-center flex flex-col justify-center">
+                            <span class="block text-[10px] font-mono text-slate-400 leading-tight">Ângulo coterminal do 1.º quadrante</span>
+                            <span id="rem-val" class="text-base sm:text-lg font-mono font-extrabold text-white mt-1">π / 6</span>
+                        </div>
+                        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 text-center flex flex-col justify-center">
+                            <span class="block text-[10px] font-mono text-slate-400 uppercase">Quadrante</span>
+                            <span id="quad-val" class="text-base sm:text-lg font-mono font-extrabold text-cyan-400 mt-1">1.º Q</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        const state = {
+            totalAngleDeg: 750, // Guardado internamente em graus inteiros para precisão exata nas frações de π
+            isDragging: false,
+            lastDragRawDeg: 0
+        };
+
+        function setupCanvas(canvas) {
+            if (!canvas || !canvas.parentElement) return null;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return null;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, width: rect.width, height: rect.height };
+        }
+
+        function formatPiFraction(deg) {
+            if (Math.abs(deg) < 0.01) return '0';
+            const ratio = deg / 180;
+            const denoms = [1, 2, 3, 4, 6, 8, 12, 18, 36];
+            for (const d of denoms) {
+                const n = Math.round(ratio * d);
+                if (Math.abs(ratio - n / d) < 0.002) {
+                    if (d === 1) {
+                        if (n === 1) return 'π';
+                        if (n === -1) return '-π';
+                        return `${n}π`;
+                    }
+                    if (n === 1) return `π / ${d}`;
+                    if (n === -1) return `-π / ${d}`;
+                    return `${n}π / ${d}`;
+                }
+            }
+            return `${((deg * Math.PI) / 180).toFixed(2)} rad`;
+        }
+
+        function addAngle(deltaDeg) {
+            setTotalAngle(state.totalAngleDeg + deltaDeg);
+        }
+
+        function applyDecimalRad(radVal) {
+            if (isNaN(radVal)) return;
+            const deg = (radVal * 180) / Math.PI;
+            setTotalAngle(deg);
+        }
+
+        function setTotalAngle(deg) {
+            if (isNaN(deg)) return;
+            state.totalAngleDeg = Math.max(-3600, Math.min(3600, Math.round(deg)));
+
+            const radVal = (state.totalAngleDeg * Math.PI) / 180;
+            document.getElementById('direct-rad-input').value = radVal.toFixed(2);
+            document.getElementById('rad-approx-display').textContent = `≈ ${radVal.toFixed(2)} rad`;
+
+            // Sincronizar o dropdown se corresponder a uma opção predefinida
+            const selectEl = document.getElementById('preset-rad-select');
+            const matchingOption = Array.from(selectEl.options).find(opt => opt.value === String(state.totalAngleDeg));
+            selectEl.value = matchingOption ? String(state.totalAngleDeg) : 'custom';
+
+            updateDisplay();
+            drawCanvas();
+        }
+
+        function updateDisplay() {
+            const total = state.totalAngleDeg;
+            // Ângulo coterminal no 1.º giro positivo [0, 2π[
+            const alpha0 = ((total % 360) + 360) % 360;
+            const nTurns = Math.round((total - alpha0) / 360);
+
+            // Quadrante e ângulo correspondente no 1.º quadrante [0, π/2]
+            let quad = 'Sobre Eixo';
+            let firstQuadDeg = alpha0;
+
+            if (alpha0 === 0 || alpha0 === 180) {
+                firstQuadDeg = 0;
+            } else if (alpha0 === 90 || alpha0 === 270) {
+                firstQuadDeg = 90;
+            } else if (alpha0 > 0 && alpha0 < 90) {
+                quad = '1.º Q';
+                firstQuadDeg = alpha0;
+            } else if (alpha0 > 90 && alpha0 < 180) {
+                quad = '2.º Q';
+                firstQuadDeg = 180 - alpha0;
+            } else if (alpha0 > 180 && alpha0 < 270) {
+                quad = '3.º Q';
+                firstQuadDeg = alpha0 - 180;
+            } else if (alpha0 > 270 && alpha0 < 360) {
+                quad = '4.º Q';
+                firstQuadDeg = 360 - alpha0;
+            }
+
+            const totalPi = formatPiFraction(total);
+            const alpha0Pi = formatPiFraction(alpha0);
+            const firstQuadPi = formatPiFraction(firstQuadDeg);
+
+            const dirText = nTurns > 0 ? 'anti-horário (+)' : nTurns < 0 ? 'horário (−)' : 'sem voltas completas';
+            const absTurns = Math.abs(nTurns);
+            const signTurn = nTurns >= 0 ? `+ ${nTurns} × 2π` : `− ${absTurns} × 2π`;
+
+            document.getElementById('formula-display').textContent = `${totalPi} = ${alpha0Pi} ${signTurn}`;
+            document.getElementById('pair-display').textContent = `(${alpha0Pi}, ${nTurns})`;
+            document.getElementById('turns-val').textContent = (nTurns > 0 ? '+' : '') + nTurns;
+            document.getElementById('rem-val').textContent = firstQuadPi;
+            document.getElementById('quad-val').textContent = quad;
+
+            document.getElementById('sentence-display').innerHTML =
+                `Deu <strong>${absTurns} ${absTurns === 1 ? 'volta completa' : 'voltas completas'}</strong> (${dirText}) e o lado extremidade parou em <strong>${alpha0Pi} rad</strong> (${quad}).`;
+        }
+
+        function drawCanvas() {
+            const canvas = document.getElementById('canvas-spiral');
+            const setup = setupCanvas(canvas);
+            if (!setup) return;
+            const { ctx, width, height } = setup;
+
+            const cx = width / 2;
+            const cy = height / 2;
+            const outerRadius = Math.min(width, height) * 0.36;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Eixos
+            ctx.strokeStyle = 'rgba(71, 85, 105, 0.5)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(20, cy); ctx.lineTo(width - 20, cy);
+            ctx.moveTo(cx, 35); ctx.lineTo(cx, height - 35);
+            ctx.stroke();
+
+            // Marcos axiais em radianos
+            ctx.fillStyle = '#64748b';
+            ctx.font = '600 11px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('0 / 2π', cx + outerRadius + 24, cy + 4);
+            ctx.fillText('π/2', cx, cy - outerRadius - 10);
+            ctx.fillText('π', cx - outerRadius - 14, cy + 4);
+            ctx.fillText('3π/2', cx, cy + outerRadius + 16);
+
+            // Circunferência Unitária
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, outerRadius, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Semieixo Origem Ox
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + outerRadius, cy);
+            ctx.stroke();
+
+            // Espiral contínua conforme as voltas acumuladas
+            const totalRad = (state.totalAngleDeg * Math.PI) / 180;
+            const isPositive = state.totalAngleDeg >= 0;
+            const spiralColor = isPositive ? '#10b981' : '#f43f5e';
+
+            if (Math.abs(totalRad) > 0.01) {
+                const steps = Math.max(80, Math.ceil(Math.abs(state.totalAngleDeg) / 2.5));
+                const minR = outerRadius * 0.14;
+                const maxR = outerRadius * 0.84;
+
+                ctx.strokeStyle = spiralColor;
+                ctx.lineWidth = 2.8;
+                ctx.beginPath();
+                for (let i = 0; i <= steps; i++) {
+                    const t = i / steps;
+                    const currAngle = t * totalRad;
+                    const currR = minR + t * (maxR - minR);
+                    const sx = cx + currR * Math.cos(currAngle);
+                    const sy = cy - currR * Math.sin(currAngle);
+                    if (i === 0) ctx.moveTo(sx, sy);
+                    else ctx.lineTo(sx, sy);
+                }
+                ctx.stroke();
+
+                // Ponta da espiral
+                const ex = cx + maxR * Math.cos(totalRad);
+                const ey = cy - maxR * Math.sin(totalRad);
+                ctx.fillStyle = spiralColor;
+                ctx.beginPath();
+                ctx.arc(ex, ey, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Lado Extremidade (Raio até ao ponto P)
+            const px = cx + outerRadius * Math.cos(totalRad);
+            const py = cy - outerRadius * Math.sin(totalRad);
+
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+
+            // Ponto P Interativo
+            ctx.fillStyle = '#22d3ee';
+            ctx.beginPath();
+            ctx.arc(px, py, 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#090d16';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // Etiqueta do ponto apenas em radianos
+            const alpha0 = ((state.totalAngleDeg % 360) + 360) % 360;
+            const totalPi = formatPiFraction(state.totalAngleDeg);
+            const alpha0Pi = formatPiFraction(alpha0);
+            const label = `${totalPi} (α₀=${alpha0Pi})`;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px JetBrains Mono, monospace';
+            ctx.textAlign = Math.cos(totalRad) >= 0 ? 'left' : 'right';
+            ctx.fillText(
+                label,
+                px + (Math.cos(totalRad) >= 0 ? 14 : -14),
+                py + (Math.sin(totalRad) >= 0 ? -12 : 18)
+            );
+        }
+
+        // Arrasto contínuo multi-voltas no Canvas
+        function initDrag() {
+            const canvas = document.getElementById('canvas-spiral');
+
+            const getRawDeg = (clientX, clientY) => {
+                const rect = canvas.getBoundingClientRect();
+                const cx = rect.width / 2;
+                const cy = rect.height / 2;
+                const dx = clientX - rect.left - cx;
+                const dy = cy - (clientY - rect.top);
+                return (Math.atan2(dy, dx) * 180) / Math.PI;
+            };
+
+            const startDrag = (clientX, clientY) => {
+                state.isDragging = true;
+                state.lastDragRawDeg = getRawDeg(clientX, clientY);
+            };
+
+            const moveDrag = (clientX, clientY) => {
+                if (!state.isDragging) return;
+                const currRaw = getRawDeg(clientX, clientY);
+                let delta = currRaw - state.lastDragRawDeg;
+                if (delta > 180) delta -= 360;
+                if (delta < -180) delta += 360;
+
+                state.lastDragRawDeg = currRaw;
+                setTotalAngle(state.totalAngleDeg + delta);
+            };
+
+            canvas.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
+            window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+            window.addEventListener('mouseup', () => { state.isDragging = false; });
+
+            canvas.addEventListener('touchstart', (e) => {
+                startDrag(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            canvas.addEventListener('touchmove', (e) => {
+                moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            window.addEventListener('touchend', () => { state.isDragging = false; });
+        }
+
+        window.addEventListener('resize', drawCanvas);
+
+        window.onload = function () {
+            initDrag();
+            setTotalAngle(750);
+        };
+    </script>
+</body>
+</html>

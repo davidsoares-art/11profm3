@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia Rápido de Funções — Matemática Intuitiva</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonte Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Configuração base para projeção 16:9 sem scroll */
+        * {
+            box-sizing: border-box;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #070b14;
+            color: #f1f5f9;
+        }
+        /* Efeito de vidro escuro de alto contraste */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        }
+        /* Estilo moderno para os sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: #1e293b;
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent, #38bdf8);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px var(--accent, #38bdf8);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent, #38bdf8);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px var(--accent, #38bdf8);
+            transition: transform 0.15s ease;
+        }
+        /* Canvas fluido */
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        /* Animação subtil de transição */
+        .fade-in {
+            animation: fadeIn 0.22s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Indicador de botão ativo */
+        .nav-tab {
+            transition: all 0.2s ease;
+        }
+        .nav-tab.active {
+            background: rgba(56, 189, 248, 0.15);
+            border-color: var(--tab-color, #38bdf8);
+            color: #ffffff;
+            box-shadow: 0 0 16px rgba(56, 189, 248, 0.2);
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden select-none">
+
+    <!-- Fundo decorativo subtil em gradiente radial -->
+    <div class="fixed inset-0 pointer-events-none z-0"
+         style="background: radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.08), transparent 40%),
+                            radial-gradient(circle at 85% 80%, rgba(168, 85, 247, 0.08), transparent 40%);">
+    </div>
+
+    <!-- Barra de Navegação Superior Fina -->
+    <header class="relative z-10 h-14 px-4 lg:px-6 flex items-center justify-between border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md shrink-0">
+        <!-- Título da Aplicação -->
+        <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8"/>
+                </svg>
+            </div>
+            <div class="leading-tight">
+                <h1 class="text-sm lg:text-base font-bold tracking-tight text-white">Guia Rápido de Funções</h1>
+                <p class="text-[11px] text-slate-400 hidden sm:block">Matemática Intuitiva • 11.º Ano</p>
+            </div>
+        </div>
+
+        <!-- Separadores das 5 Funções + Visão Geral -->
+        <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" aria-label="Tipos de funções">
+            <button onclick="selectTab('afim')" data-tab="afim" style="--tab-color:#38bdf8"
+                    class="nav-tab px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white hover:bg-slate-800/70 whitespace-nowrap">
+                1. Afim
+            </button>
+            <button onclick="selectTab('quadratica')" data-tab="quadratica" style="--tab-color:#f59e0b"
+                    class="nav-tab px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white hover:bg-slate-800/70 whitespace-nowrap">
+                2. Quadrática
+            </button>
+            <button onclick="selectTab('trigonometrica')" data-tab="trigonometrica" style="--tab-color:#c084fc"
+                    class="nav-tab px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white hover:bg-slate-800/70 whitespace-nowrap">
+                3. Trigonométrica
+            </button>
+            <button onclick="selectTab('exponencial')" data-tab="exponencial" style="--tab-color:#fb7185"
+                    class="nav-tab px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white hover:bg-slate-800/70 whitespace-nowrap">
+                4. Exponencial
+            </button>
+            <button onclick="selectTab('logaritmica')" data-tab="logaritmica" style="--tab-color:#34d399"
+                    class="nav-tab px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white hover:bg-slate-800/70 whitespace-nowrap">
+                5. Logarítmica
+            </button>
+            <div class="w-px h-5 bg-slate-700 mx-1"></div>
+            <button onclick="selectTab('comparar')" data-tab="comparar" style="--tab-color:#94a3b8"
+                    class="nav-tab px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700/80 text-slate-200 hover:text-white hover:bg-slate-800 whitespace-nowrap flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                </svg>
+                Visão Geral
+            </button>
+        </nav>
+    </header>
+
+    <!-- Área Principal (ocupa exatamente o resto da altura 100vh) -->
+    <main class="relative z-10 flex-1 p-3 lg:p-5 overflow-hidden flex items-stretch justify-center">
+
+        <!-- VISTA INDIVIDUAL (Gráfico à esquerda + Cartão Explicativo à direita) -->
+        <section id="view-single" class="w-full h-full max-w-[1600px] grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 fade-in">
+            
+            <!-- Coluna Esquerda: Gráfico Interativo + Sliders -->
+            <div class="lg:col-span-7 xl:col-span-8 glass-panel rounded-2xl p-3.5 lg:p-4 flex flex-col gap-3 min-h-0">
+                <!-- Cabeçalho do Gráfico -->
+                <div class="flex items-center justify-between gap-2 shrink-0">
+                    <div class="flex items-center gap-2.5">
+                        <span id="badge-color" class="w-3 h-3 rounded-full bg-sky-400 shadow-lg"></span>
+                        <h2 id="func-title" class="text-base lg:text-lg font-bold text-white tracking-tight">Função Afim (Reta)</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="func-formula-live" class="px-3 py-1 rounded-lg bg-slate-900/90 border border-slate-700/80 font-mono text-xs lg:text-sm font-semibold text-sky-300">
+                            f(x) = 1.0x + 1.0
+                        </span>
+                        <button onclick="resetSliders()" title="Repor valores originais"
+                                class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/70 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Contentor do Canvas Responsivo -->
+                <div class="relative flex-1 min-h-0 rounded-xl overflow-hidden border border-slate-800 bg-[#050911]">
+                    <canvas id="main-canvas"></canvas>
+                </div>
+
+                <!-- Barra de Sliders Compacta -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 shrink-0 pt-0.5">
+                    <!-- Slider 1 -->
+                    <div class="bg-slate-900/70 border border-slate-800 rounded-xl px-3.5 py-2.5 flex flex-col gap-1.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span id="s1-label" class="font-medium text-slate-300">Inclinação (m)</span>
+                            <span id="s1-val" class="font-mono font-bold text-white">1.0</span>
+                        </div>
+                        <input id="slider-1" type="range" step="0.1" value="1" oninput="onSliderChange()">
+                    </div>
+                    <!-- Slider 2 -->
+                    <div class="bg-slate-900/70 border border-slate-800 rounded-xl px-3.5 py-2.5 flex flex-col gap-1.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span id="s2-label" class="font-medium text-slate-300">Ponto de partida (b)</span>
+                            <span id="s2-val" class="font-mono font-bold text-white">1.0</span>
+                        </div>
+                        <input id="slider-2" type="range" step="0.1" value="1" oninput="onSliderChange()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna Direita: Cartão Sucinto de Aprendizagem -->
+            <aside class="lg:col-span-5 xl:col-span-4 glass-panel rounded-2xl p-4 lg:p-5 flex flex-col justify-between gap-3 min-h-0 overflow-hidden">
+                
+                <div class="flex flex-col gap-3.5 min-h-0">
+                    <!-- Fórmula Base -->
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3 shrink-0">
+                        <div>
+                            <p class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Fórmula Simples</p>
+                            <p id="card-formula" class="text-xl lg:text-2xl font-extrabold font-mono text-white mt-0.5">f(x) = mx + b</p>
+                        </div>
+                        <div id="card-pill" class="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                            Ritmo Constante
+                        </div>
+                    </div>
+
+                    <!-- Ideia-Chave ("Quando usar?") -->
+                    <div class="rounded-xl bg-slate-900/80 border border-slate-800/90 p-3.5 shrink-0">
+                        <p class="text-[11px] uppercase tracking-wider font-bold text-slate-400 flex items-center gap-1.5 mb-1.5">
+                            <svg class="w-3.5 h-3.5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.002z"/>
+                            </svg>
+                            Quando usar? (Ideia-Chave)
+                        </p>
+                        <p id="card-idea" class="text-sm lg:text-[15px] leading-relaxed text-slate-100 font-medium">
+                            Serve para quando duas coisas variam sempre da mesma forma (ritmo constante) uma com a outra.
+                        </p>
+                    </div>
+
+                    <!-- Exemplos Práticos -->
+                    <div class="flex flex-col gap-2 min-h-0">
+                        <p class="text-[11px] uppercase tracking-wider font-bold text-slate-400">Exemplos Práticos</p>
+                        <ul id="card-examples" class="space-y-2 text-xs lg:text-sm text-slate-200 leading-snug">
+                            <!-- Preenchido via JavaScript -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Dica Visual Inferior -->
+                <div id="card-tip" class="rounded-xl p-3 border border-slate-800 bg-slate-900/60 text-xs text-slate-300 leading-snug shrink-0">
+                    <!-- Preenchido via JavaScript -->
+                </div>
+            </aside>
+        </section>
+
+        <!-- VISTA GERAL / COMPARAR (As 5 funções lado a lado) -->
+        <section id="view-compare" class="hidden w-full h-full max-w-[1600px] flex-col gap-3 fade-in">
+            <div class="flex items-center justify-between px-1 shrink-0">
+                <div>
+                    <h2 class="text-base lg:text-lg font-bold text-white">Visão Geral — Comparar os 5 Formatos de Curvas</h2>
+                    <p class="text-xs text-slate-400">Clica em qualquer cartão para explorar os sliders interativos em ecrã inteiro.</p>
+                </div>
+            </div>
+            <div class="flex-1 grid grid-cols-2 lg:grid-cols-5 gap-3 min-h-0">
+                <!-- Os 5 cartões serão renderizados via JS -->
+                <div onclick="selectTab('afim')" class="glass-panel rounded-2xl p-3 flex flex-col gap-2 cursor-pointer hover:border-sky-400/70 transition min-h-0">
+                    <div class="flex items-center justify-between shrink-0">
+                        <span class="text-xs font-bold text-sky-400">1. Afim</span>
+                        <span class="text-[10px] font-mono text-slate-400">mx + b</span>
+                    </div>
+                    <div class="flex-1 rounded-lg overflow-hidden border border-slate-800 bg-[#050911] min-h-0">
+                        <canvas id="mini-afim"></canvas>
+                    </div>
+                    <p class="text-[11px] text-slate-300 leading-tight shrink-0"><strong class="text-white">Ritmo constante.</strong> Sobe ou desce sempre igual.</p>
+                </div>
+
+                <div onclick="selectTab('quadratica')" class="glass-panel rounded-2xl p-3 flex flex-col gap-2 cursor-pointer hover:border-amber-400/70 transition min-h-0">
+                    <div class="flex items-center justify-between shrink-0">
+                        <span class="text-xs font-bold text-amber-400">2. Quadrática</span>
+                        <span class="text-[10px] font-mono text-slate-400">ax² + bx + c</span>
+                    </div>
+                    <div class="flex-1 rounded-lg overflow-hidden border border-slate-800 bg-[#050911] min-h-0">
+                        <canvas id="mini-quadratica"></canvas>
+                    </div>
+                    <p class="text-[11px] text-slate-300 leading-tight shrink-0"><strong class="text-white">Tem ponto de viragem.</strong> Sobe e depois desce (ou vice-versa).</p>
+                </div>
+
+                <div onclick="selectTab('trigonometrica')" class="glass-panel rounded-2xl p-3 flex flex-col gap-2 cursor-pointer hover:border-purple-400/70 transition min-h-0">
+                    <div class="flex items-center justify-between shrink-0">
+                        <span class="text-xs font-bold text-purple-400">3. Trigonométrica</span>
+                        <span class="text-[10px] font-mono text-slate-400">a·sin(bx)</span>
+                    </div>
+                    <div class="flex-1 rounded-lg overflow-hidden border border-slate-800 bg-[#050911] min-h-0">
+                        <canvas id="mini-trigonometrica"></canvas>
+                    </div>
+                    <p class="text-[11px] text-slate-300 leading-tight shrink-0"><strong class="text-white">Fenómeno periódico.</strong> Repete-se em ciclos regulares.</p>
+                </div>
+
+                <div onclick="selectTab('exponencial')" class="glass-panel rounded-2xl p-3 flex flex-col gap-2 cursor-pointer hover:border-rose-400/70 transition min-h-0">
+                    <div class="flex items-center justify-between shrink-0">
+                        <span class="text-xs font-bold text-rose-400">4. Exponencial</span>
+                        <span class="text-[10px] font-mono text-slate-400">a·bˣ</span>
+                    </div>
+                    <div class="flex-1 rounded-lg overflow-hidden border border-slate-800 bg-[#050911] min-h-0">
+                        <canvas id="mini-exponencial"></canvas>
+                    </div>
+                    <p class="text-[11px] text-slate-300 leading-tight shrink-0"><strong class="text-white">Efeito bola de neve.</strong> Começa devagar e dispara.</p>
+                </div>
+
+                <div onclick="selectTab('logaritmica')" class="glass-panel rounded-2xl p-3 flex flex-col gap-2 cursor-pointer hover:border-emerald-400/70 transition min-h-0 col-span-2 lg:col-span-1">
+                    <div class="flex items-center justify-between shrink-0">
+                        <span class="text-xs font-bold text-emerald-400">5. Logarítmica</span>
+                        <span class="text-[10px] font-mono text-slate-400">a·log(x) + b</span>
+                    </div>
+                    <div class="flex-1 rounded-lg overflow-hidden border border-slate-800 bg-[#050911] min-h-0">
+                        <canvas id="mini-logaritmica"></canvas>
+                    </div>
+                    <p class="text-[11px] text-slate-300 leading-tight shrink-0"><strong class="text-white">Começa depressa.</strong> Depois abranda e estabiliza.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Definição de dados e configurações para as 5 funções
+        const FUNCTIONS = {
+            afim: {
+                title: '1. Função Afim (Reta)',
+                formula: 'f(x) = mx + b',
+                pill: 'Ritmo Constante',
+                color: '#38bdf8',
+                bgPill: 'rgba(56, 189, 248, 0.15)',
+                borderPill: 'rgba(56, 189, 248, 0.35)',
+                idea: 'Serve para quando duas coisas variam sempre da mesma forma (ritmo constante) uma com a outra.',
+                examples: [
+                    'Preço por hora de trabalho ou reparação de computadores.',
+                    'Consumo de dados móveis ou bateria a um ritmo constante.',
+                    'Distância percorrida quando manténs uma velocidade constante.'
+                ],
+                tip: '💡 Truque visual: o valor de <strong class="text-white">m</strong> controla a inclinação da reta (sobe, desce ou fica plana) e o <strong class="text-white">b</strong> é onde ela corta o eixo vertical y.',
+                badgeText: 'Ritmo constante (reta)',
+                xRange: [-5, 8],
+                yRange: [-5, 10],
+                s1: { label: 'Inclinação (m)', min: -2, max: 3, step: 0.1, def: 1.0 },
+                s2: { label: 'Ponto de partida (b)', min: -3, max: 5, step: 0.2, def: 1.0 },
+                eval: (x, p1, p2) => p1 * x + p2,
+                liveFormula: (p1, p2) => `f(x) = ${p1.toFixed(1)}x ${p2 >= 0 ? '+' : '−'} ${Math.abs(p2).toFixed(1)}`,
+                highlightPoint: (p1, p2) => ({ x: 0, y: p2, label: `Início (0, ${p2.toFixed(1)})` })
+            },
+            quadratica: {
+                title: '2. Função Quadrática (Parábola)',
+                formula: 'f(x) = ax² + bx + c',
+                pill: 'Ponto de Viragem',
+                color: '#f59e0b',
+                bgPill: 'rgba(245, 158, 11, 0.15)',
+                borderPill: 'rgba(245, 158, 11, 0.35)',
+                idea: 'Serve para quando duas coisas variam em sentido oposto a partir de um dado instante (primeiro sobe até um máximo e depois desce, ou vice-versa).',
+                examples: [
+                    'Hipertrofia muscular (n.º de séries por grupo muscular): ao início dá mais ganho, mas a partir de certo ponto entra em fadiga e o ganho cai.',
+                    'Trajetória de um projétil, bola ou salto num videojogo.',
+                    'Lucro em função do preço: caro demais afasta clientes.'
+                ],
+                tip: '💡 Truque visual: se <strong class="text-white">a &lt; 0</strong> há um <strong>máximo</strong> (como o pico da hipertrofia); se <strong class="text-white">a &gt; 0</strong> há um <strong>mínimo</strong> (vale).',
+                badgeText: 'Inverte o sentido no vértice',
+                xRange: [-2, 10],
+                yRange: [-4, 10],
+                s1: { label: 'Curvatura / abertura (a)', min: -1.5, max: 1.5, step: 0.1, def: -0.4 },
+                s2: { label: 'Ponto de viragem (vértice x)', min: 1, max: 8, step: 0.2, def: 4.0 },
+                // Forma canónica f(x) = a(x - h)^2 + k com k fixo intuitivo
+                eval: (x, a, h) => {
+                    const k = a < 0 ? 7.5 : -1.5;
+                    return a * Math.pow(x - h, 2) + k;
+                },
+                liveFormula: (a, h) => {
+                    const k = a < 0 ? 7.5 : -1.5;
+                    const effA = Math.abs(a) < 0.05 ? 0 : a;
+                    const b = -2 * effA * h;
+                    const c = effA * h * h + k;
+                    return `f(x) = ${effA.toFixed(1)}x² ${b >= 0 ? '+' : '−'} ${Math.abs(b).toFixed(1)}x ${c >= 0 ? '+' : '−'} ${Math.abs(c).toFixed(1)}`;
+                },
+                highlightPoint: (a, h) => ({
+                    x: h,
+                    y: a < 0 ? 7.5 : -1.5,
+                    label: a < 0 ? `Máximo (${h.toFixed(1)}, 7.5)` : `Mínimo (${h.toFixed(1)}, -1.5)`
+                })
+            },
+            trigonometrica: {
+                title: '3. Função Trigonométrica (Periódica)',
+                formula: 'f(x) = a·sin(bx)',
+                pill: 'Ciclos Regulares',
+                color: '#c084fc',
+                bgPill: 'rgba(192, 132, 252, 0.15)',
+                borderPill: 'rgba(192, 132, 252, 0.35)',
+                idea: 'Serve para fenómenos periódicos — algo que sobe e desce em ciclos regulares que se repetem ao longo do tempo.',
+                examples: [
+                    'Ondas sonoras (volume = altura, nota = rapidez dos ciclos).',
+                    'Sinal Wi-Fi, ondas de rádio e corrente elétrica da tomada.',
+                    'Marés do oceano e estações do ano.',
+                    'Animação de moedas ou drones a flutuar em videojogos.'
+                ],
+                tip: '💡 Truque visual: <strong class="text-white">a</strong> (amplitude) estica a onda na vertical; <strong class="text-white">b</strong> (frequência) aperta ou alarga as repetições.',
+                badgeText: 'Repete-se em ciclos',
+                xRange: [0, 12.56],
+                yRange: [-5, 5],
+                s1: { label: 'Amplitude (a)', min: 0.5, max: 4.0, step: 0.1, def: 2.5 },
+                s2: { label: 'Frequência / rapidez (b)', min: 0.4, max: 3.0, step: 0.1, def: 1.0 },
+                eval: (x, a, b) => a * Math.sin(b * x),
+                liveFormula: (a, b) => `f(x) = ${a.toFixed(1)}·sin(${b.toFixed(1)}x)`,
+                highlightPoint: (a, b) => {
+                    const xPeak = Math.PI / (2 * b);
+                    return { x: xPeak, y: a, label: `Pico (${xPeak.toFixed(1)}, ${a.toFixed(1)})` };
+                }
+            },
+            exponencial: {
+                title: '4. Função Exponencial',
+                formula: 'f(x) = a·bˣ',
+                pill: 'Efeito Bola de Neve',
+                color: '#fb7185',
+                bgPill: 'rgba(251, 113, 133, 0.15)',
+                borderPill: 'rgba(251, 113, 133, 0.35)',
+                idea: 'Serve para quando algo começa devagar, mas depois cresce muito rápido (efeito "bola de neve").',
+                examples: [
+                    'Crescimento viral de um vídeo ou publicação nas redes sociais.',
+                    'Juros compostos (o dinheiro rende sobre o que já rendeu).',
+                    'Propagação de um vírus ou malware numa rede de computadores.',
+                    'Complexidade exponencial de certos algoritmos em programação.'
+                ],
+                tip: '💡 Truque visual: se <strong class="text-white">b &gt; 1</strong> a curva dispara para cima; se <strong class="text-white">b &lt; 1</strong> cai rápido no início e depois aproxima-se de zero.',
+                badgeText: 'Começa devagar → dispara',
+                xRange: [-1, 8],
+                yRange: [-1, 14],
+                s1: { label: 'Valor inicial (a)', min: 0.2, max: 3.0, step: 0.1, def: 0.8 },
+                s2: { label: 'Base de crescimento (b)', min: 0.5, max: 2.2, step: 0.05, def: 1.55 },
+                eval: (x, a, b) => a * Math.pow(b, x),
+                liveFormula: (a, b) => `f(x) = ${a.toFixed(1)}·${b.toFixed(2)}ˣ`,
+                highlightPoint: (a, b) => ({ x: 0, y: a, label: `Início (0, ${a.toFixed(1)})` })
+            },
+            logaritmica: {
+                title: '5. Função Logarítmica',
+                formula: 'f(x) = a·log(x) + b',
+                pill: 'Abranda e Estabiliza',
+                color: '#34d399',
+                bgPill: 'rgba(52, 211, 153, 0.15)',
+                borderPill: 'rgba(52, 211, 153, 0.35)',
+                idea: 'Serve para quando algo começa a crescer muito depressa, mas depois abranda e estabiliza.',
+                examples: [
+                    'Crescimento físico (altura de uma pessoa ou de uma árvore).',
+                    'Curva de aprendizagem: evoluis rápido ao início e mais devagar depois.',
+                    'Escala de decibéis no som (perceção do ouvido humano).',
+                    'Algoritmos de busca binária em programação (muito eficientes).'
+                ],
+                tip: '💡 Truque visual: é o oposto exato da exponencial — sobe a disparar junto a <strong class="text-white">x = 0</strong> e depois deita-se suavemente.',
+                badgeText: 'Começa depressa → abranda',
+                xRange: [0, 12],
+                yRange: [-3, 9],
+                s1: { label: 'Ritmo / escala (a)', min: 0.5, max: 4.0, step: 0.1, def: 2.0 },
+                s2: { label: 'Valor base (b)', min: -2.0, max: 4.0, step: 0.2, def: 1.0 },
+                eval: (x, a, b) => (x <= 0.01 ? NaN : a * Math.log(x) + b),
+                liveFormula: (a, b) => `f(x) = ${a.toFixed(1)}·ln(x) ${b >= 0 ? '+' : '−'} ${Math.abs(b).toFixed(1)}`,
+                highlightPoint: (a, b) => ({ x: 1, y: b, label: `Referência (1, ${b.toFixed(1)})` })
+            }
+        };
+
+        // Estado atual da aplicação
+        let currentTab = 'afim';
+        let sliderState = {
+            afim: [1.0, 1.0],
+            quadratica: [-0.4, 4.0],
+            trigonometrica: [2.5, 1.0],
+            exponencial: [0.8, 1.55],
+            logaritmica: [2.0, 1.0]
+        };
+
+        // Seleciona um separador
+        function selectTab(tab) {
+            currentTab = tab;
+
+            // Atualiza botões da barra de navegação
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tab);
+            });
+
+            const viewSingle = document.getElementById('view-single');
+            const viewCompare = document.getElementById('view-compare');
+
+            if (tab === 'comparar') {
+                viewSingle.classList.add('hidden');
+                viewCompare.classList.remove('hidden');
+                viewCompare.classList.add('flex');
+                // Redesenha os 5 mini-gráficos depois do layout estar visível
+                requestAnimationFrame(drawAllMiniGraphs);
+                return;
+            }
+
+            viewCompare.classList.add('hidden');
+            viewCompare.classList.remove('flex');
+            viewSingle.classList.remove('hidden');
+
+            const cfg = FUNCTIONS[tab];
+            const [v1, v2] = sliderState[tab];
+
+            // Atualiza cores de destaque
+            document.documentElement.style.setProperty('--accent', cfg.color);
+            document.getElementById('badge-color').style.backgroundColor = cfg.color;
+            document.getElementById('badge-color').style.boxShadow = `0 0 12px ${cfg.color}`;
+
+            // Atualiza textos do cartão
+            document.getElementById('func-title').textContent = cfg.title;
+            document.getElementById('card-formula').textContent = cfg.formula;
+            const pill = document.getElementById('card-pill');
+            pill.textContent = cfg.pill;
+            pill.style.backgroundColor = cfg.bgPill;
+            pill.style.borderColor = cfg.borderPill;
+            pill.style.color = cfg.color;
+
+            document.getElementById('card-idea').textContent = cfg.idea;
+            document.getElementById('card-tip').innerHTML = cfg.tip;
+
+            // Renderiza lista de exemplos
+            const exList = document.getElementById('card-examples');
+            exList.innerHTML = cfg.examples.map(ex => `
+                <li class="flex items-start gap-2.5 bg-slate-900/50 border border-slate-800/70 rounded-lg px-3 py-2">
+                    <span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style="background:${cfg.color}"></span>
+                    <span>${ex}</span>
+                </li>
+            `).join('');
+
+            // Configura sliders
+            const s1 = document.getElementById('slider-1');
+            const s2 = document.getElementById('slider-2');
+            s1.min = cfg.s1.min; s1.max = cfg.s1.max; s1.step = cfg.s1.step; s1.value = v1;
+            s2.min = cfg.s2.min; s2.max = cfg.s2.max; s2.step = cfg.s2.step; s2.value = v2;
+            document.getElementById('s1-label').textContent = cfg.s1.label;
+            document.getElementById('s2-label').textContent = cfg.s2.label;
+
+            updateLiveLabels();
+            requestAnimationFrame(drawMainGraph);
+        }
+
+        // Atualiza os valores dos sliders e redesenha
+        function onSliderChange() {
+            const v1 = parseFloat(document.getElementById('slider-1').value);
+            const v2 = parseFloat(document.getElementById('slider-2').value);
+            sliderState[currentTab] = [v1, v2];
+            updateLiveLabels();
+            drawMainGraph();
+        }
+
+        // Atualiza etiquetas numéricas e fórmula em tempo real
+        function updateLiveLabels() {
+            const cfg = FUNCTIONS[currentTab];
+            const [v1, v2] = sliderState[currentTab];
+            document.getElementById('s1-val').textContent = v1.toFixed(currentTab === 'exponencial' ? 2 : 1);
+            document.getElementById('s2-val').textContent = v2.toFixed(currentTab === 'exponencial' ? 2 : 1);
+            const liveEl = document.getElementById('func-formula-live');
+            liveEl.textContent = cfg.liveFormula(v1, v2);
+            liveEl.style.color = cfg.color;
+        }
+
+        // Repõe os valores por defeito da função atual
+        function resetSliders() {
+            if (currentTab === 'comparar') return;
+            const cfg = FUNCTIONS[currentTab];
+            sliderState[currentTab] = [cfg.s1.def, cfg.s2.def];
+            document.getElementById('slider-1').value = cfg.s1.def;
+            document.getElementById('slider-2').value = cfg.s2.def;
+            updateLiveLabels();
+            drawMainGraph();
+        }
+
+        // Função genérica para desenhar um gráfico limpo num Canvas
+        function renderGraph(canvas, cfg, p1, p2, isMini = false) {
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            const width = Math.max(100, Math.floor(rect.width));
+            const height = Math.max(80, Math.floor(rect.height));
+
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            // Fundo escuro
+            ctx.fillStyle = '#050911';
+            ctx.fillRect(0, 0, width, height);
+
+            const pad = isMini
+                ? { top: 14, right: 14, bottom: 18, left: 20 }
+                : { top: 44, right: 28, bottom: 42, left: 52 };
+
+            const plotW = width - pad.left - pad.right;
+            const plotH = height - pad.top - pad.bottom;
+
+            const [xMin, xMax] = cfg.xRange;
+            const [yMin, yMax] = cfg.yRange;
+
+            const toX = x => pad.left + ((x - xMin) / (xMax - xMin)) * plotW;
+            const toY = y => pad.top + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+            // Grelha subtil
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+            ctx.lineWidth = 1;
+            const xStep = isMini ? 2 : 1;
+            const yStep = isMini ? 4 : 2;
+
+            ctx.beginPath();
+            for (let gx = Math.ceil(xMin); gx <= Math.floor(xMax); gx += xStep) {
+                const px = toX(gx);
+                ctx.moveTo(px, pad.top);
+                ctx.lineTo(px, pad.top + plotH);
+            }
+            for (let gy = Math.ceil(yMin); gy <= Math.floor(yMax); gy += yStep) {
+                const py = toY(gy);
+                ctx.moveTo(pad.left, py);
+                ctx.lineTo(pad.left + plotW, py);
+            }
+            ctx.stroke();
+
+            // Eixos principais (x = 0 e y = 0)
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            if (yMin <= 0 && yMax >= 0) {
+                const py0 = toY(0);
+                ctx.moveTo(pad.left, py0);
+                ctx.lineTo(pad.left + plotW, py0);
+            }
+            if (xMin <= 0 && xMax >= 0) {
+                const px0 = toX(0);
+                ctx.moveTo(px0, pad.top);
+                ctx.lineTo(px0, pad.top + plotH);
+            }
+            ctx.stroke();
+
+            // Números e rótulos dos eixos apenas no gráfico principal
+            if (!isMini) {
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                for (let gx = Math.ceil(xMin); gx <= Math.floor(xMax); gx += 2) {
+                    if (gx === 0 && xMin < 0) continue;
+                    const px = toX(gx);
+                    const py = (yMin <= 0 && yMax >= 0) ? Math.min(toY(0) + 6, pad.top + plotH + 6) : pad.top + plotH + 6;
+                    ctx.fillText(gx.toString(), px, py);
+                }
+
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                for (let gy = Math.ceil(yMin); gy <= Math.floor(yMax); gy += 2) {
+                    if (gy === 0 && yMin < 0) continue;
+                    const py = toY(gy);
+                    const px = (xMin <= 0 && xMax >= 0) ? Math.max(toX(0) - 6, pad.left - 8) : pad.left - 8;
+                    ctx.fillText(gy.toString(), px, py);
+                }
+
+                // Rótulos explícitos das variáveis x e y
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText('Variável Independente (x) →', pad.left + plotW, height - 8);
+
+                ctx.save();
+                ctx.translate(16, pad.top + plotH / 2);
+                ctx.rotate(-Math.PI / 2);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('Variável Dependente (y) →', 0, 0);
+                ctx.restore();
+            }
+
+            // Recorte para a curva não sair da área útil
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(pad.left, pad.top, plotW, plotH);
+            ctx.clip();
+
+            // Desenho da curva com brilho
+            ctx.strokeStyle = cfg.color;
+            ctx.lineWidth = isMini ? 2.5 : 3.2;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.shadowColor = cfg.color;
+            ctx.shadowBlur = isMini ? 6 : 12;
+
+            ctx.beginPath();
+            const samples = isMini ? 120 : 300;
+            let started = false;
+            for (let i = 0; i <= samples; i++) {
+                const x = xMin + (i / samples) * (xMax - xMin);
+                const y = cfg.eval(x, p1, p2);
+                if (!Number.isFinite(y) || y < yMin - 20 || y > yMax + 20) {
+                    started = false;
+                    continue;
+                }
+                const px = toX(x);
+                const py = toY(y);
+                if (!started) {
+                    ctx.moveTo(px, py);
+                    started = true;
+                } else {
+                    ctx.lineTo(px, py);
+                }
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            // Etiqueta de destaque e ponto-chave no gráfico principal
+            if (!isMini) {
+                // Ponto-chave (ex.: vértice, início ou pico)
+                const hp = cfg.highlightPoint(p1, p2);
+                if (hp && hp.x >= xMin && hp.x <= xMax && hp.y >= yMin && hp.y <= yMax) {
+                    const hpx = toX(hp.x);
+                    const hpy = toY(hp.y);
+                    ctx.beginPath();
+                    ctx.arc(hpx, hpy, 6, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill();
+                    ctx.lineWidth = 2.5;
+                    ctx.strokeStyle = cfg.color;
+                    ctx.stroke();
+
+                    // Legenda do ponto
+                    ctx.font = '600 11px Inter, sans-serif';
+                    const tw = ctx.measureText(hp.label).width;
+                    let lx = hpx + 10;
+                    let ly = hpy - 12;
+                    if (lx + tw + 12 > width - 10) lx = hpx - tw - 18;
+                    if (ly < pad.top + 8) ly = hpy + 16;
+
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                    ctx.strokeStyle = cfg.color;
+                    ctx.lineWidth = 1;
+                    roundRect(ctx, lx - 6, ly - 11, tw + 12, 22, 6);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(hp.label, lx, ly);
+                }
+
+                // Etiqueta fixa superior direita com o comportamento chave
+                ctx.font = '600 12px Inter, sans-serif';
+                const bw = ctx.measureText(cfg.badgeText).width + 20;
+                const bx = width - pad.right - bw;
+                const by = 12;
+                ctx.fillStyle = cfg.bgPill;
+                ctx.strokeStyle = cfg.borderPill;
+                ctx.lineWidth = 1;
+                roundRect(ctx, bx, by, bw, 24, 999);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = cfg.color;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(cfg.badgeText, bx + bw / 2, by + 12);
+            }
+        }
+
+        // Utilitário para retângulos com cantos arredondados no Canvas
+        function roundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        function drawMainGraph() {
+            if (currentTab === 'comparar') return;
+            const canvas = document.getElementById('main-canvas');
+            const [v1, v2] = sliderState[currentTab];
+            renderGraph(canvas, FUNCTIONS[currentTab], v1, v2, false);
+        }
+
+        function drawAllMiniGraphs() {
+            Object.keys(FUNCTIONS).forEach(key => {
+                const canvas = document.getElementById(`mini-${key}`);
+                const [v1, v2] = sliderState[key];
+                renderGraph(canvas, FUNCTIONS[key], v1, v2, true);
+            });
+        }
+
+        // Redimensionamento responsivo
+        window.addEventListener('resize', () => {
+            if (currentTab === 'comparar') {
+                drawAllMiniGraphs();
+            } else {
+                drawMainGraph();
+            }
+        });
+
+        // Inicialização
+        window.onload = function () {
+            selectTab('afim');
+        };
+    </script>
+</body>
+</html>

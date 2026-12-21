@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Missão Prática (Modo Exame 2 min) — Transformações de sin(x) e cos(x)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            950: '#0a0f1a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070b14;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        input, select {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .glass-panel {
+            background: rgba(13, 20, 36, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(51, 65, 85, 0.65);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-cyan-500 selection:text-slate-950 p-4 sm:p-6">
+
+    <!-- OVERLAY DE BLOQUEIO (SAÍDA DE ECRÃ INTEIRO OU TROCA DE SEPARADOR/JANELA) -->
+    <div id="security-overlay" class="fixed inset-0 z-50 hidden bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-6">
+        <div class="max-w-md w-full glass-panel border-2 border-rose-500 rounded-2xl p-6 text-center space-y-4 shadow-2xl">
+            <div class="w-14 h-14 rounded-full bg-rose-500/20 border border-rose-500 text-rose-400 flex items-center justify-center mx-auto text-2xl font-bold">
+                ⚠
+            </div>
+            <h2 class="text-xl font-extrabold text-white">Missão Pausada — Saída Detetada!</h2>
+            <p id="overlay-reason" class="text-sm text-slate-300">
+                Saíste do modo de ecrã inteiro ou mudaste de separador/janela. Esta ocorrência ficou registada no relatório.
+            </p>
+            <div class="p-3 rounded-xl bg-rose-950/60 border border-rose-800 text-xs font-mono text-rose-200">
+                Saídas registadas: <span id="overlay-tab-count" class="font-bold">0</span>
+            </div>
+            <button type="button" onclick="resumeFullscreen()" class="w-full py-3 px-5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-sm transition shadow-lg">
+                Voltar ao Ecrã Inteiro e Continuar
+            </button>
+        </div>
+    </div>
+
+    <main class="max-w-3xl w-full mx-auto space-y-5 my-auto">
+
+        <!-- ECRÃ INICIAL (CONFIGURAÇÃO E ENTRADA EM ECRÃ INTEIRO) -->
+        <div id="setup-screen" class="glass-panel rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
+            <div class="border-b border-slate-800 pb-4">
+                <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Modo Avaliação Rápida • Funções Periódicas (OP3)</span>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-white mt-1">Missão: Transformações de sin(x) e cos(x)</h1>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                    Avalia o efeito dos parâmetros <code class="text-cyan-300">a·sin(bx + c) + d</code> e <code class="text-cyan-300">a·cos(bx + c) + d</code>: amplitude, contrações/dilatações de período e translações!
+                </p>
+            </div>
+
+            <!-- Regras de Segurança -->
+            <div class="p-4 rounded-xl bg-cyan-950/30 border border-cyan-500/30 text-xs text-cyan-200 space-y-1.5">
+                <p class="font-bold text-cyan-300 uppercase tracking-wide">Regras desta Missão:</p>
+                <ul class="list-disc list-inside space-y-1 text-cyan-100/90">
+                    <li>A prova decorre obrigatoriamente em <strong>Ecrã Inteiro</strong>.</li>
+                    <li>Tens <strong>2 minutos por pergunta</strong> (com gráficos comparativos entre a função-mãe e a função transformada).</li>
+                    <li>A cópia de texto está bloqueada e qualquer saída do separador ou do ecrã inteiro fica registada no ficheiro <code class="text-cyan-300">.json</code> final.</li>
+                </ul>
+            </div>
+
+            <!-- Dados do Aluno e Turma -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="student-name" class="block text-xs font-mono text-slate-400 mb-1.5">NOME(S) DO(S) ALUNO(S) *</label>
+                    <input type="text" id="student-name" placeholder="Ex: Ana Martins, Rui Silva" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label for="student-class" class="block text-xs font-mono text-slate-400 mb-1.5">TURMA *</label>
+                    <select id="student-class" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                        <option value="11.º GEI">11.º GEI (Redes/Hardware)</option>
+                        <option value="11.º PSI">11.º PSI (Programação)</option>
+                        <option value="Outra Turma">Outra Turma</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Seletor de Unidade Angular -->
+            <div>
+                <label class="block text-xs font-mono text-slate-400 mb-2">MODO DAS PERGUNTAS (UNIDADE ANGULAR) *</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="mode-selector">
+                    <button type="button" onclick="selectMode('graus')" id="mode-btn-graus" class="mode-btn p-3 rounded-xl border border-slate-700 bg-slate-950 text-left transition hover:border-cyan-500/60">
+                        <div class="text-xs font-mono font-bold text-amber-400">MODO 1</div>
+                        <div class="text-sm font-extrabold text-white mt-0.5">Apenas Graus (°)</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">Período 360°/|b| e translações em °</div>
+                    </button>
+                    <button type="button" onclick="selectMode('radianos')" id="mode-btn-radianos" class="mode-btn p-3 rounded-xl border border-slate-700 bg-slate-950 text-left transition hover:border-cyan-500/60">
+                        <div class="text-xs font-mono font-bold text-violet-400">MODO 2</div>
+                        <div class="text-sm font-extrabold text-white mt-0.5">Apenas Radianos</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">Período 2π/|b| e translações em π</div>
+                    </button>
+                    <button type="button" onclick="selectMode('misto')" id="mode-btn-misto" class="mode-btn p-3 rounded-xl border-2 border-cyan-400 bg-cyan-950/50 text-left transition shadow-md shadow-cyan-500/10">
+                        <div class="text-xs font-mono font-bold text-cyan-300">MODO 3 (RECOMENDADO)</div>
+                        <div class="text-sm font-extrabold text-white mt-0.5">Misto (Graus &amp; Rad)</div>
+                        <div class="text-[11px] text-cyan-200/80 mt-0.5">Combina exercícios em ° e em π</div>
+                    </button>
+                </div>
+            </div>
+
+            <button type="button" onclick="startQuiz()" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-cyan-500/25 transition">
+                Iniciar Missão em Ecrã Inteiro (8 Perguntas • 2 min cada)
+            </button>
+        </div>
+
+        <!-- ECRÃ ATIVO DO QUIZ (1 PERGUNTA DE CADA VEZ COM IMAGEM SVG E CRONÓMETRO) -->
+        <div id="quiz-screen" class="hidden space-y-4">
+            <!-- Barra Superior de Estado -->
+            <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span id="q-progress-badge" class="px-3 py-1 rounded-lg bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-mono text-xs font-bold">
+                        Pergunta 1 / 8
+                    </span>
+                    <span id="q-mode-badge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 border border-slate-700 font-mono text-xs font-bold">
+                        MISTO
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <div id="tab-warning-pill" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-slate-400">
+                        Saídas: <span id="live-tab-switches" class="text-white font-bold">0</span>
+                    </div>
+                    <div id="timer-box" class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-cyan-500/40 font-mono text-sm font-extrabold text-cyan-300 flex items-center gap-2">
+                        <span>⏱</span>
+                        <span id="timer-seconds">2:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra de Progresso Visual do Tempo -->
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                <div id="timer-bar" class="h-full bg-cyan-500 transition-all duration-200" style="width: 100%;"></div>
+            </div>
+
+            <!-- Cartão da Pergunta Atual com Ilustração Dinâmica -->
+            <div class="glass-panel rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
+                <h2 id="current-q-prompt" class="text-base sm:text-lg font-bold text-white leading-relaxed"></h2>
+
+                <!-- Contentor da Imagem SVG de Apoio -->
+                <div id="current-q-visual" class="w-full rounded-xl bg-slate-950/90 border border-slate-800 p-3 flex items-center justify-center overflow-hidden"></div>
+
+                <div id="current-q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+                <div class="pt-2 flex items-center justify-between border-t border-slate-800">
+                    <span class="text-xs text-slate-400">Compara a curva transformada (ciano) com a curva-mãe tracejada.</span>
+                    <button type="button" onclick="confirmAndNext()" class="px-6 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg transition">
+                        Confirmar e Avançar →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ECRÃ DE RESULTADOS E EXPORTAÇÃO .JSON -->
+        <div id="result-screen" class="hidden space-y-5">
+            <div class="glass-panel rounded-2xl p-6 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-wider text-emerald-400">Missão Concluída</span>
+                    <h2 class="text-xl font-extrabold text-white mt-0.5" id="result-student-info">Aluno</h2>
+                    <p class="text-xs text-slate-400 mt-1" id="result-security-summary">Saídas de separador/ecrã inteiro: 0</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div id="final-score-badge" class="px-5 py-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono font-extrabold text-lg">
+                        0 / 8
+                    </div>
+                    <button type="button" onclick="downloadReportJSON()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-emerald-600/25 transition flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        Descarregar Relatório (.json)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Revisão das 8 Questões -->
+            <div id="review-container" class="space-y-4"></div>
+
+            <div class="text-center pt-2">
+                <button type="button" onclick="returnToSetup()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-semibold transition">
+                    Voltar ao Início / Mudar Modo
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Notificação Flutuante -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 border border-cyan-500/50 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+        <span id="toast-icon" class="text-cyan-400 font-bold text-lg">ℹ</span>
+        <p id="toast-text" class="text-xs sm:text-sm font-medium"></p>
+    </div>
+
+    <script>
+        const QUESTION_TIME_LIMIT = 120; // 2 minutos (120 segundos) por pergunta
+
+        const state = {
+            selectedMode: 'misto', // 'graus' | 'radianos' | 'misto'
+            quizQuestions: [],
+            currentIndex: 0,
+            selectedOption: null,
+            userAnswers: [],
+            quizActive: false,
+            quizFinished: false,
+            quizScore: 0,
+            timeLeft: QUESTION_TIME_LIMIT,
+            timerInterval: null,
+            tabSwitches: 0,
+            fullscreenExits: 0,
+            isPausedBySecurity: false
+        };
+
+        // GERADOR DE ILUSTRAÇÕES SVG DIDÁTICAS PARA TRANSFORMAÇÕES DE SIN E COS
+        function getTransformSVG(cfg, unit) {
+            const isDeg = unit === 'graus';
+            const {
+                baseFn = 'sin',     // 'sin' | 'cos'
+                a = 1,              // amplitude / reflexão vertical
+                b = 1,              // frequência / contração-dilatação horizontal
+                phaseRad = 0,       // fase efetiva dentro de sin(b*x + phaseRad)
+                d = 0,              // translação vertical
+                xMaxCycles = 1,     // quantos ciclos base (de 2pi) cabem no eixo X
+                labelText = '',     // legenda da curva transformada
+                highlightNote = ''  // nota de destaque no topo
+            } = cfg;
+
+            const x0 = 58, x1 = 448;
+            const yZero = 95;
+            const yScale = 23;
+
+            function evalFn(fn, theta) {
+                return fn === 'cos' ? Math.cos(theta) : Math.sin(theta);
+            }
+
+            function buildPath(fn, amp, freq, ph, vert) {
+                let path = '';
+                const steps = 160;
+                for (let i = 0; i <= steps; i++) {
+                    const t = i / steps;
+                    const px = x0 + t * (x1 - x0);
+                    const angle = t * xMaxCycles * 2 * Math.PI;
+                    const val = amp * evalFn(fn, freq * angle + ph) + vert;
+                    const py = yZero - val * yScale;
+                    path += (i === 0 ? `M ${px.toFixed(1)} ${py.toFixed(1)}` : ` L ${px.toFixed(1)} ${py.toFixed(1)}`);
+                }
+                return path;
+            }
+
+            const basePath = buildPath(baseFn, 1, 1, 0, 0);
+            const transPath = buildPath(baseFn, a, b, phaseRad, d);
+
+            let xTicks = [];
+            if (xMaxCycles === 1) {
+                xTicks = isDeg
+                    ? [{ t: 0, l: '0°' }, { t: 0.25, l: '90°' }, { t: 0.5, l: '180°' }, { t: 0.75, l: '270°' }, { t: 1, l: '360°' }]
+                    : [{ t: 0, l: '0' }, { t: 0.25, l: 'π/2' }, { t: 0.5, l: 'π' }, { t: 0.75, l: '3π/2' }, { t: 1, l: '2π' }];
+            } else {
+                xTicks = isDeg
+                    ? [{ t: 0, l: '0°' }, { t: 0.25, l: '180°' }, { t: 0.5, l: '360°' }, { t: 0.75, l: '540°' }, { t: 1, l: '720°' }]
+                    : [{ t: 0, l: '0' }, { t: 0.25, l: 'π' }, { t: 0.5, l: '2π' }, { t: 0.75, l: '3π' }, { t: 1, l: '4π' }];
+            }
+
+            const ticksSVG = xTicks.map(tk => {
+                const px = x0 + tk.t * (x1 - x0);
+                return `
+                    <line x1="${px}" y1="18" x2="${px}" y2="170" stroke="#1e293b" stroke-width="1"/>
+                    <text x="${px}" y="182" fill="#cbd5e1" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="middle">${tk.l}</text>
+                `;
+            }).join('');
+
+            const yLevels = [3, 2, 1, 0, -1, -2, -3];
+            const yGridSVG = yLevels.map(lvl => {
+                const py = yZero - lvl * yScale;
+                const isAxis = lvl === 0;
+                return `
+                    <line x1="${x0}" y1="${py}" x2="${x1}" y2="${py}" stroke="${isAxis ? '#64748b' : '#1e293b'}" stroke-width="${isAxis ? '1.5' : '1'}"/>
+                    <text x="${x0 - 8}" y="${py + 3.5}" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono, monospace" text-anchor="end">${lvl > 0 ? '+' + lvl : lvl}</text>
+                `;
+            }).join('');
+
+            const eqLineSVG = d !== 0
+                ? `<line x1="${x0}" y1="${yZero - d * yScale}" x2="${x1}" y2="${yZero - d * yScale}" stroke="#f43f5e" stroke-width="1.3" stroke-dasharray="5,4"/>`
+                : '';
+
+            return `
+            <svg viewBox="0 0 500 192" class="w-full max-w-lg h-auto">
+                ${ticksSVG}
+                ${yGridSVG}
+                <line x1="${x0}" y1="18" x2="${x0}" y2="170" stroke="#64748b" stroke-width="1.5"/>
+                ${eqLineSVG}
+
+                <path d="${basePath}" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,4" stroke-opacity="0.85"/>
+                <path d="${transPath}" fill="none" stroke="#22d3ee" stroke-width="3"/>
+
+                ${highlightNote ? `<text x="253" y="13" fill="#6ee7b7" font-size="10" font-family="JetBrains Mono, monospace" font-weight="bold" text-anchor="middle">${highlightNote}</text>` : ''}
+
+                <rect x="278" y="18" width="168" height="34" rx="6" fill="#090d16" fill-opacity="0.9" stroke="#334155"/>
+                <line x1="286" y1="29" x2="304" y2="29" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4,3"/>
+                <text x="310" y="32" fill="#fcd34d" font-size="9.5" font-family="JetBrains Mono, monospace">y = ${baseFn}(x)</text>
+                <line x1="286" y1="43" x2="304" y2="43" stroke="#22d3ee" stroke-width="2.8"/>
+                <text x="310" y="46" fill="#67e8f9" font-size="9.5" font-family="JetBrains Mono, monospace">${labelText || 'Transformada'}</text>
+            </svg>`;
+        }
+
+        function formatTime(seconds) {
+            const safe = Math.max(0, seconds);
+            const mins = Math.floor(safe / 60);
+            const secs = safe % 60;
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function selectMode(mode) {
+            state.selectedMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.className = 'mode-btn p-3 rounded-xl border border-slate-700 bg-slate-950 text-left transition hover:border-cyan-500/60';
+            });
+            const activeBtn = document.getElementById(`mode-btn-${mode}`);
+            activeBtn.className = 'mode-btn p-3 rounded-xl border-2 border-cyan-400 bg-cyan-950/50 text-left transition shadow-md shadow-cyan-500/10';
+        }
+
+        document.addEventListener('contextmenu', e => {
+            if (state.quizActive) e.preventDefault();
+        });
+        document.addEventListener('keydown', e => {
+            if (!state.quizActive) return;
+            if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'a', 'u', 's', 'p'].includes(e.key.toLowerCase())) {
+                e.preventDefault();
+                showToast('A cópia de texto está desativada durante a missão.', 'error');
+            }
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (state.quizActive && !state.quizFinished && document.hidden) {
+                registerSecurityIncident('Mudaste de separador ou minimizaste o navegador durante a pergunta!');
+            }
+        });
+
+        window.addEventListener('blur', () => {
+            if (state.quizActive && !state.quizFinished && !state.isPausedBySecurity) {
+                registerSecurityIncident('Saíste da janela do quiz (clique fora ou Alt+Tab)!');
+            }
+        });
+
+        document.addEventListener('fullscreenchange', () => {
+            if (state.quizActive && !state.quizFinished && !document.fullscreenElement) {
+                state.fullscreenExits++;
+                registerSecurityIncident('Saíste do modo de Ecrã Inteiro!');
+            }
+        });
+
+        function registerSecurityIncident(reasonText) {
+            if (state.isPausedBySecurity) return;
+            state.tabSwitches++;
+            state.isPausedBySecurity = true;
+            clearInterval(state.timerInterval);
+
+            document.getElementById('live-tab-switches').textContent = state.tabSwitches;
+            const pill = document.getElementById('tab-warning-pill');
+            pill.className = 'px-2.5 py-1 rounded-lg bg-rose-950 border border-rose-500 text-xs font-mono text-rose-200';
+
+            document.getElementById('overlay-reason').textContent = reasonText;
+            document.getElementById('overlay-tab-count').textContent = state.tabSwitches;
+            document.getElementById('security-overlay').classList.remove('hidden');
+        }
+
+        async function resumeFullscreen() {
+            try {
+                if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+                    await document.documentElement.requestFullscreen();
+                }
+            } catch (err) {}
+            state.isPausedBySecurity = false;
+            document.getElementById('security-overlay').classList.add('hidden');
+            startQuestionTimer(false);
+        }
+
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toast-box');
+            const text = document.getElementById('toast-text');
+            const icon = document.getElementById('toast-icon');
+            text.textContent = msg;
+
+            if (type === 'error') {
+                box.className = 'fixed bottom-5 right-5 z-50 max-w-sm bg-rose-950 border border-rose-500 text-rose-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3';
+                icon.textContent = '⚠';
+                icon.className = 'text-rose-400 font-bold text-lg';
+            } else if (type === 'success') {
+                box.className = 'fixed bottom-5 right-5 z-50 max-w-sm bg-emerald-950 border border-emerald-500 text-emerald-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3';
+                icon.textContent = '✓';
+                icon.className = 'text-emerald-400 font-bold text-lg';
+            } else {
+                box.className = 'fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 border border-cyan-500 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3';
+                icon.textContent = 'ℹ';
+                icon.className = 'text-cyan-400 font-bold text-lg';
+            }
+
+            box.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3500);
+        }
+
+        function shuffleOptions(question) {
+            const indexed = question.options.map((text, idx) => ({
+                text,
+                isCorrect: idx === question.correct
+            }));
+
+            for (let i = indexed.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+            }
+
+            return {
+                ...question,
+                options: indexed.map(item => item.text),
+                correct: indexed.findIndex(item => item.isCorrect)
+            };
+        }
+
+        function generateQuizBank() {
+            const mode = state.selectedMode;
+
+            const degBank = {
+                ampVert: [
+                    {
+                        unit: 'graus',
+                        svgCfg: { baseFn: 'sin', a: 2.5, b: 1, phaseRad: 0, d: 0, xMaxCycles: 1, labelText: 'y = 2,5·sin(x)', highlightNote: 'Expansão vertical (a = 2,5)' },
+                        prompt: 'Observa o gráfico da função g(x) = 2,5·sin(x) (em graus). Qual é a transformação sofrida relativamente a f(x) = sin(x) e qual o novo contradomínio?',
+                        options: [
+                            'Expansão vertical de fator 2,5; contradomínio [-2,5 ; 2,5]',
+                            'Contração horizontal de fator 2,5; período passa a 144°',
+                            'Translação vertical de 2,5 unidades para cima; contradomínio [1,5 ; 3,5]',
+                            'Expansão horizontal de fator 2,5; período passa a 900°'
+                        ],
+                        correct: 0,
+                        explanation: 'O parâmetro a = 2,5 multiplica os valores de y, provocando uma expansão vertical: a amplitude passa a 2,5 e o contradomínio passa de [-1, 1] para [-2,5 ; 2,5].'
+                    },
+                    {
+                        unit: 'graus',
+                        svgCfg: { baseFn: 'cos', a: -2, b: 1, phaseRad: 0, d: 0, xMaxCycles: 1, labelText: 'y = -2·cos(x)', highlightNote: 'Reflexão + Expansão vertical (a = -2)' },
+                        prompt: 'Na função g(x) = -2·cos(x) (em graus), o sinal negativo em a = -2 provoca que efeito no gráfico?',
+                        options: [
+                            'Reflexão relativamente ao eixo Ox (inverte picos e vales) e amplitude 2',
+                            'Translação de 2 unidades para baixo (eixo médio y = -2)',
+                            'Desfasamento horizontal de 2° para a esquerda',
+                            'Redução do período para metade (180°)'
+                        ],
+                        correct: 0,
+                        explanation: 'Como a = -2 < 0, a amplitude é |a| = 2 e o sinal menos inverte o gráfico verticalmente (reflexão no eixo Ox): em x = 0° o valor passa a -2.'
+                    }
+                ],
+                periodContract: [
+                    {
+                        unit: 'graus',
+                        svgCfg: { baseFn: 'sin', a: 1, b: 2, phaseRad: 0, d: 0, xMaxCycles: 1, labelText: 'y = sin(2x)', highlightNote: 'Contração horizontal (b = 2)' },
+                        prompt: 'Observa o gráfico de g(x) = sin(2x) em graus. Quantos ciclos completos cabem em 360° e qual é o novo período fundamental?',
+                        options: [
+                            'Contração horizontal: cabem 2 ciclos em 360°, logo o período é 360° / 2 = 180°',
+                            'Dilatação horizontal: o período duplica para 720°',
+                            'Expansão vertical: a amplitude passa a 2 e o período mantém-se em 360°',
+                            'Translação horizontal de 2° para a esquerda'
+                        ],
+                        correct: 0,
+                        explanation: 'Multiplicar x por b = 2 acelera a onda para o dobro da velocidade (contração horizontal): P₀ = 360° / 2 = 180°.'
+                    }
+                ],
+                periodDilate: [
+                    {
+                        unit: 'graus',
+                        svgCfg: { baseFn: 'cos', a: 1, b: 0.5, phaseRad: 0, d: 0, xMaxCycles: 2, labelText: 'y = cos(0,5x)', highlightNote: 'Dilatação horizontal (b = 0,5)' },
+                        prompt: 'No gráfico de g(x) = cos(0,5x) (em graus), a onda ficou mais "esticada". Qual é a transformação e o novo período fundamental?',
+                        options: [
+                            'Dilatação horizontal de fator 2; período P₀ = 360° / 0,5 = 720°',
+                            'Contração vertical para metade; contradomínio [-0,5 ; 0,5]',
+                            'Contração horizontal; período passa a 180°',
+                            'Translação de 0,5° para a direita'
+                        ],
+                        correct: 0,
+                        explanation: 'Como 0 < b < 1 (b = 0,5), ocorre uma dilatação horizontal: a onda demora o dobro a completar um ciclo, logo P₀ = 360° / 0,5 = 720°.'
+                    }
+                ],
+                transVert: [
+                    {
+                        unit: 'graus',
+                        svgCfg: { baseFn: 'cos', a: 1, b: 1, phaseRad: 0, d: 1.5, xMaxCycles: 1, labelText: 'y = cos(x) + 1,5', highlightNote: 'Translação vertical (d = +1,5)' },
+                        prompt: 'Observa a função g(x) = cos(x) + 1,5 (em graus), cuja linha média tracejada está em y = 1,5. Qual é o seu contradomínio?',
+                        options: [
+                            '[0,5 ; 2,5] — resulta de somar 1,5 ao intervalo [-1, 1]',
+                            '[-1,5 ; 1,5] — a amplitude aumentou para 1,5',
+                            '[-2,5 ; 0,5] — o gráfico desceu 1,5 unidades',
+                            '[-1 ; 2,5] — apenas o máximo subiu'
+                        ],
+                        correct: 0,
+                        explanation: 'A translação vertical d = +1,5 sobe toda a onda 1,5 unidades: mínimo = -1 + 1,5 = 0,5 e máximo = 1 + 1,5 = 2,5.'
+                    }
+                ],
+                transHoriz: [
+                    {
+                        unit: 'graus',
+                        svgCfg: { baseFn: 'sin', a: 1, b: 1, phaseRad: -Math.PI / 2, d: 0, xMaxCycles: 1, labelText: 'y = sin(x - 90°)', highlightNote: 'Translação horizontal: 90° para a direita' },
+                        prompt: 'Atenção ao sinal dentro dos parênteses! Que transformação sofre o gráfico de y = sin(x) para obter y = sin(x - 90°)?',
+                        options: [
+                            'Translação horizontal de 90° para a direita (sentido positivo do eixo Ox)',
+                            'Translação horizontal de 90° para a esquerda (sentido negativo)',
+                            'Translação vertical de 90 unidades para baixo',
+                            'Contração horizontal de fator 90'
+                        ],
+                        correct: 0,
+                        explanation: 'Em f(x - c), subtrair 90° desloca o gráfico 90° para a direita (o pico de sin(x) passa de 90° para 180°).'
+                    },
+                    {
+                        unit: 'graus',
+                        svgCfg: { baseFn: 'cos', a: 1, b: 1, phaseRad: Math.PI / 3, d: 0, xMaxCycles: 1, labelText: 'y = cos(x + 60°)', highlightNote: 'Translação horizontal: 60° para a esquerda' },
+                        prompt: 'Que deslocamento sofre o gráfico de y = cos(x) quando escrevemos y = cos(x + 60°)?',
+                        options: [
+                            'Translação horizontal de 60° para a esquerda',
+                            'Translação horizontal de 60° para a direita',
+                            'Translação vertical de 60 unidades para cima',
+                            'Dilatação horizontal de 60°'
+                        ],
+                        correct: 0,
+                        explanation: 'Como x + 60° = x - (-60°), o gráfico desloca-se 60° no sentido negativo, isto é, 60° para a esquerda.'
+                    }
+                ],
+                combinedRange: [
+                    {
+                        unit: 'graus',
+                        svgCfg: { baseFn: 'sin', a: 2, b: 1, phaseRad: 0, d: 1, xMaxCycles: 1, labelText: 'y = 1 + 2·sin(x)', highlightNote: 'd = 1 e a = 2 → [-1, 3]' },
+                        prompt: 'Observa o gráfico de f(x) = 1 + 2·sin(x) (em graus). Quais são, respetivamente, a amplitude e o contradomínio da função?',
+                        options: [
+                            'Amplitude = 2 e Contradomínio = [-1, 3]',
+                            'Amplitude = 3 e Contradomínio = [-3, 3]',
+                            'Amplitude = 1 e Contradomínio = [0, 2]',
+                            'Amplitude = 2 e Contradomínio = [-2, 2]'
+                        ],
+                        correct: 0,
+                        explanation: 'Com d = 1 e a = 2, a amplitude é |a| = 2 e o contradomínio é [d - |a|, d + |a|] = [1 - 2, 1 + 2] = [-1, 3].'
+                    }
+                ],
+                combinedPeriod: [
+                    {
+                        unit: 'graus',
+                        svgCfg: { baseFn: 'cos', a: 1.5, b: 3, phaseRad: 0, d: -0.5, xMaxCycles: 1, labelText: 'y = 1,5·cos(3x) - 0,5', highlightNote: 'b = 3 → P₀ = 360° / 3 = 120°' },
+                        prompt: 'Considera a função g(x) = 1,5·cos(3x - 30°) - 0,5 em graus. Qual é o seu período fundamental P₀?',
+                        options: [
+                            '120° (pois P₀ = 360° / |3| = 120°)',
+                            '360° (os números 3 e -30° não alteram o período)',
+                            '1080° (pois 360° × 3 = 1080°)',
+                            '10° (pois 30° / 3 = 10°)'
+                        ],
+                        correct: 0,
+                        explanation: 'O período depende apenas de |b|: em graus, P₀ = 360° / |b| = 360° / 3 = 120°.'
+                    }
+                ],
+                graphRead: [
+                    {
+                        unit: 'graus',
+                        svgCfg: { baseFn: 'sin', a: 2, b: 2, phaseRad: 0, d: 1, xMaxCycles: 1, labelText: 'g(x) = ?', highlightNote: 'Máx = 3, Mín = -1, 2 ciclos em 360°' },
+                        prompt: 'Identifica a expressão analítica da curva ciano no gráfico (em graus), sabendo que oscila entre -1 e 3 e completa 2 ciclos em 360°:',
+                        options: [
+                            'g(x) = 2·sin(2x) + 1',
+                            'g(x) = 3·sin(2x) - 1',
+                            'g(x) = 2·sin(0,5x) + 1',
+                            'g(x) = 1·sin(2x) + 2'
+                        ],
+                        correct: 0,
+                        explanation: 'Eixo médio d = (3 + (-1))/2 = 1; amplitude a = (3 - (-1))/2 = 2; 2 ciclos em 360° significa P₀ = 180°, logo b = 360°/180° = 2.'
+                    }
+                ]
+            };
+
+            const radBank = {
+                ampVert: [
+                    {
+                        unit: 'radianos',
+                        svgCfg: { baseFn: 'sin', a: 2.5, b: 1, phaseRad: 0, d: 0, xMaxCycles: 1, labelText: 'y = 2,5·sin(x)', highlightNote: 'Expansão vertical (a = 2,5)' },
+                        prompt: 'Observa o gráfico da função g(x) = 2,5·sin(x) (em radianos). Que transformação ocorreu relativamente a f(x) = sin(x) e qual o contradomínio?',
+                        options: [
+                            'Expansão vertical de fator 2,5; contradomínio [-2,5 ; 2,5]',
+                            'Contração horizontal de fator 2,5; período passa a 4π/5',
+                            'Translação vertical de 2,5 unidades para cima; contradomínio [1,5 ; 3,5]',
+                            'Dilatação horizontal de fator 2,5; período passa a 5π'
+                        ],
+                        correct: 0,
+                        explanation: 'O fator a = 2,5 multiplica as ordenadas: há uma expansão vertical de fator 2,5 e o contradomínio passa a [-2,5 ; 2,5].'
+                    },
+                    {
+                        unit: 'radianos',
+                        svgCfg: { baseFn: 'cos', a: -2, b: 1, phaseRad: 0, d: 0, xMaxCycles: 1, labelText: 'y = -2·cos(x)', highlightNote: 'Reflexão + Expansão vertical (a = -2)' },
+                        prompt: 'Na função g(x) = -2·cos(x) (em radianos), qual é o efeito do parâmetro a = -2 no gráfico?',
+                        options: [
+                            'Reflexão no eixo Ox (inverte picos e vales) e amplitude igual a 2',
+                            'Translação vertical de 2 unidades para baixo (eixo médio y = -2)',
+                            'Desfasamento horizontal de 2 radianos para a esquerda',
+                            'Contração horizontal que reduz o período para π'
+                        ],
+                        correct: 0,
+                        explanation: 'Como a = -2 < 0, a amplitude é |-2| = 2 e o sinal negativo reflete o gráfico em torno do eixo Ox.'
+                    }
+                ],
+                periodContract: [
+                    {
+                        unit: 'radianos',
+                        svgCfg: { baseFn: 'sin', a: 1, b: 2, phaseRad: 0, d: 0, xMaxCycles: 1, labelText: 'y = sin(2x)', highlightNote: 'Contração horizontal (b = 2)' },
+                        prompt: 'Observa o gráfico de g(x) = sin(2x) em radianos. Quantos ciclos completos cabem em 2π e qual é o novo período fundamental P₀?',
+                        options: [
+                            'Contração horizontal: cabem 2 ciclos em 2π, logo P₀ = 2π / 2 = π',
+                            'Dilatação horizontal: o período duplica para 4π',
+                            'Expansão vertical: a amplitude passa a 2 e o período mantém-se 2π',
+                            'Translação horizontal de 2 radianos para a esquerda'
+                        ],
+                        correct: 0,
+                        explanation: 'O parâmetro b = 2 provoca uma contração horizontal de fator 1/2: P₀ = 2π / |2| = π radianos.'
+                    }
+                ],
+                periodDilate: [
+                    {
+                        unit: 'radianos',
+                        svgCfg: { baseFn: 'cos', a: 1, b: 0.5, phaseRad: 0, d: 0, xMaxCycles: 2, labelText: 'y = cos(0,5x)', highlightNote: 'Dilatação horizontal (b = 0,5)' },
+                        prompt: 'No gráfico de g(x) = cos(0,5x) (em radianos), a onda ficou mais larga. Qual é a transformação e o período fundamental P₀?',
+                        options: [
+                            'Dilatação horizontal de fator 2; período P₀ = 2π / 0,5 = 4π',
+                            'Contração vertical para metade; contradomínio [-0,5 ; 0,5]',
+                            'Contração horizontal; período passa a π',
+                            'Translação horizontal de π/2 para a direita'
+                        ],
+                        correct: 0,
+                        explanation: 'Como b = 0,5 = 1/2, ocorre uma dilatação horizontal: P₀ = 2π / 0,5 = 4π radianos.'
+                    }
+                ],
+                transVert: [
+                    {
+                        unit: 'radianos',
+                        svgCfg: { baseFn: 'cos', a: 1, b: 1, phaseRad: 0, d: 1.5, xMaxCycles: 1, labelText: 'y = cos(x) + 1,5', highlightNote: 'Translação vertical (d = +1,5)' },
+                        prompt: 'Observa o gráfico de g(x) = cos(x) + 1,5 (em radianos), com linha de equilíbrio em y = 1,5. Qual é o seu contradomínio?',
+                        options: [
+                            '[0,5 ; 2,5] — resulta da translação vertical de +1,5 sobre [-1, 1]',
+                            '[-1,5 ; 1,5] — a amplitude aumentou para 1,5',
+                            '[-2,5 ; 0,5] — o gráfico desceu 1,5 unidades',
+                            '[-1 ; 2,5] — apenas o máximo subiu'
+                        ],
+                        correct: 0,
+                        explanation: 'Somar d = 1,5 desloca toda a curva 1,5 unidades para cima: [-1 + 1,5 ; 1 + 1,5] = [0,5 ; 2,5].'
+                    }
+                ],
+                transHoriz: [
+                    {
+                        unit: 'radianos',
+                        svgCfg: { baseFn: 'sin', a: 1, b: 1, phaseRad: -Math.PI / 2, d: 0, xMaxCycles: 1, labelText: 'y = sin(x - π/2)', highlightNote: 'Translação horizontal: π/2 para a direita' },
+                        prompt: 'Observa o gráfico de y = sin(x - π/2). Que translação sofreu a curva-mãe y = sin(x)?',
+                        options: [
+                            'Translação horizontal de π/2 radianos para a direita',
+                            'Translação horizontal de π/2 radianos para a esquerda',
+                            'Translação vertical de π/2 unidades para baixo',
+                            'Contração horizontal de fator π/2'
+                        ],
+                        correct: 0,
+                        explanation: 'Na forma sin(x - c) com c = π/2 > 0, o gráfico desloca-se π/2 unidades para a direita (sentido positivo de Ox).'
+                    },
+                    {
+                        unit: 'radianos',
+                        svgCfg: { baseFn: 'cos', a: 1, b: 1, phaseRad: Math.PI / 3, d: 0, xMaxCycles: 1, labelText: 'y = cos(x + π/3)', highlightNote: 'Translação horizontal: π/3 para a esquerda' },
+                        prompt: 'Que deslocamento sofre o gráfico de y = cos(x) para se transformar em y = cos(x + π/3)?',
+                        options: [
+                            'Translação horizontal de π/3 radianos para a esquerda',
+                            'Translação horizontal de π/3 radianos para a direita',
+                            'Translação vertical de π/3 unidades para cima',
+                            'Dilatação horizontal de fator 3'
+                        ],
+                        correct: 0,
+                        explanation: 'Como x + π/3 = x - (-π/3), o deslocamento horizontal faz-se π/3 unidades para a esquerda.'
+                    }
+                ],
+                combinedRange: [
+                    {
+                        unit: 'radianos',
+                        svgCfg: { baseFn: 'sin', a: 2, b: 1, phaseRad: 0, d: 1, xMaxCycles: 1, labelText: 'y = 1 + 2·sin(x)', highlightNote: 'd = 1 e a = 2 → [-1, 3]' },
+                        prompt: 'Observa o gráfico de f(x) = 1 + 2·sin(x) (em radianos). Quais são a amplitude e o contradomínio desta função?',
+                        options: [
+                            'Amplitude = 2 e Contradomínio = [-1, 3]',
+                            'Amplitude = 3 e Contradomínio = [-3, 3]',
+                            'Amplitude = 1 e Contradomínio = [0, 2]',
+                            'Amplitude = 2 e Contradomínio = [-2, 2]'
+                        ],
+                        correct: 0,
+                        explanation: 'A amplitude é |a| = 2 e o contradomínio é [d - |a|, d + |a|] = [1 - 2, 1 + 2] = [-1, 3].'
+                    }
+                ],
+                combinedPeriod: [
+                    {
+                        unit: 'radianos',
+                        svgCfg: { baseFn: 'cos', a: 1.5, b: 4, phaseRad: 0, d: -0.5, xMaxCycles: 1, labelText: 'y = 1,5·cos(4x) - 0,5', highlightNote: 'b = 4 → P₀ = 2π / 4 = π/2' },
+                        prompt: 'Considera a função g(x) = 1,5·cos(4x - π) - 0,5 (em radianos). Qual é o seu período fundamental P₀?',
+                        options: [
+                            'π/2 radianos (pois P₀ = 2π / |4| = π/2)',
+                            '2π radianos (o fator 4 não altera o período)',
+                            '8π radianos (pois 2π × 4 = 8π)',
+                            'π/4 radianos (pois π / 4 = π/4)'
+                        ],
+                        correct: 0,
+                        explanation: 'Em radianos, o período fundamental é P₀ = 2π / |b| = 2π / 4 = π/2.'
+                    }
+                ],
+                graphRead: [
+                    {
+                        unit: 'radianos',
+                        svgCfg: { baseFn: 'sin', a: 2, b: 2, phaseRad: 0, d: 1, xMaxCycles: 1, labelText: 'g(x) = ?', highlightNote: 'Máx = 3, Mín = -1, 2 ciclos em 2π' },
+                        prompt: 'Observa o gráfico (em radianos): a curva ciano oscila entre -1 e 3 e completa 2 ciclos no intervalo [0, 2π]. Qual é a sua expressão?',
+                        options: [
+                            'g(x) = 2·sin(2x) + 1',
+                            'g(x) = 3·sin(2x) - 1',
+                            'g(x) = 2·sin(0,5x) + 1',
+                            'g(x) = 1·sin(2x) + 2'
+                        ],
+                        correct: 0,
+                        explanation: 'Eixo médio d = (3 + (-1))/2 = 1; amplitude a = (3 - (-1))/2 = 2; como P₀ = π, tem-se b = 2π / π = 2.'
+                    }
+                ]
+            };
+
+            const pick = (arr) => shuffleOptions(arr[Math.floor(Math.random() * arr.length)]);
+
+            if (mode === 'graus') {
+                state.quizQuestions = [
+                    pick(degBank.ampVert),
+                    pick(degBank.periodContract),
+                    pick(degBank.periodDilate),
+                    pick(degBank.transVert),
+                    pick(degBank.transHoriz),
+                    pick(degBank.combinedRange),
+                    pick(degBank.combinedPeriod),
+                    pick(degBank.graphRead)
+                ];
+            } else if (mode === 'radianos') {
+                state.quizQuestions = [
+                    pick(radBank.ampVert),
+                    pick(radBank.periodContract),
+                    pick(radBank.periodDilate),
+                    pick(radBank.transVert),
+                    pick(radBank.transHoriz),
+                    pick(radBank.combinedRange),
+                    pick(radBank.combinedPeriod),
+                    pick(radBank.graphRead)
+                ];
+            } else {
+                state.quizQuestions = [
+                    pick(degBank.ampVert),
+                    pick(radBank.periodContract),
+                    pick(degBank.periodDilate),
+                    pick(radBank.transVert),
+                    pick(degBank.transHoriz),
+                    pick(radBank.combinedRange),
+                    pick(degBank.combinedPeriod),
+                    pick(radBank.graphRead)
+                ];
+            }
+        }
+
+        async function startQuiz() {
+            const name = document.getElementById('student-name').value.trim();
+            if (!name) {
+                showToast('Escreve o nome do(s) aluno(s) antes de começar!', 'error');
+                document.getElementById('student-name').focus();
+                return;
+            }
+
+            try {
+                if (document.documentElement.requestFullscreen) {
+                    await document.documentElement.requestFullscreen();
+                }
+            } catch (err) {}
+
+            generateQuizBank();
+            state.currentIndex = 0;
+            state.selectedOption = null;
+            state.userAnswers = [];
+            state.quizActive = true;
+            state.quizFinished = false;
+            state.tabSwitches = 0;
+            state.fullscreenExits = 0;
+            state.isPausedBySecurity = false;
+
+            document.getElementById('live-tab-switches').textContent = '0';
+            document.getElementById('tab-warning-pill').className = 'px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-slate-400';
+
+            const modeLabelMap = { graus: 'GRAUS (°)', radianos: 'RADIANOS (π)', misto: 'MISTO (° e π)' };
+            document.getElementById('q-mode-badge').textContent = modeLabelMap[state.selectedMode];
+
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+
+            renderCurrentQuestion();
+        }
+
+        function renderCurrentQuestion() {
+            const q = state.quizQuestions[state.currentIndex];
+            state.selectedOption = null;
+
+            document.getElementById('q-progress-badge').textContent = `Pergunta ${state.currentIndex + 1} / ${state.quizQuestions.length}`;
+            document.getElementById('current-q-prompt').textContent = q.prompt;
+            document.getElementById('current-q-visual').innerHTML = getTransformSVG(q.svgCfg, q.unit);
+
+            renderCurrentOptions();
+            startQuestionTimer(true);
+        }
+
+        function renderCurrentOptions() {
+            const q = state.quizQuestions[state.currentIndex];
+            const container = document.getElementById('current-q-options');
+            container.innerHTML = q.options.map((opt, oIdx) => {
+                const isSelected = state.selectedOption === oIdx;
+                const btnStyle = isSelected
+                    ? 'bg-cyan-950/80 border-cyan-400 text-white font-semibold shadow-md shadow-cyan-500/15'
+                    : 'bg-slate-950/90 border-slate-800 text-slate-300 hover:border-slate-600';
+
+                return `
+                    <button type="button" onclick="chooseOption(${oIdx})" class="text-left p-3.5 rounded-xl border text-xs sm:text-sm transition flex items-center gap-3 ${btnStyle}">
+                        <span class="w-6 h-6 rounded-full border flex items-center justify-center text-xs font-mono shrink-0 ${isSelected ? 'border-cyan-400 bg-cyan-500 text-slate-950 font-bold' : 'border-slate-600'}">
+                            ${String.fromCharCode(65 + oIdx)}
+                        </span>
+                        <span>${opt}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function chooseOption(oIdx) {
+            if (!state.quizActive || state.isPausedBySecurity) return;
+            state.selectedOption = oIdx;
+            renderCurrentOptions();
+        }
+
+        function startQuestionTimer(resetTime = true) {
+            clearInterval(state.timerInterval);
+            if (resetTime) {
+                state.timeLeft = QUESTION_TIME_LIMIT;
+            }
+            updateTimerUI();
+
+            state.timerInterval = setInterval(() => {
+                if (state.isPausedBySecurity) return;
+                state.timeLeft--;
+                updateTimerUI();
+
+                if (state.timeLeft <= 0) {
+                    clearInterval(state.timerInterval);
+                    recordAnswerAndAdvance(true);
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const secEl = document.getElementById('timer-seconds');
+            const boxEl = document.getElementById('timer-box');
+            const barEl = document.getElementById('timer-bar');
+
+            secEl.textContent = formatTime(state.timeLeft);
+            const pct = Math.max(0, (state.timeLeft / QUESTION_TIME_LIMIT) * 100);
+            barEl.style.width = `${pct}%`;
+
+            if (state.timeLeft <= 20) {
+                boxEl.className = 'px-3.5 py-1.5 rounded-xl bg-rose-950 border border-rose-500 font-mono text-sm font-extrabold text-rose-300 flex items-center gap-2 animate-pulse';
+                barEl.className = 'h-full bg-rose-500 transition-all duration-200';
+            } else if (state.timeLeft <= 45) {
+                boxEl.className = 'px-3.5 py-1.5 rounded-xl bg-amber-950/60 border border-amber-500/60 font-mono text-sm font-extrabold text-amber-300 flex items-center gap-2';
+                barEl.className = 'h-full bg-amber-500 transition-all duration-200';
+            } else {
+                boxEl.className = 'px-3.5 py-1.5 rounded-xl bg-slate-900 border border-cyan-500/40 font-mono text-sm font-extrabold text-cyan-300 flex items-center gap-2';
+                barEl.className = 'h-full bg-cyan-500 transition-all duration-200';
+            }
+        }
+
+        function confirmAndNext() {
+            if (state.selectedOption === null) {
+                showToast('Seleciona uma opção antes de avançar!', 'error');
+                return;
+            }
+            clearInterval(state.timerInterval);
+            recordAnswerAndAdvance(false);
+        }
+
+        function recordAnswerAndAdvance(timedOut) {
+            state.userAnswers.push({
+                selectedIdx: state.selectedOption,
+                timedOut: timedOut,
+                timeSpent: QUESTION_TIME_LIMIT - Math.max(0, state.timeLeft)
+            });
+
+            if (timedOut) {
+                showToast('Tempo esgotado! A avançar para a próxima pergunta...', 'error');
+            }
+
+            if (state.currentIndex + 1 < state.quizQuestions.length) {
+                state.currentIndex++;
+                renderCurrentQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            clearInterval(state.timerInterval);
+            state.quizActive = false;
+            state.quizFinished = true;
+
+            if (document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            }
+
+            let score = 0;
+            state.quizQuestions.forEach((q, idx) => {
+                if (state.userAnswers[idx].selectedIdx === q.correct) score++;
+            });
+            state.quizScore = score;
+
+            const studentName = document.getElementById('student-name').value.trim();
+            const studentClass = document.getElementById('student-class').value;
+            const modeLabel = { graus: 'Graus', radianos: 'Radianos', misto: 'Misto' }[state.selectedMode];
+
+            document.getElementById('result-student-info').textContent = `${studentName} (${studentClass}) • Modo: ${modeLabel}`;
+            document.getElementById('result-security-summary').innerHTML =
+                state.tabSwitches === 0
+                    ? '<span class="text-emerald-400 font-semibold">✓ Sem saídas de separador ou ecrã inteiro registadas.</span>'
+                    : `<span class="text-rose-400 font-bold">⚠ Saídas de separador/ecrã inteiro registadas: ${state.tabSwitches}</span>`;
+
+            document.getElementById('final-score-badge').textContent = `${score} / ${state.quizQuestions.length}`;
+
+            renderReview();
+
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            showToast(`Missão concluída! Pontuação: ${score}/${state.quizQuestions.length}.`, 'success');
+        }
+
+        function renderReview() {
+            const container = document.getElementById('review-container');
+            container.innerHTML = state.quizQuestions.map((q, idx) => {
+                const ans = state.userAnswers[idx];
+                const isCorrect = ans.selectedIdx === q.correct;
+                const studentChoiceText = ans.selectedIdx !== null
+                    ? q.options[ans.selectedIdx]
+                    : '(Sem resposta — tempo esgotado)';
+
+                return `
+                    <div class="glass-panel rounded-2xl p-5 border ${isCorrect ? 'border-emerald-500/40' : 'border-rose-500/40'} space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-start gap-2.5">
+                                <span class="px-2.5 py-0.5 rounded-lg font-mono text-xs font-bold ${isCorrect ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                                    Q${idx + 1} (${q.unit.toUpperCase()})
+                                </span>
+                                <h3 class="text-sm font-bold text-white">${q.prompt}</h3>
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-400 shrink-0">${ans.timeSpent}s</span>
+                        </div>
+
+                        <div class="pl-0 sm:pl-9 text-xs space-y-1">
+                            <p class="${isCorrect ? 'text-emerald-300' : 'text-rose-300'}">
+                                <strong>Tua resposta:</strong> ${studentChoiceText}
+                            </p>
+                            ${!isCorrect ? `<p class="text-emerald-300"><strong>Resposta correta:</strong> ${q.options[q.correct]}</p>` : ''}
+                            <p class="text-slate-300 pt-1"><strong>Explicação:</strong> ${q.explanation}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function returnToSetup() {
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('setup-screen').classList.remove('hidden');
+        }
+
+        function downloadReportJSON() {
+            if (!state.quizFinished) return;
+
+            const studentName = document.getElementById('student-name').value.trim() || 'Aluno';
+            const studentClass = document.getElementById('student-class').value;
+            const now = new Date();
+
+            const report = {
+                aplicacao: 'Missão Prática (Modo Exame 2 min) — Transformações de sin(x) e cos(x)',
+                tema: 'Amplitude, Reflexão, Contrações/Dilatações de Período e Translações em a·sin(bx+c)+d e a·cos(bx+c)+d',
+                modo_selecionado: state.selectedMode,
+                aluno_equipa: studentName,
+                turma: studentClass,
+                data_hora: now.toLocaleString('pt-PT'),
+                timestamp_iso: now.toISOString(),
+                pontuacao: `${state.quizScore} / ${state.quizQuestions.length}`,
+                percentagem: Math.round((state.quizScore / state.quizQuestions.length) * 100) + '%',
+                seguranca: {
+                    saidas_separador_ou_janela: state.tabSwitches,
+                    saidas_ecra_inteiro: state.fullscreenExits,
+                    limite_segundos_por_pergunta: QUESTION_TIME_LIMIT
+                },
+                respostas: state.quizQuestions.map((q, idx) => {
+                    const ans = state.userAnswers[idx];
+                    return {
+                        questao: idx + 1,
+                        unidade: q.unit,
+                        pergunta: q.prompt,
+                        resposta_aluno: ans.selectedIdx !== null ? q.options[ans.selectedIdx] : 'Sem resposta (Tempo esgotado)',
+                        resposta_correta: q.options[q.correct],
+                        correta: ans.selectedIdx === q.correct,
+                        tempo_gasto_segundos: ans.timeSpent
+                    };
+                })
+            };
+
+            const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const safeName = studentName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]/g, '_');
+            const filename = `TransformacoesSinCos_${state.selectedMode.toUpperCase()}_${studentClass.replace(/[^a-zA-Z0-9]/g, '')}_${safeName}.json`;
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast(`Relatório "${filename}" descarregado!`, 'success');
+        }
+    </script>
+</body>
+</html>

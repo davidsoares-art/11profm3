@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Missão Prática (Modo Exame) — O Radiano & Conversão (Graus ↔ Radianos)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            950: '#0a0f1a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070b14;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        input, select {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .glass-panel {
+            background: rgba(13, 20, 36, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(51, 65, 85, 0.65);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-slate-950 p-4 sm:p-6">
+
+    <!-- OVERLAY DE BLOQUEIO (SAÍDA DE ECRÃ INTEIRO OU TROCA DE SEPARADOR/JANELA) -->
+    <div id="security-overlay" class="fixed inset-0 z-50 hidden bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-6">
+        <div class="max-w-md w-full glass-panel border-2 border-rose-500 rounded-2xl p-6 text-center space-y-4 shadow-2xl">
+            <div class="w-14 h-14 rounded-full bg-rose-500/20 border border-rose-500 text-rose-400 flex items-center justify-center mx-auto text-2xl font-bold">
+                ⚠
+            </div>
+            <h2 class="text-xl font-extrabold text-white">Missão Pausada — Saída Detetada!</h2>
+            <p id="overlay-reason" class="text-sm text-slate-300">
+                Saíste do modo de ecrã inteiro ou mudaste de separador/janela. Esta ocorrência ficou registada no relatório.
+            </p>
+            <div class="p-3 rounded-xl bg-rose-950/60 border border-rose-800 text-xs font-mono text-rose-200">
+                Saídas registadas: <span id="overlay-tab-count" class="font-bold">0</span>
+            </div>
+            <button type="button" onclick="resumeFullscreen()" class="w-full py-3 px-5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition shadow-lg">
+                Voltar ao Ecrã Inteiro e Continuar
+            </button>
+        </div>
+    </div>
+
+    <main class="max-w-3xl w-full mx-auto space-y-5 my-auto">
+
+        <!-- ECRÃ INICIAL (CONFIGURAÇÃO E ENTRADA EM ECRÃ INTEIRO) -->
+        <div id="setup-screen" class="glass-panel rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
+            <div class="border-b border-slate-800 pb-4">
+                <span class="text-xs font-mono uppercase tracking-wider text-amber-400">Modo Avaliação Rápida • Medida Natural de Ângulos</span>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-white mt-1">Missão: O Significado do Radiano &amp; Conversão (Graus ↔ Radianos)</h1>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                    Testa os teus conhecimentos sobre a definição geométrica do radiano e a conversão usando 180° = π rad!
+                </p>
+            </div>
+
+            <!-- Regras de Segurança -->
+            <div class="p-4 rounded-xl bg-amber-950/30 border border-amber-500/30 text-xs text-amber-200 space-y-1.5">
+                <p class="font-bold text-amber-300 uppercase tracking-wide">Regras desta Missão:</p>
+                <ul class="list-disc list-inside space-y-1 text-amber-100/90">
+                    <li>A prova decorre obrigatoriamente em <strong>Ecrã Inteiro</strong>.</li>
+                    <li>Tens <strong>2 minutos por pergunta</strong> (avança automaticamente quando o tempo termina, mas podes avançar antes).</li>
+                    <li>A cópia de texto está bloqueada e qualquer saída do separador ou do ecrã inteiro fica registada no ficheiro <code class="text-amber-300">.json</code> final.</li>
+                </ul>
+            </div>
+
+            <!-- Dados do Aluno -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="sm:col-span-2">
+                    <label for="student-name" class="block text-xs font-mono text-slate-400 mb-1.5">NOME(S) DO(S) ALUNO(S) *</label>
+                    <input type="text" id="student-name" placeholder="Ex: Ana Martins, Rui Silva" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label for="student-class" class="block text-xs font-mono text-slate-400 mb-1.5">TURMA *</label>
+                    <select id="student-class" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                        <option value="11.º GEI">11.º GEI (Redes/Hardware)</option>
+                        <option value="11.º PSI">11.º PSI (Programação)</option>
+                        <option value="Outra Turma">Outra Turma</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="button" onclick="startQuiz()" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/25 transition">
+                Iniciar Missão em Ecrã Inteiro (2 min / pergunta)
+            </button>
+        </div>
+
+        <!-- ECRÃ ATIVO DO QUIZ (1 PERGUNTA DE CADA VEZ COM CRONÓMETRO DE 2 MIN) -->
+        <div id="quiz-screen" class="hidden space-y-4">
+            <!-- Barra Superior de Estado -->
+            <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span id="q-progress-badge" class="px-3 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold">
+                        Pergunta 1 / 5
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-300 border border-purple-500/30 font-mono text-xs font-bold">
+                        GRAUS ↔ RAD
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <div id="tab-warning-pill" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-slate-400">
+                        Saídas: <span id="live-tab-switches" class="text-white font-bold">0</span>
+                    </div>
+                    <div id="timer-box" class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-amber-500/40 font-mono text-sm font-extrabold text-amber-300 flex items-center gap-2">
+                        <span>⏱</span>
+                        <span id="timer-seconds">02:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra de Progresso Visual do Tempo -->
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                <div id="timer-bar" class="h-full bg-amber-500 transition-all duration-200" style="width: 100%;"></div>
+            </div>
+
+            <!-- Cartão da Pergunta Atual -->
+            <div class="glass-panel rounded-2xl p-6 shadow-xl space-y-5">
+                <h2 id="current-q-prompt" class="text-base sm:text-lg font-bold text-white leading-relaxed"></h2>
+
+                <div id="current-q-options" class="grid grid-cols-1 gap-3"></div>
+
+                <div class="pt-2 flex items-center justify-between border-t border-slate-800">
+                    <span class="text-xs text-slate-400">Seleciona uma opção e confirma antes do tempo terminar.</span>
+                    <button type="button" onclick="confirmAndNext()" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg transition">
+                        Confirmar e Avançar →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ECRÃ DE RESULTADOS E EXPORTAÇÃO .JSON -->
+        <div id="result-screen" class="hidden space-y-5">
+            <div class="glass-panel rounded-2xl p-6 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-wider text-emerald-400">Missão Concluída</span>
+                    <h2 class="text-xl font-extrabold text-white mt-0.5" id="result-student-info">Aluno</h2>
+                    <p class="text-xs text-slate-400 mt-1" id="result-security-summary">Saídas de separador/ecrã inteiro: 0</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div id="final-score-badge" class="px-5 py-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono font-extrabold text-lg">
+                        0 / 5
+                    </div>
+                    <button type="button" onclick="downloadReportJSON()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-emerald-600/25 transition flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        Descarregar Relatório (.json)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Revisão das 5 Questões -->
+            <div id="review-container" class="space-y-4"></div>
+
+            <div class="text-center pt-2">
+                <button type="button" onclick="returnToSetup()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-semibold transition">
+                    Voltar ao Início / Nova Tentativa
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Notificação Flutuante -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 border border-amber-500/50 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+        <span id="toast-icon" class="text-amber-400 font-bold text-lg">ℹ</span>
+        <p id="toast-text" class="text-xs sm:text-sm font-medium"></p>
+    </div>
+
+    <script>
+        const QUESTION_TIME_LIMIT = 120; // 2 minutos por pergunta (em segundos)
+
+        const state = {
+            quizQuestions: [],
+            currentIndex: 0,
+            selectedOption: null,
+            userAnswers: [], // { selectedIdx, timedOut, timeSpent }
+            quizActive: false,
+            quizFinished: false,
+            quizScore: 0,
+            timeLeft: QUESTION_TIME_LIMIT,
+            timerInterval: null,
+            tabSwitches: 0,
+            fullscreenExits: 0,
+            isPausedBySecurity: false
+        };
+
+        // Bloquear clique direito e atalhos de cópia/inspeção durante o quiz
+        document.addEventListener('contextmenu', e => {
+            if (state.quizActive) e.preventDefault();
+        });
+        document.addEventListener('keydown', e => {
+            if (!state.quizActive) return;
+            if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'a', 'u', 's', 'p'].includes(e.key.toLowerCase())) {
+                e.preventDefault();
+                showToast('A cópia de texto está desativada durante a missão.', 'error');
+            }
+        });
+
+        // Detetar mudança de separador / perda de foco da janela
+        document.addEventListener('visibilitychange', () => {
+            if (state.quizActive && !state.quizFinished && document.hidden) {
+                registerSecurityIncident('Mudaste de separador ou minimizaste o navegador durante a pergunta!');
+            }
+        });
+
+        window.addEventListener('blur', () => {
+            if (state.quizActive && !state.quizFinished && !state.isPausedBySecurity) {
+                registerSecurityIncident('Saíste da janela do quiz (clique fora ou Alt+Tab)!');
+            }
+        });
+
+        // Detetar saída do modo Ecrã Inteiro
+        document.addEventListener('fullscreenchange', () => {
+            if (state.quizActive && !state.quizFinished && !document.fullscreenElement) {
+                state.fullscreenExits++;
+                registerSecurityIncident('Saíste do modo de Ecrã Inteiro!');
+            }
+        });
+
+        function registerSecurityIncident(reasonText) {
+            if (state.isPausedBySecurity) return;
+            state.tabSwitches++;
+            state.isPausedBySecurity = true;
+            clearInterval(state.timerInterval);
+
+            document.getElementById('live-tab-switches').textContent = state.tabSwitches;
+            const pill = document.getElementById('tab-warning-pill');
+            pill.className = 'px-2.5 py-1 rounded-lg bg-rose-950 border border-rose-500 text-xs font-mono text-rose-200';
+
+            document.getElementById('overlay-reason').textContent = reasonText;
+            document.getElementById('overlay-tab-count').textContent = state.tabSwitches;
+            document.getElementById('security-overlay').classList.remove('hidden');
+        }
+
+        async function resumeFullscreen() {
+            try {
+                if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+                    await document.documentElement.requestFullscreen();
+                }
+            } catch (err) {
+                // Continua mesmo se o navegador bloquear fullscreen
+            }
+            state.isPausedBySecurity = false;
+            document.getElementById('security-overlay').classList.add('hidden');
+            startQuestionTimer(false);
+        }
+
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toast-box');
+            const text = document.getElementById('toast-text');
+            const icon = document.getElementById('toast-icon');
+            text.textContent = msg;
+
+            if (type === 'error') {
+                box.className = 'fixed bottom-5 right-5 z-50 max-w-sm bg-rose-950 border border-rose-500 text-rose-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3';
+                icon.textContent = '⚠';
+                icon.className = 'text-rose-400 font-bold text-lg';
+            } else if (type === 'success') {
+                box.className = 'fixed bottom-5 right-5 z-50 max-w-sm bg-emerald-950 border border-emerald-500 text-emerald-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3';
+                icon.textContent = '✓';
+                icon.className = 'text-emerald-400 font-bold text-lg';
+            } else {
+                box.className = 'fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 border border-amber-500 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3';
+                icon.textContent = 'ℹ';
+                icon.className = 'text-amber-400 font-bold text-lg';
+            }
+
+            box.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3500);
+        }
+
+        function shuffleOptions(question) {
+            const indexed = question.options.map((text, idx) => ({
+                text,
+                isCorrect: idx === question.correct
+            }));
+
+            for (let i = indexed.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+            }
+
+            return {
+                ...question,
+                options: indexed.map(item => item.text),
+                correct: indexed.findIndex(item => item.isCorrect)
+            };
+        }
+
+        function formatTime(totalSeconds) {
+            const s = Math.max(0, totalSeconds);
+            const mins = Math.floor(s / 60);
+            const secs = s % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function generateQuizBank() {
+            // Bloco 1: Significado geométrico de 1 radiano
+            const pool1 = [
+                {
+                    prompt: 'O que representa exatamente a medida de 1 radiano?',
+                    options: [
+                        'A abertura de um arco cujo comprimento esticado é igual ao raio R (~57,3°)',
+                        'Exatamente 100 graus numa circunferência qualquer',
+                        'Metade exata de uma volta completa (180°)',
+                        'Um ângulo reto de 90° em qualquer círculo'
+                    ],
+                    correct: 0,
+                    explanation: '1 radiano é a medida natural definida quando o comprimento do arco iguala o comprimento do raio R (cerca de 57,3°).'
+                },
+                {
+                    prompt: 'Se desenhares duas circunferências (uma de raio R = 3 cm e outra de raio R = 10 cm) e marcares em ambas um ângulo central de 1 radiano, o que acontece?',
+                    options: [
+                        'Os arcos têm comprimentos diferentes (3 cm e 10 cm), mas a abertura (1 rad) é igual',
+                        'Ambos os arcos têm o mesmo comprimento exato de 5,73 cm',
+                        'O ângulo em graus é maior na circunferência de raio 10 cm',
+                        'O radiano só existe quando o raio é igual a 1'
+                    ],
+                    correct: 0,
+                    explanation: 'Como a medida em radianos é a razão s / R (arco a dividir pelo raio), o radiano não depende do tamanho do círculo.'
+                },
+                {
+                    prompt: 'Quantos raios R cabem ao longo do perímetro de uma semicircunferência (180°) e de uma volta completa (360°)?',
+                    options: [
+                        'π raios em meia volta e 2π raios numa volta completa',
+                        '3 raios exatos em meia volta e 6 raios exatos numa volta completa',
+                        '2π raios em meia volta e 4π raios numa volta completa',
+                        '180 raios em meia volta e 360 raios numa volta completa'
+                    ],
+                    correct: 0,
+                    explanation: 'Como o perímetro é P = 2πR, cabem 2π raios numa volta completa (360°) e π raios em meia volta (180°).'
+                }
+            ];
+
+            // Bloco 2: Relação Comprimento de Arco s = α · R
+            const pool2 = [
+                {
+                    prompt: 'Numa circunferência de raio R = 6 cm, um ângulo ao centro tem amplitude α = 2,5 radianos. Qual é o comprimento do arco correspondente?',
+                    options: [
+                        '15 cm',
+                        '2,4 cm',
+                        '30 cm',
+                        '7,5 cm'
+                    ],
+                    correct: 0,
+                    explanation: 'Pela definição de radiano (α = s / R), o comprimento do arco é s = α × R = 2,5 × 6 cm = 15 cm.'
+                },
+                {
+                    prompt: 'Uma roda com raio R = 40 cm percorre um arco de comprimento s = 100 cm. Qual foi o ângulo de rotação da roda em radianos?',
+                    options: [
+                        '2,5 rad',
+                        '0,4 rad',
+                        '4000 rad',
+                        '2,5π rad'
+                    ],
+                    correct: 0,
+                    explanation: 'A medida em radianos obtém-se dividindo o comprimento do arco pelo raio: α = s / R = 100 / 40 = 2,5 rad.'
+                },
+                {
+                    prompt: 'Num círculo de raio R = 10 cm, qual é o comprimento exato do arco correspondente a um ângulo ao centro de π / 5 radianos?',
+                    options: [
+                        '2π cm',
+                        '50π cm',
+                        'π / 2 cm',
+                        '5π cm'
+                    ],
+                    correct: 0,
+                    explanation: 's = α × R = (π / 5) × 10 = 2π cm.'
+                }
+            ];
+
+            // Bloco 3: Conversão Graus → Radianos
+            const pool3 = [
+                {
+                    prompt: 'Sabendo que 180° = π rad, a quantos radianos corresponde um ângulo de 150°?',
+                    options: [
+                        '5π / 6 rad',
+                        '2π / 3 rad',
+                        '3π / 4 rad',
+                        '5π / 3 rad'
+                    ],
+                    correct: 0,
+                    explanation: 'Por proporção direta: (150 × π) / 180 = 15π / 18 = 5π / 6 rad.'
+                },
+                {
+                    prompt: 'Converte o ângulo de 225° para radianos, na forma de fração irredutível de π:',
+                    options: [
+                        '5π / 4 rad',
+                        '3π / 4 rad',
+                        '7π / 4 rad',
+                        '5π / 6 rad'
+                    ],
+                    correct: 0,
+                    explanation: '(225 × π) / 180 = (225 ÷ 45)π / (180 ÷ 45) = 5π / 4 rad.'
+                },
+                {
+                    prompt: 'Qual é a medida em radianos equivalente a um ângulo de 300°?',
+                    options: [
+                        '5π / 3 rad',
+                        '4π / 3 rad',
+                        '7π / 6 rad',
+                        '11π / 6 rad'
+                    ],
+                    correct: 0,
+                    explanation: '(300 × π) / 180 = (300 ÷ 60)π / (180 ÷ 60) = 5π / 3 rad.'
+                }
+            ];
+
+            // Bloco 4: Conversão Radianos → Graus
+            const pool4 = [
+                {
+                    prompt: 'A quantos graus corresponde o ângulo de 7π / 6 radianos?',
+                    options: [
+                        '210°',
+                        '150°',
+                        '240°',
+                        '330°'
+                    ],
+                    correct: 0,
+                    explanation: 'Substituindo π rad por 180°: (7 × 180°) / 6 = 7 × 30° = 210°.'
+                },
+                {
+                    prompt: 'Converte a medida angular 4π / 3 radianos para graus:',
+                    options: [
+                        '240°',
+                        '120°',
+                        '270°',
+                        '135°'
+                    ],
+                    correct: 0,
+                    explanation: '(4 × 180°) / 3 = 4 × 60° = 240°.'
+                },
+                {
+                    prompt: 'Um ângulo mede 11π / 6 radianos. Qual é a sua amplitude em graus?',
+                    options: [
+                        '330°',
+                        '315°',
+                        '300°',
+                        '198°'
+                    ],
+                    correct: 0,
+                    explanation: '(11 × 180°) / 6 = 11 × 30° = 330°.'
+                }
+            ];
+
+            // Bloco 5: Identificação de Quadrante em Radianos
+            const pool5 = [
+                {
+                    prompt: 'Um ângulo de 3 radianos (sem o símbolo π) situa-se em que quadrante do círculo trigonométrico?',
+                    options: [
+                        '2.º Quadrante',
+                        '1.º Quadrante',
+                        '3.º Quadrante',
+                        '4.º Quadrante'
+                    ],
+                    correct: 0,
+                    explanation: 'Como π/2 ≈ 1,57 e π ≈ 3,14, temos 1,57 < 3 < 3,14 (cerca de 171,9°), logo fica no 2.º Quadrante.'
+                },
+                {
+                    prompt: 'Em que quadrante se situa o lado extremidade de um ângulo de 5π / 4 radianos?',
+                    options: [
+                        '3.º Quadrante',
+                        '2.º Quadrante',
+                        '4.º Quadrante',
+                        '1.º Quadrante'
+                    ],
+                    correct: 0,
+                    explanation: '5π / 4 rad corresponde a 225°, que está entre π (180°) e 3π / 2 (270°), ou seja, no 3.º Quadrante.'
+                }
+            ];
+
+            const pick = (arr) => shuffleOptions(arr[Math.floor(Math.random() * arr.length)]);
+            state.quizQuestions = [
+                pick(pool1),
+                pick(pool2),
+                pick(pool3),
+                pick(pool4),
+                pick(pool5)
+            ];
+        }
+
+        async function startQuiz() {
+            const name = document.getElementById('student-name').value.trim();
+            if (!name) {
+                showToast('Escreve o nome do(s) aluno(s) antes de começar!', 'error');
+                document.getElementById('student-name').focus();
+                return;
+            }
+
+            try {
+                if (document.documentElement.requestFullscreen) {
+                    await document.documentElement.requestFullscreen();
+                }
+            } catch (err) {
+                // Continua mesmo se o navegador negar fullscreen
+            }
+
+            generateQuizBank();
+            state.currentIndex = 0;
+            state.selectedOption = null;
+            state.userAnswers = [];
+            state.quizActive = true;
+            state.quizFinished = false;
+            state.tabSwitches = 0;
+            state.fullscreenExits = 0;
+            state.isPausedBySecurity = false;
+
+            document.getElementById('live-tab-switches').textContent = '0';
+            document.getElementById('tab-warning-pill').className = 'px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-slate-400';
+
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+
+            renderCurrentQuestion();
+        }
+
+        function renderCurrentQuestion() {
+            const q = state.quizQuestions[state.currentIndex];
+            state.selectedOption = null;
+
+            document.getElementById('q-progress-badge').textContent = `Pergunta ${state.currentIndex + 1} / ${state.quizQuestions.length}`;
+            document.getElementById('current-q-prompt').textContent = q.prompt;
+            renderCurrentOptions();
+            startQuestionTimer(true);
+        }
+
+        function renderCurrentOptions() {
+            const q = state.quizQuestions[state.currentIndex];
+            const container = document.getElementById('current-q-options');
+            container.innerHTML = q.options.map((opt, oIdx) => {
+                const isSelected = state.selectedOption === oIdx;
+                const btnStyle = isSelected
+                    ? 'bg-amber-950/80 border-amber-400 text-white font-semibold shadow-md shadow-amber-500/15'
+                    : 'bg-slate-950/90 border-slate-800 text-slate-300 hover:border-slate-600';
+
+                return `
+                    <button type="button" onclick="chooseOption(${oIdx})" class="text-left p-3.5 rounded-xl border text-xs sm:text-sm transition flex items-center gap-3 ${btnStyle}">
+                        <span class="w-6 h-6 rounded-full border flex items-center justify-center text-xs font-mono shrink-0 ${isSelected ? 'border-amber-400 bg-amber-500 text-slate-950 font-bold' : 'border-slate-600'}">
+                            ${String.fromCharCode(65 + oIdx)}
+                        </span>
+                        <span>${opt}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function chooseOption(oIdx) {
+            if (!state.quizActive || state.isPausedBySecurity) return;
+            state.selectedOption = oIdx;
+            renderCurrentOptions();
+        }
+
+        function startQuestionTimer(resetTime = true) {
+            clearInterval(state.timerInterval);
+            if (resetTime) {
+                state.timeLeft = QUESTION_TIME_LIMIT;
+            }
+            updateTimerUI();
+
+            state.timerInterval = setInterval(() => {
+                if (state.isPausedBySecurity) return;
+                state.timeLeft--;
+                updateTimerUI();
+
+                if (state.timeLeft <= 0) {
+                    clearInterval(state.timerInterval);
+                    recordAnswerAndAdvance(true);
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const secEl = document.getElementById('timer-seconds');
+            const boxEl = document.getElementById('timer-box');
+            const barEl = document.getElementById('timer-bar');
+
+            secEl.textContent = formatTime(state.timeLeft);
+            const pct = Math.max(0, (state.timeLeft / QUESTION_TIME_LIMIT) * 100);
+            barEl.style.width = `${pct}%`;
+
+            if (state.timeLeft <= 15) {
+                boxEl.className = 'px-3.5 py-1.5 rounded-xl bg-rose-950 border border-rose-500 font-mono text-sm font-extrabold text-rose-300 flex items-center gap-2 animate-pulse';
+                barEl.className = 'h-full bg-rose-500 transition-all duration-200';
+            } else if (state.timeLeft <= 30) {
+                boxEl.className = 'px-3.5 py-1.5 rounded-xl bg-orange-950/60 border border-orange-500/60 font-mono text-sm font-extrabold text-orange-300 flex items-center gap-2';
+                barEl.className = 'h-full bg-orange-500 transition-all duration-200';
+            } else {
+                boxEl.className = 'px-3.5 py-1.5 rounded-xl bg-slate-900 border border-amber-500/40 font-mono text-sm font-extrabold text-amber-300 flex items-center gap-2';
+                barEl.className = 'h-full bg-amber-500 transition-all duration-200';
+            }
+        }
+
+        function confirmAndNext() {
+            if (state.selectedOption === null) {
+                showToast('Seleciona uma opção antes de avançar!', 'error');
+                return;
+            }
+            clearInterval(state.timerInterval);
+            recordAnswerAndAdvance(false);
+        }
+
+        function recordAnswerAndAdvance(timedOut) {
+            state.userAnswers.push({
+                selectedIdx: state.selectedOption,
+                timedOut: timedOut,
+                timeSpent: QUESTION_TIME_LIMIT - Math.max(0, state.timeLeft)
+            });
+
+            if (timedOut) {
+                showToast('Tempo esgotado! A avançar para a próxima pergunta...', 'error');
+            }
+
+            if (state.currentIndex + 1 < state.quizQuestions.length) {
+                state.currentIndex++;
+                renderCurrentQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            clearInterval(state.timerInterval);
+            state.quizActive = false;
+            state.quizFinished = true;
+
+            if (document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            }
+
+            let score = 0;
+            state.quizQuestions.forEach((q, idx) => {
+                if (state.userAnswers[idx].selectedIdx === q.correct) score++;
+            });
+            state.quizScore = score;
+
+            const studentName = document.getElementById('student-name').value.trim();
+            const studentClass = document.getElementById('student-class').value;
+
+            document.getElementById('result-student-info').textContent = `${studentName} (${studentClass})`;
+            document.getElementById('result-security-summary').innerHTML =
+                state.tabSwitches === 0
+                    ? '<span class="text-emerald-400 font-semibold">✓ Sem saídas de separador ou ecrã inteiro registadas.</span>'
+                    : `<span class="text-rose-400 font-bold">⚠ Saídas de separador/ecrã inteiro registadas: ${state.tabSwitches}</span>`;
+
+            document.getElementById('final-score-badge').textContent = `${score} / ${state.quizQuestions.length}`;
+
+            renderReview();
+
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            showToast(`Missão concluída! Pontuação: ${score}/${state.quizQuestions.length}.`, 'success');
+        }
+
+        function renderReview() {
+            const container = document.getElementById('review-container');
+            container.innerHTML = state.quizQuestions.map((q, idx) => {
+                const ans = state.userAnswers[idx];
+                const isCorrect = ans.selectedIdx === q.correct;
+                const studentChoiceText = ans.selectedIdx !== null
+                    ? q.options[ans.selectedIdx]
+                    : '(Sem resposta — tempo esgotado)';
+
+                return `
+                    <div class="glass-panel rounded-2xl p-5 border ${isCorrect ? 'border-emerald-500/40' : 'border-rose-500/40'} space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-start gap-2.5">
+                                <span class="px-2.5 py-0.5 rounded-lg font-mono text-xs font-bold ${isCorrect ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                                    Q${idx + 1}
+                                </span>
+                                <h3 class="text-sm font-bold text-white">${q.prompt}</h3>
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-400 shrink-0">${ans.timeSpent}s</span>
+                        </div>
+
+                        <div class="pl-0 sm:pl-9 text-xs space-y-1">
+                            <p class="${isCorrect ? 'text-emerald-300' : 'text-rose-300'}">
+                                <strong>Tua resposta:</strong> ${studentChoiceText}
+                            </p>
+                            ${!isCorrect ? `<p class="text-emerald-300"><strong>Resposta correta:</strong> ${q.options[q.correct]}</p>` : ''}
+                            <p class="text-slate-300 pt-1"><strong>Explicação:</strong> ${q.explanation}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function returnToSetup() {
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('setup-screen').classList.remove('hidden');
+        }
+
+        function downloadReportJSON() {
+            if (!state.quizFinished) return;
+
+            const studentName = document.getElementById('student-name').value.trim() || 'Aluno';
+            const studentClass = document.getElementById('student-class').value;
+            const now = new Date();
+
+            const report = {
+                aplicacao: 'Missão Prática (Modo Exame 2 min) — O Radiano & Conversão (Graus ↔ Radianos)',
+                tema: 'Definição de Radiano, Comprimento de Arco e Conversão Graus/Radianos',
+                aluno_equipa: studentName,
+                turma: studentClass,
+                data_hora: now.toLocaleString('pt-PT'),
+                timestamp_iso: now.toISOString(),
+                pontuacao: `${state.quizScore} / ${state.quizQuestions.length}`,
+                percentagem: Math.round((state.quizScore / state.quizQuestions.length) * 100) + '%',
+                seguranca: {
+                    saidas_separador_ou_janela: state.tabSwitches,
+                    saidas_ecra_inteiro: state.fullscreenExits,
+                    limite_segundos_por_pergunta: QUESTION_TIME_LIMIT
+                },
+                respostas: state.quizQuestions.map((q, idx) => {
+                    const ans = state.userAnswers[idx];
+                    return {
+                        questao: idx + 1,
+                        pergunta: q.prompt,
+                        resposta_aluno: ans.selectedIdx !== null ? q.options[ans.selectedIdx] : 'Sem resposta (Tempo esgotado)',
+                        resposta_correta: q.options[q.correct],
+                        correta: ans.selectedIdx === q.correct,
+                        tempo_gasto_segundos: ans.timeSpent
+                    };
+                })
+            };
+
+            const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const safeName = studentName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]/g, '_');
+            const filename = `RadianosConversao_${studentClass.replace(/[^a-zA-Z0-9]/g, '')}_${safeName}.json`;
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast(`Relatório "${filename}" descarregado!`, 'success');
+        }
+    </script>
+</body>
+</html>

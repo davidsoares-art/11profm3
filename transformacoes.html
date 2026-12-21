@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrigLab: Transformações Passo a Passo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #070b14;
+      --bg-panel: #111827;
+      --bg-card: #161f33;
+      --border: #25324a;
+      --c-a: #38bdf8;     /* azul */
+      --c-b: #f59e0b;     /* âmbar */
+      --c-c: #a855f7;     /* roxo */
+      --c-d: #f43f5e;     /* rosa */
+      --c-final: #06b6d4; /* ciano */
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-app);
+      color: #f1f5f9;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 1024px) {
+      body {
+        height: 100vh;
+        overflow: hidden;
+      }
+    }
+
+    .mono { font-family: 'JetBrains Mono', 'Consolas', monospace; }
+
+    .panel {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .subcard {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    /* Sliders personalizados */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #0b1220;
+      border: 1px solid #26334d;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+    input[type="range"].slider-a::-webkit-slider-thumb { background: var(--c-a); }
+    input[type="range"].slider-b::-webkit-slider-thumb { background: var(--c-b); }
+    input[type="range"].slider-c::-webkit-slider-thumb { background: var(--c-c); }
+    input[type="range"].slider-d::-webkit-slider-thumb { background: var(--c-d); }
+
+    .step-btn {
+      transition: all 0.15s ease;
+    }
+    .step-btn.active {
+      background: #38bdf8;
+      color: #06101d;
+      border-color: #38bdf8;
+      font-weight: 800;
+    }
+
+    .seg-btn.active {
+      background: #1e293b;
+      color: #fff;
+      border-color: #38bdf8;
+    }
+
+    .step-dimmed {
+      opacity: 0.42;
+      filter: grayscale(35%);
+    }
+  </style>
+</head>
+<body class="p-2 lg:p-3 flex flex-col">
+
+  <!-- Conteúdo Principal 16:9 -->
+  <div class="w-full max-w-[1480px] mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:h-full min-h-0">
+
+    <!-- COLUNA ESQUERDA: Gráfico Interativo + Resumo (7/12 ou 8/12) -->
+    <section class="lg:col-span-8 panel p-2.5 lg:p-3 flex flex-col gap-2 min-h-0">
+
+      <!-- Cabeçalho do Gráfico -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-sky-500/15 border border-sky-500/40 flex items-center justify-center text-sky-400 font-bold text-sm">
+            ∿
+          </div>
+          <div>
+            <h1 class="text-sm lg:text-base font-extrabold tracking-tight text-white leading-tight">
+              TrigLab: Transformações Passo a Passo
+            </h1>
+            <p class="text-[10px] text-slate-400 leading-tight">
+              1.º Multiplicar (<span class="text-sky-400 font-semibold">a</span>, <span class="text-amber-400 font-semibold">b</span>) → 2.º Somar (<span class="text-purple-400 font-semibold">c</span>, <span class="text-rose-400 font-semibold">d</span>)
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <!-- Alternador sin / cos -->
+          <div class="flex bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[11px] font-bold">
+            <button id="btnFnSin" onclick="setFn('sin')" class="seg-btn active px-2.5 py-1 rounded-md border border-transparent text-slate-400">sin</button>
+            <button id="btnFnCos" onclick="setFn('cos')" class="seg-btn px-2.5 py-1 rounded-md border border-transparent text-slate-400">cos</button>
+          </div>
+
+          <!-- Alternador Radianos / Graus -->
+          <div class="flex bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[11px] font-bold">
+            <button id="btnUnitRad" onclick="setUnit('rad')" class="seg-btn active px-2 py-1 rounded-md border border-transparent text-slate-400">Rad</button>
+            <button id="btnUnitDeg" onclick="setUnit('deg')" class="seg-btn px-2 py-1 rounded-md border border-transparent text-slate-400">Graus °</button>
+          </div>
+
+          <!-- Toggles de Camadas -->
+          <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-slate-300 cursor-pointer select-none">
+            <input type="checkbox" id="chkBase" checked onchange="draw()" class="accent-slate-400">
+            <span class="w-2.5 h-0.5 border-t-2 border-dashed border-slate-400 inline-block"></span>
+            Mãe
+          </label>
+          <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-amber-300 cursor-pointer select-none">
+            <input type="checkbox" id="chkStep1" checked onchange="draw()" class="accent-amber-400">
+            <span class="w-2.5 h-0.5 border-t-2 border-dashed border-amber-400 inline-block"></span>
+            Passo 1 (a,b)
+          </label>
+          <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-rose-300 cursor-pointer select-none">
+            <input type="checkbox" id="chkGuides" checked onchange="draw()" class="accent-rose-400">
+            Guias
+          </label>
+        </div>
+      </div>
+
+      <!-- Canvas do Gráfico -->
+      <div id="canvasContainer" class="relative flex-1 min-h-[260px] w-full rounded-xl bg-[#050811] border border-slate-800/90 overflow-hidden">
+        <canvas id="trigCanvas" class="block w-full h-full"></canvas>
+
+        <!-- Legenda Flutuante Discreta -->
+        <div class="absolute top-2 right-2.5 flex flex-wrap gap-2 bg-slate-950/85 backdrop-blur px-2.5 py-1 rounded-lg border border-slate-800 text-[10px] font-semibold pointer-events-none">
+          <span class="flex items-center gap-1 text-slate-400">
+            <span class="w-3 border-t-2 border-dashed border-slate-400"></span> Base
+          </span>
+          <span class="flex items-center gap-1 text-amber-400">
+            <span class="w-3 border-t-2 border-dashed border-amber-400"></span> Passo 1: a·f(bx)
+          </span>
+          <span class="flex items-center gap-1 text-cyan-400">
+            <span class="w-3 h-1 rounded-full bg-cyan-400"></span> Final
+          </span>
+        </div>
+      </div>
+
+      <!-- Barra de Resumo (4 Cartões Claros) -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div class="subcard px-2.5 py-1.5 border-l-2 border-l-sky-400">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Amplitude |a|</div>
+          <div class="mono text-sm font-bold text-sky-400 leading-tight" id="sumAmp">1.0</div>
+          <div class="text-[10px] text-slate-400 leading-tight mt-0.5" id="sumAmpNote">Alterada por a</div>
+        </div>
+
+        <div class="subcard px-2.5 py-1.5 border-l-2 border-l-amber-400">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Período P₀ = 360°/|b| = 2π/|b|</div>
+          <div class="mono text-xs sm:text-sm font-bold text-amber-400 leading-tight" id="sumPeriod">360° (2π rad)</div>
+          <div class="text-[10px] text-slate-400 leading-tight mt-0.5">Alterado por b (em graus e rad)</div>
+        </div>
+
+        <div class="subcard px-2.5 py-1.5 border-l-2 border-l-purple-400">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Fase (Desloc. Horiz.)</div>
+          <div class="mono text-sm font-bold text-purple-400 leading-tight" id="sumPhase">0</div>
+          <div class="text-[10px] text-slate-400 leading-tight mt-0.5">Só move esq./dir. (não muda P₀ nem |a|)</div>
+        </div>
+
+        <div class="subcard px-2.5 py-1.5 border-l-2 border-l-rose-400">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Eixo Médio (y = d)</div>
+          <div class="mono text-sm font-bold text-rose-400 leading-tight" id="sumMid">y = 0</div>
+          <div class="text-[10px] text-slate-400 leading-tight mt-0.5">Só move cima/baixo (não muda P₀ nem |a|)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUNA DIREITA: Controlos divididos em 2 PASSOS (4/12) -->
+    <aside class="lg:col-span-4 panel p-2.5 lg:p-3 flex flex-col gap-2 min-h-0 justify-between">
+
+      <!-- Seletor de Etapa + Repor -->
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-1.5">
+          <span class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Modo de Visualização</span>
+          <button onclick="applyPreset('base')" class="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-300 transition">
+            ↺ Repor Base
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1">
+          <button id="modeStep1" onclick="setMode('step1')" class="step-btn py-1.5 px-1.5 rounded-lg border border-slate-700 bg-slate-900 text-slate-300 text-[11px] font-bold leading-tight text-center">
+            Passo 1<br><span class="text-[9px] font-medium opacity-80">Multiplicar (a,b)</span>
+          </button>
+          <button id="modeStep2" onclick="setMode('step2')" class="step-btn py-1.5 px-1.5 rounded-lg border border-slate-700 bg-slate-900 text-slate-300 text-[11px] font-bold leading-tight text-center">
+            Passo 2<br><span class="text-[9px] font-medium opacity-80">Somar (c,d)</span>
+          </button>
+          <button id="modeAll" onclick="setMode('all')" class="step-btn active py-1.5 px-1.5 rounded-lg border border-slate-700 bg-slate-900 text-slate-300 text-[11px] font-bold leading-tight text-center">
+            Ver Tudo<br><span class="text-[9px] font-medium opacity-80">Completo</span>
+          </button>
+        </div>
+
+        <!-- Fórmula Analítica Destacada -->
+        <div class="rounded-xl bg-[#050811] border border-slate-800 px-3 py-2 text-center">
+          <div class="mono text-sm lg:text-base font-bold tracking-tight" id="formulaDisplay">
+            f(x) = <span class="text-sky-400">1</span>·sin(<span class="text-amber-400">1</span>x)
+          </div>
+          <div class="text-[10px] text-slate-400 mt-0.5" id="formulaHint">
+            Contradomínio: [-1, 1]
+          </div>
+        </div>
+      </div>
+
+      <!-- PASSO 1: MULTIPLICAÇÃO (a, b) -->
+      <div id="blockStep1" class="subcard p-2.5 border-amber-500/30 transition-all">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="text-[11px] font-extrabold text-amber-300 tracking-wide">
+            PASSO 1 — Multiplicação (Primeiro!)
+          </div>
+          <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap">
+            Altera tamanho e forma
+          </span>
+        </div>
+
+        <!-- Slider a -->
+        <div class="mb-2.5">
+          <div class="flex items-center justify-between text-[11px] mb-1">
+            <span class="font-semibold text-sky-300">Vertical (Amplitude + Inversão)</span>
+            <div class="flex items-center gap-1">
+              <button onclick="nudge('a', -0.5)" class="w-5 h-5 rounded bg-slate-900 border border-slate-700 hover:border-sky-400 text-slate-200 font-bold text-xs leading-none">−</button>
+              <span class="mono w-9 text-center font-bold text-sky-400" id="valA">1</span>
+              <button onclick="nudge('a', 0.5)" class="w-5 h-5 rounded bg-slate-900 border border-slate-700 hover:border-sky-400 text-slate-200 font-bold text-xs leading-none">+</button>
+            </div>
+          </div>
+          <input type="range" id="sliderA" class="slider-a" min="-4" max="4" step="0.5" value="1" oninput="onSliderInput()">
+          <p class="text-[10px] text-slate-400 mt-0.5">Estica/encolhe na vertical. Se <span class="text-sky-300 font-semibold">a &lt; 0</span>, inverte a onda.</p>
+        </div>
+
+        <!-- Slider b -->
+        <div>
+          <div class="flex items-center justify-between text-[11px] mb-1">
+            <span class="font-semibold text-amber-300">Horizontal — P₀ = 360°/|b| = 2π/|b|</span>
+            <div class="flex items-center gap-1">
+              <button onclick="nudge('b', -0.5)" class="w-5 h-5 rounded bg-slate-900 border border-slate-700 hover:border-amber-400 text-slate-200 font-bold text-xs leading-none">−</button>
+              <span class="mono w-9 text-center font-bold text-amber-400" id="valB">1</span>
+              <button onclick="nudge('b', 0.5)" class="w-5 h-5 rounded bg-slate-900 border border-slate-700 hover:border-amber-400 text-slate-200 font-bold text-xs leading-none">+</button>
+            </div>
+          </div>
+          <input type="range" id="sliderB" class="slider-b" min="0.5" max="4" step="0.5" value="1" oninput="onSliderInput()">
+          <p class="text-[10px] text-slate-400 mt-0.5">Estica/encolhe na horizontal. Maior <span class="text-amber-300 font-semibold">b</span> = ondas mais juntas (P₀ = 360°/|b| = 2π/|b| menor).</p>
+        </div>
+      </div>
+
+      <!-- PASSO 2: TRANSLAÇÃO (c, d) -->
+      <div id="blockStep2" class="subcard p-2.5 border-purple-500/30 transition-all">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="text-[11px] font-extrabold text-purple-300 tracking-wide">
+            PASSO 2 — Translação (Depois!)
+          </div>
+          <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30 whitespace-nowrap">
+            Não altera |a| nem P₀
+          </span>
+        </div>
+
+        <!-- Slider c -->
+        <div class="mb-2.5">
+          <div class="flex items-center justify-between text-[11px] mb-1">
+            <span class="font-semibold text-purple-300">Fase (Esquerda / Direita)</span>
+            <div class="flex items-center gap-1">
+              <button onclick="nudge('c', -1)" class="w-5 h-5 rounded bg-slate-900 border border-slate-700 hover:border-purple-400 text-slate-200 font-bold text-xs leading-none">−</button>
+              <span class="mono w-12 text-center font-bold text-purple-400" id="valC">0</span>
+              <button onclick="nudge('c', 1)" class="w-5 h-5 rounded bg-slate-900 border border-slate-700 hover:border-purple-400 text-slate-200 font-bold text-xs leading-none">+</button>
+            </div>
+          </div>
+          <input type="range" id="sliderC" class="slider-c" min="-4" max="4" step="1" value="0" oninput="onSliderInput()">
+          <p class="text-[10px] text-slate-400 mt-0.5"><span class="text-purple-300 font-semibold">c &gt; 0</span> move à esquerda; <span class="text-purple-300 font-semibold">c &lt; 0</span> move à direita. Mantém P₀ e |a|.</p>
+        </div>
+
+        <!-- Slider d -->
+        <div>
+          <div class="flex items-center justify-between text-[11px] mb-1">
+            <span class="font-semibold text-rose-300">Subir / Descer (Eixo Médio)</span>
+            <div class="flex items-center gap-1">
+              <button onclick="nudge('d', -0.5)" class="w-5 h-5 rounded bg-slate-900 border border-slate-700 hover:border-rose-400 text-slate-200 font-bold text-xs leading-none">−</button>
+              <span class="mono w-9 text-center font-bold text-rose-400" id="valD">0</span>
+              <button onclick="nudge('d', 0.5)" class="w-5 h-5 rounded bg-slate-900 border border-slate-700 hover:border-rose-400 text-slate-200 font-bold text-xs leading-none">+</button>
+            </div>
+          </div>
+          <input type="range" id="sliderD" class="slider-d" min="-3" max="3" step="0.5" value="0" oninput="onSliderInput()">
+          <p class="text-[10px] text-slate-400 mt-0.5"><span class="text-rose-300 font-semibold">d &gt; 0</span> sobe; <span class="text-rose-300 font-semibold">d &lt; 0</span> desce. Mantém P₀ e |a|.</p>
+        </div>
+      </div>
+
+      <!-- Presets Rápidos -->
+      <div>
+        <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400 mb-1.5">Exemplos Rápidos</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-1.5">
+          <button onclick="applyPreset('base')" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10.5px] font-semibold text-slate-200 text-left transition">Base</button>
+          <button onclick="applyPreset('invert')" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10.5px] font-semibold text-sky-300 text-left transition">Inverter (−1)</button>
+          <button onclick="applyPreset('tall')" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10.5px] font-semibold text-sky-300 text-left transition">Mais Alta (×2)</button>
+          <button onclick="applyPreset('fast')" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10.5px] font-semibold text-amber-300 text-left transition">Mais Rápida (2x)</button>
+          <button onclick="applyPreset('slow')" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10.5px] font-semibold text-amber-300 text-left transition">Mais Lenta (0.5x)</button>
+          <button onclick="applyPreset('phase')" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10.5px] font-semibold text-purple-300 text-left transition">Só Fase (esq./dir.)</button>
+          <button onclick="applyPreset('up')" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10.5px] font-semibold text-rose-300 text-left transition">Só Subir (+2)</button>
+          <button onclick="applyPreset('full')" class="px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-[10.5px] font-bold text-cyan-300 text-left transition">Completa</button>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+  <script>
+    // Estado global da aplicação
+    const state = {
+      fn: 'sin',     // 'sin' | 'cos'
+      unit: 'rad',   // 'rad' | 'deg'
+      mode: 'all',   // 'step1' | 'step2' | 'all'
+      a: 1,
+      b: 1,
+      cStep: 0,      // -4..4 (em múltiplos de π/4 ou 45°)
+      d: 0
+    };
+
+    const canvas = document.getElementById('trigCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function setFn(fn) {
+      state.fn = fn;
+      document.getElementById('btnFnSin').classList.toggle('active', fn === 'sin');
+      document.getElementById('btnFnCos').classList.toggle('active', fn === 'cos');
+      updateUI();
+    }
+
+    function setUnit(unit) {
+      state.unit = unit;
+      document.getElementById('btnUnitRad').classList.toggle('active', unit === 'rad');
+      document.getElementById('btnUnitDeg').classList.toggle('active', unit === 'deg');
+      updateUI();
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.getElementById('modeStep1').classList.toggle('active', mode === 'step1');
+      document.getElementById('modeStep2').classList.toggle('active', mode === 'step2');
+      document.getElementById('modeAll').classList.toggle('active', mode === 'all');
+
+      // Destacar o bloco de controlo ativo
+      document.getElementById('blockStep1').classList.toggle('step-dimmed', mode === 'step2');
+      document.getElementById('blockStep2').classList.toggle('step-dimmed', mode === 'step1');
+      updateUI();
+    }
+
+    function onSliderInput() {
+      state.a = parseFloat(document.getElementById('sliderA').value);
+      state.b = parseFloat(document.getElementById('sliderB').value);
+      state.cStep = parseInt(document.getElementById('sliderC').value, 10);
+      state.d = parseFloat(document.getElementById('sliderD').value);
+      updateUI();
+    }
+
+    function nudge(param, delta) {
+      if (param === 'a') state.a = Math.max(-4, Math.min(4, state.a + delta));
+      if (param === 'b') state.b = Math.max(0.5, Math.min(4, state.b + delta));
+      if (param === 'c') state.cStep = Math.max(-4, Math.min(4, state.cStep + delta));
+      if (param === 'd') state.d = Math.max(-3, Math.min(3, state.d + delta));
+
+      document.getElementById('sliderA').value = state.a;
+      document.getElementById('sliderB').value = state.b;
+      document.getElementById('sliderC').value = state.cStep;
+      document.getElementById('sliderD').value = state.d;
+      updateUI();
+    }
+
+    function applyPreset(name) {
+      const presets = {
+        base:   { a: 1,  b: 1,   cStep: 0,  d: 0 },
+        invert: { a: -1, b: 1,   cStep: 0,  d: 0 },
+        tall:   { a: 2,  b: 1,   cStep: 0,  d: 0 },
+        fast:   { a: 1,  b: 2,   cStep: 0,  d: 0 },
+        slow:   { a: 1,  b: 0.5, cStep: 0,  d: 0 },
+        phase:  { a: 1,  b: 1,   cStep: -2, d: 0 },
+        up:     { a: 1,  b: 1,   cStep: 0,  d: 2 },
+        full:   { a: 2,  b: 2,   cStep: -2, d: 1 }
+      };
+      const p = presets[name];
+      if (!p) return;
+      state.a = p.a;
+      state.b = p.b;
+      state.cStep = p.cStep;
+      state.d = p.d;
+
+      document.getElementById('sliderA').value = state.a;
+      document.getElementById('sliderB').value = state.b;
+      document.getElementById('sliderC').value = state.cStep;
+      document.getElementById('sliderD').value = state.d;
+      updateUI();
+    }
+
+    function formatPiQuarter(step) {
+      if (step === 0) return '0';
+      const sign = step < 0 ? '−' : '';
+      const abs = Math.abs(step);
+      const map = { 1: 'π/4', 2: 'π/2', 3: '3π/4', 4: 'π' };
+      return sign + map[abs];
+    }
+
+    function formatCStr(step, withSign = false) {
+      if (step === 0) return '0';
+      if (state.unit === 'deg') {
+        const deg = step * 45;
+        if (withSign) return deg > 0 ? `+ ${deg}°` : `− ${Math.abs(deg)}°`;
+        return `${deg}°`;
+      } else {
+        const txt = formatPiQuarter(Math.abs(step));
+        if (withSign) return step > 0 ? `+ ${txt}` : `− ${txt}`;
+        return step < 0 ? `−${txt}` : txt;
+      }
+    }
+
+    function formatPeriodStr(b) {
+      const absB = Math.abs(b);
+      const deg = 360 / absB;
+      const degTxt = Number.isInteger(deg) ? `${deg}°` : `${deg.toFixed(1)}°`;
+      const radMap = {
+        '0.5': '4π', '1': '2π', '1.5': '4π/3', '2': 'π',
+        '2.5': '4π/5', '3': '2π/3', '3.5': '4π/7', '4': 'π/2'
+      };
+      const radTxt = radMap[String(absB)] || `${((2 * Math.PI) / absB).toFixed(2)}`;
+      return `${degTxt} (${radTxt} rad)`;
+    }
+
+    function baseFn(rad) {
+      return state.fn === 'sin' ? Math.sin(rad) : Math.cos(rad);
+    }
+
+    function updateUI() {
+      const { a, b, cStep, d, fn, mode } = state;
+      const fnLabel = fn === 'sin' ? 'f' : 'g';
+
+      // Atualizar valores junto aos sliders
+      document.getElementById('valA').textContent = a;
+      document.getElementById('valB').textContent = b;
+      document.getElementById('valC').textContent = formatCStr(cStep, false);
+      document.getElementById('valD').textContent = d;
+
+      // Fórmula analítica colorida
+      const aStr = `<span class="text-sky-400">${a}</span>`;
+      const bStr = `<span class="text-amber-400">${b}</span>`;
+      let inner = `${bStr}x`;
+      if (mode !== 'step1' && cStep !== 0) {
+        inner += ` <span class="text-purple-400">${formatCStr(cStep, true)}</span>`;
+      }
+      let outer = '';
+      if (mode !== 'step1' && d !== 0) {
+        outer = d > 0
+          ? ` <span class="text-rose-400">+ ${d}</span>`
+          : ` <span class="text-rose-400">− ${Math.abs(d)}</span>`;
+      }
+
+      document.getElementById('formulaDisplay').innerHTML = `${fnLabel}(x) = ${aStr}·${fn}(${inner})${outer}`;
+
+      // Contradomínio
+      const effD = mode === 'step1' ? 0 : d;
+      const yMin = effD - Math.abs(a);
+      const yMax = effD + Math.abs(a);
+      document.getElementById('formulaHint').textContent =
+        mode === 'step1'
+          ? `Passo 1 ativo (sem c e d) · Contradomínio: [${yMin}, ${yMax}]`
+          : `Contradomínio: [${yMin}, ${yMax}]`;
+
+      // Cartões de resumo
+      const ampVal = Math.abs(a);
+      document.getElementById('sumAmp').textContent = ampVal.toFixed(1).replace('.0', '');
+      document.getElementById('sumAmpNote').textContent = a < 0 ? 'Alterada por a (invertida)' : (a === 0 ? 'Onda nula (a = 0)' : 'Alterada por a');
+
+      document.getElementById('sumPeriod').textContent = formatPeriodStr(b);
+
+      if (cStep === 0) {
+        document.getElementById('sumPhase').textContent = '0';
+      } else {
+        const dir = cStep > 0 ? '← esq.' : '→ dir.';
+        document.getElementById('sumPhase').textContent = `${formatCStr(cStep, false)} (${dir})`;
+      }
+
+      document.getElementById('sumMid').textContent = `y = ${mode === 'step1' ? 0 : d}`;
+
+      draw();
+    }
+
+    function resizeCanvas() {
+      const container = document.getElementById('canvasContainer');
+      const rect = container.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+
+    function draw() {
+      const rect = document.getElementById('canvasContainer').getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      if (w < 10 || h < 10) return;
+
+      const padL = 42, padR = 22, padT = 26, padB = 30;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      // Domínio horizontal: [-π/2, 3.5π] ou [-90°, 630°] -> intervalo total 4π (ou 720°)
+      const xMin = -0.5 * Math.PI;
+      const xMax = 3.5 * Math.PI;
+      const yMin = -6.5;
+      const yMax = 6.5;
+
+      const toX = x => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+      const toY = y => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+      // Fundo
+      ctx.fillStyle = '#050811';
+      ctx.fillRect(0, 0, w, h);
+
+      // Grelha vertical (múltiplos de π/2 ou 90°)
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      const stepRad = Math.PI / 2;
+      for (let x = -stepRad; x <= xMax + 0.01; x += stepRad) {
+        const px = toX(x);
+        const isAxis = Math.abs(x) < 1e-4;
+        ctx.strokeStyle = isAxis ? '#64748b' : '#141e30';
+        ctx.lineWidth = isAxis ? 1.8 : 1;
+        ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, h - padB); ctx.stroke();
+
+        // Rótulo
+        ctx.fillStyle = isAxis ? '#cbd5e1' : '#64748b';
+        let label = '';
+        if (state.unit === 'deg') {
+          label = `${Math.round((x * 180) / Math.PI)}°`;
+        } else {
+          const halves = Math.round(x / (Math.PI / 2));
+          const map = {
+            '-1': '−π/2', '0': '0', '1': 'π/2', '2': 'π',
+            '3': '3π/2', '4': '2π', '5': '5π/2', '6': '3π', '7': '7π/2'
+          };
+          label = map[String(halves)] ?? '';
+        }
+        ctx.fillText(label, px, h - 10);
+      }
+
+      // Grelha horizontal
+      ctx.textAlign = 'right';
+      for (let y = -6; y <= 6; y += 1) {
+        const py = toY(y);
+        const isAxis = y === 0;
+        ctx.strokeStyle = isAxis ? '#64748b' : '#141e30';
+        ctx.lineWidth = isAxis ? 1.8 : 1;
+        ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(w - padR, py); ctx.stroke();
+
+        if (y % 2 === 0 || Math.abs(y) === 1) {
+          ctx.fillStyle = isAxis ? '#cbd5e1' : '#64748b';
+          ctx.fillText(y.toString(), padL - 7, py + 4);
+        }
+      }
+
+      const showBase = document.getElementById('chkBase').checked;
+      const showStep1 = document.getElementById('chkStep1').checked;
+      const showGuides = document.getElementById('chkGuides').checked;
+
+      const { a, b, cStep, d, mode } = state;
+      const cRad = cStep * (Math.PI / 4);
+      const effC = mode === 'step1' ? 0 : cRad;
+      const effD = mode === 'step1' ? 0 : d;
+
+      // 1) Curva-Mãe: sin(x) ou cos(x)
+      if (showBase) {
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        for (let i = 0; i <= plotW; i++) {
+          const x = xMin + (i / plotW) * (xMax - xMin);
+          const py = toY(baseFn(x));
+          i === 0 ? ctx.moveTo(padL + i, py) : ctx.lineTo(padL + i, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // 2) Passo 1 Intermédio: a·f(bx)
+      if (showStep1 && mode !== 'step1') {
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.78)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        for (let i = 0; i <= plotW; i++) {
+          const x = xMin + (i / plotW) * (xMax - xMin);
+          const py = toY(a * baseFn(b * x));
+          i === 0 ? ctx.moveTo(padL + i, py) : ctx.lineTo(padL + i, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Guias Visuais (Eixo médio y=d, Amplitude |a|, Período P₀)
+      if (showGuides) {
+        // Eixo médio y = d (rosa tracejado)
+        const pyD = toY(effD);
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.85)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([7, 4]);
+        ctx.beginPath(); ctx.moveTo(padL, pyD); ctx.lineTo(w - padR, pyD); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#fb7185';
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`y = ${effD}`, padL + 6, pyD - 5);
+
+        // Chaveta horizontal do Período P₀ (âmbar)
+        const P0 = (2 * Math.PI) / b;
+        const xStart = (-effC) / b;
+        // Ajustar xStart para ficar visível na janela
+        let pxStart = xStart;
+        while (pxStart < 0) pxStart += P0;
+        while (pxStart + P0 > xMax) pxStart -= P0;
+        const x1 = toX(pxStart);
+        const x2 = toX(pxStart + P0);
+        const yBr = toY(effD + Math.abs(a)) - 12;
+        const clampY = Math.max(padT + 14, Math.min(h - padB - 14, yBr));
+
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x1, clampY + 5); ctx.lineTo(x1, clampY);
+        ctx.lineTo(x2, clampY); ctx.lineTo(x2, clampY + 5);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.textAlign = 'center';
+        ctx.fillText(`P₀ = ${formatPeriodStr(b)}`, (x1 + x2) / 2, clampY - 4);
+
+        // Seta vertical de Amplitude |a| (verde)
+        if (Math.abs(a) > 0) {
+          const peakOffset = state.fn === 'sin' ? Math.PI / 2 : 0;
+          const xPeak = pxStart + (a > 0 ? peakOffset / b : (peakOffset + Math.PI) / b);
+          const xAmpPx = toX(xPeak);
+          if (xAmpPx > padL + 10 && xAmpPx < w - padR - 10) {
+            const yTop = toY(effD + Math.abs(a));
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(xAmpPx, pyD);
+            ctx.lineTo(xAmpPx, yTop);
+            ctx.stroke();
+
+            // Pontas da seta
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.moveTo(xAmpPx, yTop);
+            ctx.lineTo(xAmpPx - 4, yTop + 7);
+            ctx.lineTo(xAmpPx + 4, yTop + 7);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.textAlign = 'left';
+            ctx.fillText(`|a|=${Math.abs(a)}`, xAmpPx + 6, (pyD + yTop) / 2 + 4);
+          }
+        }
+      }
+
+      // 3) Curva Final (ou Passo 1 se modo === 'step1')
+      ctx.strokeStyle = mode === 'step1' ? '#f59e0b' : '#06b6d4';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      for (let i = 0; i <= plotW; i++) {
+        const x = xMin + (i / plotW) * (xMax - xMin);
+        const y = a * baseFn(b * x + effC) + effD;
+        const py = toY(y);
+        i === 0 ? ctx.moveTo(padL + i, py) : ctx.lineTo(padL + i, py);
+      }
+      ctx.stroke();
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = function () {
+      resizeCanvas();
+      updateUI();
+    };
+  </script>
+</body>
+</html>

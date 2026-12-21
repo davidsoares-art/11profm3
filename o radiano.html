@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O Radiano — Medida Natural</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            950: '#0a0f1a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070b14;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1e293b;
+            height: 8px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #06b6d4;
+            cursor: pointer;
+            border: 2px solid #090d16;
+            box-shadow: 0 0 12px rgba(6, 182, 212, 0.65);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        canvas {
+            touch-action: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .glass-panel {
+            background: rgba(13, 20, 36, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(51, 65, 85, 0.65);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 font-sans antialiased selection:bg-cyan-500 selection:text-slate-950">
+
+    <main class="max-w-7xl w-full mx-auto">
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            
+            <!-- LADO ESQUERDO: CANVAS E CONTROLOS -->
+            <div class="lg:col-span-7 glass-panel rounded-2xl p-4 flex flex-col justify-between shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-wider text-amber-400">Simulador 02 • A Régua do Raio</span>
+                        <h1 class="text-base sm:text-lg font-bold text-white">1 Radiano = Arco com o comprimento do Raio R</h1>
+                    </div>
+                    <button onclick="triggerWrapAnimation()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-amber-500/25 transition flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Enrolar Raio no Arco
+                    </button>
+                </div>
+
+                <div class="relative w-full aspect-square max-h-[440px] mx-auto bg-slate-950 rounded-xl border border-slate-800 overflow-hidden shadow-inner">
+                    <canvas id="canvas-radian"></canvas>
+                    <div id="anim-badge" class="hidden absolute top-3 left-3 bg-amber-500 text-slate-950 text-xs font-mono font-extrabold px-3 py-1.5 rounded-lg shadow-lg">
+                        A encostar segmento de comprimento R ao perímetro...
+                    </div>
+                    <div class="absolute bottom-2.5 left-2.5 right-2.5 bg-slate-900/90 backdrop-blur px-3 py-2 rounded-lg border border-slate-800 flex flex-wrap justify-between items-center text-xs font-mono">
+                        <span>Abertura: <strong id="canvas-deg" class="text-white">57.3°</strong></span>
+                        <span>Comprimento do Arco: <strong id="canvas-rad" class="text-amber-400">1.00 raios (rad)</strong></span>
+                    </div>
+                </div>
+
+                <!-- Slider e Marcos -->
+                <div class="mt-4 space-y-3">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-mono text-slate-400">0</span>
+                        <input type="range" id="slider-deg" min="0" max="360" step="0.1" value="57.2958" class="flex-1" oninput="setAngle(Number(this.value))">
+                        <span class="text-xs font-mono text-slate-400">2π</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <button onclick="setAngle(57.29578)" class="p-2 rounded-xl bg-amber-950/60 hover:bg-amber-800/60 border border-amber-600/50 text-xs font-mono font-bold text-amber-200 transition">1 rad ≈ 57.3°</button>
+                        <button onclick="setAngle(90)" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-mono font-semibold transition">π/2 (90°)</button>
+                        <button onclick="setAngle(180)" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-mono font-semibold transition">π ≈ 3.14 (180°)</button>
+                        <button onclick="setAngle(360)" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-mono font-semibold transition">2π ≈ 6.28 (360°)</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LADO DIREITO: CONVERSOR, EXPLICAÇÃO E TABELA -->
+            <div class="lg:col-span-5 flex flex-col gap-4">
+                <!-- Conversor Bidirecional -->
+                <div class="glass-panel rounded-2xl p-5 shadow-xl">
+                    <h2 class="text-sm font-bold text-white mb-1">Conversor Bidirecional (Graus ↔ Radianos)</h2>
+                    <p class="text-xs text-slate-400 mb-4">Referência: <span class="font-mono text-cyan-300 font-bold">180° = π rad</span> (meia volta = 3,1416 raios)</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-700 focus-within:border-cyan-500 transition">
+                            <label class="block text-[11px] font-mono text-slate-400 mb-1">GRAUS (°)</label>
+                            <input type="number" id="input-deg-conv" value="57.3" step="any" oninput="convertFromDeg(this.value)" class="w-full bg-transparent text-xl font-mono font-bold text-white outline-none">
+                        </div>
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-700 focus-within:border-amber-500 transition">
+                            <label class="block text-[11px] font-mono text-slate-400 mb-1">RADIANOS (Código JS/Python)</label>
+                            <input type="number" id="input-rad-conv" value="1.00" step="any" oninput="convertFromRad(this.value)" class="w-full bg-transparent text-xl font-mono font-bold text-amber-400 outline-none">
+                        </div>
+                    </div>
+
+                    <div class="mt-3 bg-slate-900/90 px-3 py-2.5 rounded-xl border border-slate-800 flex items-center justify-between">
+                        <span class="text-xs text-slate-400">Fração exata em π:</span>
+                        <span id="exact-pi" class="font-mono text-sm font-bold text-emerald-300">≈ 0.32π rad</span>
+                    </div>
+                </div>
+
+                <!-- Explicação Intuitiva -->
+                <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-amber-400">
+                    <h2 class="text-sm font-bold text-amber-300 mb-1.5">Quantos raios cabem numa volta?</h2>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Se pegares no raio <span class="font-mono text-amber-300">R</span> como uma fita métrica flexível e a colares à volta do círculo:
+                        <br>• Em <strong>180° (meia volta)</strong> cabem exatamente <strong>3,14159... raios</strong> (o número <strong>π</strong>).
+                        <br>• Em <strong>360° (volta completa)</strong> cabem <strong>6,28318... raios</strong> (<strong>2π rad</strong>).
+                    </p>
+                </div>
+
+                <!-- Tabela Rápida -->
+                <div class="glass-panel rounded-2xl p-4 overflow-hidden">
+                    <div class="flex items-center justify-between mb-2">
+                        <h2 class="text-xs font-mono uppercase tracking-wider text-slate-300 font-bold">Ângulos Notáveis (Clica para testar)</h2>
+                        <span class="text-[11px] text-cyan-400 font-mono">Math.sin(rad)</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs font-mono">
+                            <thead>
+                                <tr class="border-b border-slate-800 text-slate-400">
+                                    <th class="py-1.5 px-2">Graus</th>
+                                    <th class="py-1.5 px-2">Fração π</th>
+                                    <th class="py-1.5 px-2">Decimal (JS)</th>
+                                    <th class="py-1.5 px-2 text-right">Ver</th>
+                                </tr>
+                            </thead>
+                            <tbody id="key-table" class="divide-y divide-slate-800/70"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        const state = {
+            angleDeg: 57.29578,
+            wrapAnimRunning: false,
+            wrapAnimProgress: 0
+        };
+
+        const keyAnglesTable = [
+            { deg: 0, piStr: '0 rad', dec: '0.00' },
+            { deg: 30, piStr: 'π / 6', dec: '0.52' },
+            { deg: 45, piStr: 'π / 4', dec: '0.79' },
+            { deg: 60, piStr: 'π / 3', dec: '1.05' },
+            { deg: 90, piStr: 'π / 2', dec: '1.57' },
+            { deg: 180, piStr: 'π', dec: '3.14' },
+            { deg: 270, piStr: '3π / 2', dec: '4.71' },
+            { deg: 360, piStr: '2π', dec: '6.28' }
+        ];
+
+        function setupCanvas(canvas) {
+            if (!canvas || !canvas.parentElement) return null;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return null;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, width: rect.width, height: rect.height };
+        }
+
+        function populateKeyAnglesTable() {
+            const tbody = document.getElementById('key-table');
+            tbody.innerHTML = keyAnglesTable.map(item => `
+                <tr class="hover:bg-slate-800/60 transition cursor-pointer" onclick="setAngle(${item.deg})">
+                    <td class="py-1.5 px-2 font-bold text-white">${item.deg}°</td>
+                    <td class="py-1.5 px-2 text-amber-400 font-bold">${item.piStr}</td>
+                    <td class="py-1.5 px-2 text-slate-400">${item.dec}</td>
+                    <td class="py-1.5 px-2 text-right">
+                        <span class="px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800/60 text-[10px]">Ver</span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function formatPiFraction(deg) {
+            if (Math.abs(deg) < 0.01) return '0 rad';
+            const ratio = deg / 180;
+            const denoms = [1, 2, 3, 4, 6, 8, 12];
+            for (const d of denoms) {
+                const n = Math.round(ratio * d);
+                if (Math.abs(ratio - n / d) < 0.005) {
+                    if (d === 1) return n === 1 ? 'π rad' : `${n}π rad`;
+                    if (n === 1) return `π / ${d} rad`;
+                    if (n === -1) return `-π / ${d} rad`;
+                    return `${n}π / ${d} rad`;
+                }
+            }
+            return `≈ ${ratio.toFixed(2)}π rad`;
+        }
+
+        function setAngle(deg) {
+            state.angleDeg = Math.max(0, Math.min(360, deg));
+            const rad = (state.angleDeg * Math.PI) / 180;
+
+            document.getElementById('slider-deg').value = state.angleDeg;
+            document.getElementById('input-deg-conv').value = Number(state.angleDeg.toFixed(1));
+            document.getElementById('input-rad-conv').value = Number(rad.toFixed(3));
+            document.getElementById('canvas-deg').textContent = `${state.angleDeg.toFixed(1)}°`;
+            document.getElementById('canvas-rad').textContent = `${rad.toFixed(2)} raios (rad)`;
+            document.getElementById('exact-pi').textContent = formatPiFraction(state.angleDeg);
+
+            drawCanvas();
+        }
+
+        function convertFromDeg(val) {
+            const deg = parseFloat(val);
+            if (isNaN(deg)) return;
+            const rad = (deg * Math.PI) / 180;
+            document.getElementById('input-rad-conv').value = Number(rad.toFixed(3));
+            document.getElementById('exact-pi').textContent = formatPiFraction(deg);
+            state.angleDeg = ((deg % 360) + 360) % 360;
+            if (deg === 360) state.angleDeg = 360;
+            document.getElementById('slider-deg').value = state.angleDeg;
+            document.getElementById('canvas-deg').textContent = `${deg.toFixed(1)}°`;
+            document.getElementById('canvas-rad').textContent = `${rad.toFixed(2)} raios (rad)`;
+            drawCanvas();
+        }
+
+        function convertFromRad(val) {
+            const rad = parseFloat(val);
+            if (isNaN(rad)) return;
+            const deg = (rad * 180) / Math.PI;
+            document.getElementById('input-deg-conv').value = Number(deg.toFixed(2));
+            document.getElementById('exact-pi').textContent = formatPiFraction(deg);
+            state.angleDeg = ((deg % 360) + 360) % 360;
+            if (Math.abs(deg - 360) < 0.1) state.angleDeg = 360;
+            document.getElementById('slider-deg').value = state.angleDeg;
+            document.getElementById('canvas-deg').textContent = `${deg.toFixed(1)}°`;
+            document.getElementById('canvas-rad').textContent = `${rad.toFixed(2)} raios (rad)`;
+            drawCanvas();
+        }
+
+        function triggerWrapAnimation() {
+            if (state.wrapAnimRunning) return;
+            state.wrapAnimRunning = true;
+            state.wrapAnimProgress = 0;
+            document.getElementById('anim-badge').classList.remove('hidden');
+
+            const duration = 1800;
+            const startTime = performance.now();
+
+            function step(now) {
+                const t = Math.min(1, (now - startTime) / duration);
+                const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+                state.wrapAnimProgress = ease;
+                setAngle(ease * 57.29578);
+
+                if (t < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    state.wrapAnimRunning = false;
+                    setTimeout(() => {
+                        document.getElementById('anim-badge').classList.add('hidden');
+                    }, 1500);
+                }
+            }
+            requestAnimationFrame(step);
+        }
+
+        function drawCanvas() {
+            const canvas = document.getElementById('canvas-radian');
+            const setup = setupCanvas(canvas);
+            if (!setup) return;
+            const { ctx, width, height } = setup;
+
+            const cx = width / 2;
+            const cy = height / 2 - 12;
+            const radius = Math.min(width, height) * 0.34;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Eixos
+            ctx.strokeStyle = 'rgba(71, 85, 105, 0.4)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(20, cy); ctx.lineTo(width - 20, cy);
+            ctx.moveTo(cx, 20); ctx.lineTo(cx, height - 45);
+            ctx.stroke();
+
+            // Circunferência base
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Marcas de 1, 2, 3, π, 4, 5, 6, 2π radianos
+            const radMarks = [
+                { r: 1, label: '1 rad' },
+                { r: 2, label: '2 rad' },
+                { r: 3, label: '3 rad' },
+                { r: Math.PI, label: 'π (3.14)' },
+                { r: 4, label: '4 rad' },
+                { r: 5, label: '5 rad' },
+                { r: 6, label: '6 rad' },
+                { r: 2 * Math.PI, label: '2π (6.28)' }
+            ];
+
+            ctx.font = '10px JetBrains Mono, monospace';
+            radMarks.forEach(m => {
+                const mx = cx + radius * Math.cos(m.r);
+                const my = cy - radius * Math.sin(m.r);
+                ctx.fillStyle = m.label.includes('π') ? '#22d3ee' : '#64748b';
+                ctx.beginPath();
+                ctx.arc(mx, my, m.label.includes('π') ? 4 : 2.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                const lx = cx + (radius + 25) * Math.cos(m.r);
+                const ly = cy - (radius + 21) * Math.sin(m.r);
+                ctx.textAlign = 'center';
+                ctx.fillText(m.label, lx, ly + 3);
+            });
+
+            const rad = (state.angleDeg * Math.PI) / 180;
+            const px = cx + radius * Math.cos(rad);
+            const py = cy - radius * Math.sin(rad);
+
+            // Setor circular
+            if (rad > 0) {
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, 0, -rad, true);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // Raio base R
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + radius, cy);
+            ctx.stroke();
+
+            ctx.fillStyle = '#22d3ee';
+            ctx.font = 'bold 12px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('Raio = R', cx + radius / 2, cy + 16);
+
+            // Raio final
+            ctx.strokeStyle = 'rgba(34, 211, 238, 0.65)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+
+            // Arco Âmbar (Comprimento = rad * R)
+            if (rad > 0) {
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 5.5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, 0, -rad, true);
+                ctx.stroke();
+            }
+
+            // Segmento tangente restante durante a animação de enrolar
+            if (state.wrapAnimRunning && state.wrapAnimProgress < 1) {
+                const remLen = radius * (1 - state.wrapAnimProgress);
+                const tx = px - remLen * Math.sin(rad);
+                const ty = py - remLen * Math.cos(rad);
+                ctx.strokeStyle = '#fbbf24';
+                ctx.setLineDash([4, 3]);
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(px, py);
+                ctx.lineTo(tx, ty);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Ponto P
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(px, py, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#090d16';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        window.addEventListener('resize', drawCanvas);
+
+        window.onload = function () {
+            populateKeyAnglesTable();
+            setAngle(57.29578);
+        };
+    </script>
+</body>
+</html>
+```[cite: 1]

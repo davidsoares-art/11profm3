@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Do Triângulo ao Círculo — Circunferência Unitária</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            950: '#0a0f1a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070b14;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1e293b;
+            height: 8px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #06b6d4;
+            cursor: pointer;
+            border: 2px solid #090d16;
+            box-shadow: 0 0 12px rgba(6, 182, 212, 0.65);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        canvas {
+            touch-action: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+        canvas:active {
+            cursor: grabbing;
+        }
+        .glass-panel {
+            background: rgba(13, 20, 36, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(51, 65, 85, 0.65);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 font-sans antialiased selection:bg-cyan-500 selection:text-slate-950">
+
+    <main class="max-w-7xl w-full mx-auto">
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            
+            <!-- LADO ESQUERDO: ÁREA VISUAL (CANVAS) -->
+            <div class="lg:col-span-7 glass-panel rounded-2xl p-4 flex flex-col justify-between shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Simulador 01 • Circunferência Unitária (r = 1)</span>
+                        <h1 class="text-base sm:text-lg font-bold text-white">Arrasta o ponto <span class="text-amber-400 font-mono">P</span> sobre a circunferência</h1>
+                    </div>
+                    <label class="inline-flex items-center gap-2 cursor-pointer bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-700 hover:border-cyan-500/50 transition">
+                        <input type="checkbox" id="toggle-tan" class="w-4 h-4 accent-rose-500 rounded" onchange="drawCanvas()">
+                        <span class="text-xs font-semibold text-rose-300">Eixo da Tangente (x = 1)</span>
+                    </label>
+                </div>
+
+                <!-- Container Responsivo do Canvas -->
+                <div class="relative w-full aspect-square max-h-[460px] mx-auto bg-slate-950 rounded-xl border border-slate-800 overflow-hidden shadow-inner">
+                    <canvas id="canvas-circle"></canvas>
+                    <!-- Legenda flutuante -->
+                    <div class="absolute bottom-2.5 left-2.5 right-2.5 flex flex-wrap justify-between gap-2 bg-slate-900/90 backdrop-blur px-3 py-2 rounded-lg border border-slate-800 text-[11px] font-mono">
+                        <span class="flex items-center gap-1.5 text-amber-300"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Hipotenusa = 1</span>
+                        <span class="flex items-center gap-1.5 text-cyan-400"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>x = cos(α) (+ ciano / − laranja)</span>
+                        <span class="flex items-center gap-1.5 text-emerald-400"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>y = sin(α) (+ verde / − rosa)</span>
+                    </div>
+                </div>
+
+                <!-- Slider e Botões Rápidos -->
+                <div class="mt-4 space-y-3">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-mono text-slate-400 w-9">0°</span>
+                        <input type="range" id="slider-deg" min="0" max="360" step="1" value="40" class="flex-1" oninput="setAngle(Number(this.value))">
+                        <span class="text-xs font-mono text-slate-400 w-10 text-right">360°</span>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5 justify-center">
+                        <button onclick="setAngle(30)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-600 text-xs font-mono font-semibold transition">30°</button>
+                        <button onclick="setAngle(45)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-600 text-xs font-mono font-semibold transition">45°</button>
+                        <button onclick="setAngle(60)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-600 text-xs font-mono font-semibold transition">60°</button>
+                        <button onclick="setAngle(90)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-600 text-xs font-mono font-semibold transition">90°</button>
+                        <button onclick="setAngle(120)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-600 text-xs font-mono font-semibold transition">120°</button>
+                        <button onclick="setAngle(150)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-600 text-xs font-mono font-semibold transition">150°</button>
+                        <button onclick="setAngle(210)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-600 text-xs font-mono font-semibold transition">210°</button>
+                        <button onclick="setAngle(315)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-600 text-xs font-mono font-semibold transition">315°</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LADO DIREITO: TELEMETRIA & DEFINIÇÃO DE EXTENSÃO -->
+            <div class="lg:col-span-5 flex flex-col gap-4">
+                <!-- Leituras em Tempo Real -->
+                <div class="glass-panel rounded-2xl p-5 shadow-xl">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+                        <div>
+                            <span class="text-xs font-mono text-slate-400">TELEMETRIA DO PONTO P</span>
+                            <div class="flex items-baseline gap-2 mt-0.5">
+                                <span id="t-deg" class="text-3xl font-extrabold font-mono text-white">40°</span>
+                                <span id="t-rad" class="text-sm font-mono text-cyan-400">(0.70 rad)</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs font-mono text-slate-400 block">POSIÇÃO</span>
+                            <span id="t-quad" class="inline-block mt-1 px-3 py-1 rounded-lg bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-xs font-bold">1.º Quadrante</span>
+                        </div>
+                    </div>
+
+                    <!-- Coordenadas P(x, y) -->
+                    <div class="grid grid-cols-2 gap-3 mb-3">
+                        <div id="t-cos-card" class="bg-slate-900/90 border border-cyan-500/40 rounded-xl p-3 transition-colors">
+                            <div class="text-xs text-cyan-400 font-semibold flex items-center justify-between">
+                                <span>Abcissa (X)</span>
+                                <span class="font-mono text-[11px] bg-slate-950 px-1.5 py-0.5 rounded">cos(α)</span>
+                            </div>
+                            <div id="t-cos" class="text-2xl font-mono font-bold text-white mt-1">+0.77</div>
+                            <div id="t-cos-sign" class="text-[11px] text-slate-400 mt-0.5">Positivo (+) à direita</div>
+                        </div>
+
+                        <div id="t-sin-card" class="bg-slate-900/90 border border-emerald-500/40 rounded-xl p-3 transition-colors">
+                            <div class="text-xs text-emerald-400 font-semibold flex items-center justify-between">
+                                <span>Ordenada (Y)</span>
+                                <span class="font-mono text-[11px] bg-slate-950 px-1.5 py-0.5 rounded">sin(α)</span>
+                            </div>
+                            <div id="t-sin" class="text-2xl font-mono font-bold text-white mt-1">+0.64</div>
+                            <div id="t-sin-sign" class="text-[11px] text-slate-400 mt-0.5">Positivo (+) acima</div>
+                        </div>
+                    </div>
+
+                    <!-- Coordenadas e Tangente -->
+                    <div class="bg-slate-950 rounded-xl p-3 border border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                        <div>
+                            <span class="text-slate-400">P(cos α, sin α) = </span>
+                            <span id="t-coords" class="text-amber-300 font-bold">P(0.77, 0.64)</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400">tan(α) = </span>
+                            <span id="t-tan" class="text-rose-400 font-bold">0.84</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Explicação Dinâmica da Definição de Extensão -->
+                <div id="t-extension-box" class="glass-panel rounded-2xl p-4 border-l-4 border-l-cyan-400 transition-all">
+                    <h2 id="t-ext-title" class="text-sm font-bold text-cyan-300 mb-1.5">
+                        1.º Quadrante (0° &lt; α &lt; 90°): Triângulo Retângulo Direto
+                    </h2>
+                    <p id="t-ext-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Com raio (hipotenusa) igual a <strong>1</strong>, o triângulo retângulo encaixa perfeitamente no 1.º quadrante: <span class="font-mono text-cyan-300">cos(α) = x / 1 = x</span> e <span class="font-mono text-emerald-300">sin(α) = y / 1 = y</span>. Ambos são positivos.
+                    </p>
+                </div>
+
+                <!-- Nota de Programação (11.º PSI / GEI) -->
+                <div class="glass-panel rounded-2xl p-4 bg-slate-900/95 border border-slate-700">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-mono font-bold text-emerald-400">&lt;/&gt; Vetor Direção em Jogos &amp; Gráficos 2D</span>
+                        <span class="text-[10px] font-mono text-slate-400">JS / C# / Python</span>
+                    </div>
+                    <pre id="t-code-snippet" class="text-[11px] sm:text-xs font-mono bg-slate-950 p-3 rounded-xl text-slate-200 overflow-x-auto border border-slate-800 leading-relaxed">// Direção para ângulo = 40°
+const rad = 40 * (Math.PI / 180);
+const vx = Math.cos(rad); // +0.77
+const vy = Math.sin(rad); // +0.64</pre>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        const state = {
+            angleDeg: 40,
+            isDragging: false
+        };
+
+        function setupCanvas(canvas) {
+            if (!canvas || !canvas.parentElement) return null;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return null;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, width: rect.width, height: rect.height };
+        }
+
+        function setAngle(deg) {
+            state.angleDeg = ((deg % 360) + 360) % 360;
+            if (deg === 360) state.angleDeg = 360;
+            document.getElementById('slider-deg').value = state.angleDeg;
+            updateTelemetry();
+            drawCanvas();
+        }
+
+        function updateTelemetry() {
+            const deg = state.angleDeg;
+            const rad = (deg * Math.PI) / 180;
+            const rawCos = Math.cos(rad);
+            const rawSin = Math.sin(rad);
+            const cosVal = Math.abs(rawCos) < 1e-4 ? 0 : rawCos;
+            const sinVal = Math.abs(rawSin) < 1e-4 ? 0 : rawSin;
+
+            document.getElementById('t-deg').textContent = `${Math.round(deg)}°`;
+            document.getElementById('t-rad').textContent = `(${rad.toFixed(2)} rad)`;
+
+            const cosStr = (cosVal > 0 ? '+' : '') + cosVal.toFixed(2);
+            const sinStr = (sinVal > 0 ? '+' : '') + sinVal.toFixed(2);
+
+            document.getElementById('t-cos').textContent = cosStr;
+            document.getElementById('t-sin').textContent = sinStr;
+            document.getElementById('t-coords').textContent = `P(${cosVal.toFixed(2)}, ${sinVal.toFixed(2)})`;
+
+            const cosCard = document.getElementById('t-cos-card');
+            const sinCard = document.getElementById('t-sin-card');
+            cosCard.className = cosVal >= 0
+                ? 'bg-slate-900/90 border border-cyan-500/40 rounded-xl p-3 transition-colors'
+                : 'bg-slate-900/90 border border-amber-500/50 rounded-xl p-3 transition-colors';
+            sinCard.className = sinVal >= 0
+                ? 'bg-slate-900/90 border border-emerald-500/40 rounded-xl p-3 transition-colors'
+                : 'bg-slate-900/90 border border-rose-500/50 rounded-xl p-3 transition-colors';
+
+            document.getElementById('t-cos-sign').textContent =
+                cosVal > 0 ? 'Positivo (+) à direita' : cosVal < 0 ? 'Negativo (−) à esquerda' : 'Nulo (0) sobre eixo Y';
+            document.getElementById('t-sin-sign').textContent =
+                sinVal > 0 ? 'Positivo (+) acima' : sinVal < 0 ? 'Negativo (−) abaixo' : 'Nulo (0) sobre eixo X';
+
+            const tanEl = document.getElementById('t-tan');
+            if (Math.abs(cosVal) < 1e-4) {
+                tanEl.textContent = 'Indefinida';
+            } else {
+                const t = sinVal / cosVal;
+                tanEl.textContent = (Math.abs(t) < 1e-4 ? 0 : t).toFixed(2);
+            }
+
+            const norm = deg % 360;
+            const quadEl = document.getElementById('t-quad');
+            const extBox = document.getElementById('t-extension-box');
+            const extTitle = document.getElementById('t-ext-title');
+            const extDesc = document.getElementById('t-ext-desc');
+
+            if (norm === 0 || norm === 90 || norm === 180 || norm === 270) {
+                quadEl.textContent = 'Sobre o Eixo';
+                extBox.className = 'glass-panel rounded-2xl p-4 border-l-4 border-l-slate-400 transition-all';
+                extTitle.className = 'text-sm font-bold text-slate-200 mb-1.5';
+                extTitle.textContent = `Ângulo Axial (${Math.round(deg)}°): Sem triângulo, vale a coordenada P(x, y)`;
+                extDesc.innerHTML = `Nos eixos não existe triângulo retângulo, mas a <strong>definição de extensão</strong> continua a funcionar: lemos diretamente as coordenadas do ponto na circunferência de raio 1: <strong>cos(${Math.round(deg)}°) = ${cosVal.toFixed(0)}</strong> e <strong>sin(${Math.round(deg)}°) = ${sinVal.toFixed(0)}</strong>.`;
+            } else if (norm > 0 && norm < 90) {
+                quadEl.textContent = '1.º Quadrante (+, +)';
+                extBox.className = 'glass-panel rounded-2xl p-4 border-l-4 border-l-cyan-400 transition-all';
+                extTitle.className = 'text-sm font-bold text-cyan-300 mb-1.5';
+                extTitle.textContent = '1.º Quadrante (0° < α < 90°): Triângulo Retângulo Direto';
+                extDesc.innerHTML = `Com hipotenusa = <strong>1</strong>, o triângulo retângulo encaixa no 1.º quadrante: <span class="font-mono text-cyan-300">cos(α) = x</span> e <span class="font-mono text-emerald-300">sin(α) = y</span>. Ambos são positivos.`;
+            } else if (norm > 90 && norm < 180) {
+                const ref = Math.round(180 - norm);
+                quadEl.textContent = '2.º Quadrante (−, +)';
+                extBox.className = 'glass-panel rounded-2xl p-4 border-l-4 border-l-amber-400 transition-all';
+                extTitle.className = 'text-sm font-bold text-amber-300 mb-1.5';
+                extTitle.textContent = `2.º Quadrante: Definição de Extensão (Ref. ${ref}°)`;
+                extDesc.innerHTML = `Acima de 90° não há triângulo retângulo original. Por <strong>definição</strong>, mantemos <span class="font-mono text-white">cos(α) = x</span> e <span class="font-mono text-white">sin(α) = y</span>. O triângulo auxiliar (ângulo agudo <strong>${ref}°</strong> com o eixo X) dá o tamanho, mas como <strong>x está à esquerda</strong>, <span class="font-mono text-amber-300">cos(${Math.round(deg)}°) = -cos(${ref}°)</span>.`;
+            } else if (norm > 180 && norm < 270) {
+                const ref = Math.round(norm - 180);
+                quadEl.textContent = '3.º Quadrante (−, −)';
+                extBox.className = 'glass-panel rounded-2xl p-4 border-l-4 border-l-rose-400 transition-all';
+                extTitle.className = 'text-sm font-bold text-rose-300 mb-1.5';
+                extTitle.textContent = `3.º Quadrante: Ambas as coordenadas negativas (Ref. ${ref}°)`;
+                extDesc.innerHTML = `Usando o triângulo auxiliar de <strong>${ref}°</strong> encostado ao eixo X: o ponto P está à esquerda (<strong>x &lt; 0</strong>) e abaixo da origem (<strong>y &lt; 0</strong>). Logo, tanto <span class="font-mono text-amber-300">cos(α)</span> como <span class="font-mono text-rose-300">sin(α)</span> são negativos.`;
+            } else {
+                const ref = Math.round(360 - norm);
+                quadEl.textContent = '4.º Quadrante (+, −)';
+                extBox.className = 'glass-panel rounded-2xl p-4 border-l-4 border-l-emerald-400 transition-all';
+                extTitle.className = 'text-sm font-bold text-emerald-300 mb-1.5';
+                extTitle.textContent = `4.º Quadrante: X positivo, Y negativo (Ref. ${ref}°)`;
+                extDesc.innerHTML = `No triângulo auxiliar de <strong>${ref}°</strong> com o eixo X: estamos à direita da origem (<span class="font-mono text-cyan-300">cos(α) &gt; 0</span>) mas abaixo do eixo X (<span class="font-mono text-rose-300">sin(α) &lt; 0</span>).`;
+            }
+
+            document.getElementById('t-code-snippet').textContent =
+`// Direção para ângulo = ${Math.round(deg)}°
+const rad = ${Math.round(deg)} * (Math.PI / 180); // ${rad.toFixed(2)} rad
+const vx = Math.cos(rad); // ${cosStr}
+const vy = Math.sin(rad); // ${sinStr}`;
+        }
+
+        function drawCanvas() {
+            const canvas = document.getElementById('canvas-circle');
+            const setup = setupCanvas(canvas);
+            if (!setup) return;
+            const { ctx, width, height } = setup;
+
+            const cx = width / 2;
+            const cy = height / 2 - 14;
+            const radius = Math.min(width, height) * 0.34;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Grelha subtil
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+            ctx.lineWidth = 1;
+            const step = radius / 2;
+            for (let x = cx % step; x < width; x += step) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+            }
+            for (let y = cy % step; y < height; y += step) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+            }
+
+            // Rótulos dos Quadrantes
+            ctx.font = '600 12px Inter, sans-serif';
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.32)';
+            ctx.textAlign = 'center';
+            ctx.fillText('1.º Q (+,+)', cx + radius * 0.62, cy - radius * 0.62);
+            ctx.fillText('2.º Q (−,+)', cx - radius * 0.62, cy - radius * 0.62);
+            ctx.fillText('3.º Q (−,−)', cx - radius * 0.62, cy + radius * 0.62);
+            ctx.fillText('4.º Q (+,−)', cx + radius * 0.62, cy + radius * 0.62);
+
+            // Eixos X e Y
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(18, cy); ctx.lineTo(width - 18, cy);
+            ctx.moveTo(cx, 18); ctx.lineTo(cx, height - 48);
+            ctx.stroke();
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '600 11px JetBrains Mono, monospace';
+            ctx.fillText('x', width - 12, cy - 6);
+            ctx.fillText('y', cx + 10, 22);
+            ctx.fillText('1', cx + radius + 8, cy + 14);
+            ctx.fillText('-1', cx - radius - 12, cy + 14);
+            ctx.fillText('1', cx - 12, cy - radius - 6);
+            ctx.fillText('-1', cx - 14, cy + radius + 14);
+
+            // Circunferência Unitária
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.stroke();
+
+            const rad = (state.angleDeg * Math.PI) / 180;
+            const cosVal = Math.cos(rad);
+            const sinVal = Math.sin(rad);
+            const px = cx + radius * cosVal;
+            const py = cy - radius * sinVal;
+
+            // Linha da Tangente em x = 1 (opcional)
+            if (document.getElementById('toggle-tan').checked) {
+                const tanX = cx + radius;
+                ctx.save();
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(tanX, 18);
+                ctx.lineTo(tanX, height - 48);
+                ctx.stroke();
+                ctx.restore();
+
+                if (Math.abs(cosVal) > 0.08) {
+                    const tanVal = sinVal / cosVal;
+                    const ty = cy - radius * tanVal;
+                    const clampedTy = Math.max(18, Math.min(height - 48, ty));
+
+                    ctx.save();
+                    ctx.setLineDash([3, 3]);
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(tanX, clampedTy);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.lineWidth = 3.5;
+                    ctx.beginPath();
+                    ctx.moveTo(tanX, cy);
+                    ctx.lineTo(tanX, clampedTy);
+                    ctx.stroke();
+
+                    if (ty >= 18 && ty <= height - 48) {
+                        ctx.fillStyle = '#fb7185';
+                        ctx.beginPath();
+                        ctx.arc(tanX, ty, 4.5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.font = 'bold 11px JetBrains Mono, monospace';
+                        ctx.textAlign = 'right';
+                        ctx.fillText(`tan=${tanVal.toFixed(2)}`, tanX - 8, ty - 6);
+                    }
+                }
+            }
+
+            // Triângulo Retângulo (Direto no 1.º Q ou Auxiliar nos 2.º, 3.º, 4.º Q)
+            const isFirstQuad = state.angleDeg > 0 && state.angleDeg < 90;
+            ctx.fillStyle = isFirstQuad ? 'rgba(6, 182, 212, 0.14)' : 'rgba(245, 158, 11, 0.12)';
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(px, cy);
+            ctx.lineTo(px, py);
+            ctx.closePath();
+            ctx.fill();
+
+            // Símbolo de Ângulo Reto (90°) no pé da perpendicular no eixo X
+            if (Math.abs(cosVal) > 0.12 && Math.abs(sinVal) > 0.12) {
+                const sq = 10;
+                const dirX = cosVal > 0 ? -1 : 1;
+                const dirY = sinVal > 0 ? -1 : 1;
+                ctx.strokeStyle = 'rgba(226, 232, 240, 0.65)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(px + dirX * sq, cy);
+                ctx.lineTo(px + dirX * sq, cy + dirY * sq);
+                ctx.lineTo(px, cy + dirY * sq);
+                ctx.stroke();
+            }
+
+            // Arco do Ângulo Principal α (desde semieixo positivo Ox)
+            if (state.angleDeg > 0) {
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 26, 0, -rad, true);
+                ctx.stroke();
+            }
+
+            // Arco tracejado do ângulo agudo de referência com o eixo X (nos 2.º, 3.º, 4.º Q)
+            const norm = state.angleDeg % 360;
+            if (norm > 90 && norm !== 180 && norm !== 270) {
+                ctx.save();
+                ctx.setLineDash([3, 3]);
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                if (norm < 180) {
+                    ctx.arc(cx, cy, 38, -rad, Math.PI, true);
+                } else if (norm < 270) {
+                    ctx.arc(cx, cy, 38, Math.PI, -rad, true);
+                } else {
+                    ctx.arc(cx, cy, 38, -rad, 0, true);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Segmento X = cos(α)
+            ctx.strokeStyle = cosVal >= 0 ? '#22d3ee' : '#f59e0b';
+            ctx.lineWidth = 4.5;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(px, cy);
+            ctx.stroke();
+
+            // Segmento Y = sin(α)
+            ctx.strokeStyle = sinVal >= 0 ? '#34d399' : '#fb7185';
+            ctx.lineWidth = 4.5;
+            ctx.beginPath();
+            ctx.moveTo(px, cy);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+
+            // Hipotenusa = Raio = 1
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+
+            // Etiquetas dinâmicas nos catetos
+            ctx.font = 'bold 11px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            if (Math.abs(cosVal) > 0.22) {
+                ctx.fillStyle = cosVal >= 0 ? '#22d3ee' : '#fbbf24';
+                const labelY = sinVal >= 0 ? cy + 16 : cy - 8;
+                ctx.fillText(`x=${cosVal.toFixed(2)}`, (cx + px) / 2, labelY);
+            }
+            if (Math.abs(sinVal) > 0.22) {
+                ctx.fillStyle = sinVal >= 0 ? '#34d399' : '#fb7185';
+                const labelX = cosVal >= 0 ? px + 36 : px - 36;
+                ctx.fillText(`y=${sinVal.toFixed(2)}`, labelX, (cy + py) / 2 + 4);
+            }
+
+            // Ponto P arrastável
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.arc(px, py, 9.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#090d16';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // Coordenada P(x, y)
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.textAlign = cosVal >= 0 ? 'left' : 'right';
+            ctx.fillText(
+                `P(${cosVal.toFixed(2)}, ${sinVal.toFixed(2)})`,
+                px + (cosVal >= 0 ? 15 : -15),
+                py + (sinVal >= 0 ? -14 : 20)
+            );
+        }
+
+        function initDrag() {
+            const canvas = document.getElementById('canvas-circle');
+            const getDeg = (clientX, clientY) => {
+                const rect = canvas.getBoundingClientRect();
+                const cx = rect.width / 2;
+                const cy = rect.height / 2 - 14;
+                const dx = clientX - rect.left - cx;
+                const dy = cy - (clientY - rect.top);
+                let deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+                if (deg < 0) deg += 360;
+                return Math.round(deg);
+            };
+
+            canvas.addEventListener('mousedown', (e) => {
+                state.isDragging = true;
+                setAngle(getDeg(e.clientX, e.clientY));
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (state.isDragging) setAngle(getDeg(e.clientX, e.clientY));
+            });
+            window.addEventListener('mouseup', () => { state.isDragging = false; });
+
+            canvas.addEventListener('touchstart', (e) => {
+                state.isDragging = true;
+                setAngle(getDeg(e.touches[0].clientX, e.touches[0].clientY));
+            }, { passive: true });
+            canvas.addEventListener('touchmove', (e) => {
+                if (state.isDragging) setAngle(getDeg(e.touches[0].clientX, e.touches[0].clientY));
+            }, { passive: true });
+            window.addEventListener('touchend', () => { state.isDragging = false; });
+        }
+
+        window.addEventListener('resize', drawCanvas);
+
+        window.onload = function () {
+            initDrag();
+            updateTelemetry();
+            drawCanvas();
+        };
+    </script>
+</body>
+</html>
+```[cite: 1]

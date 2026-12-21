@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Do Círculo à Função Trigonométrica — Onda Periódica</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            950: '#0a0f1a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070b14;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1e293b;
+            height: 8px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #06b6d4;
+            cursor: pointer;
+            border: 2px solid #090d16;
+            box-shadow: 0 0 12px rgba(6, 182, 212, 0.65);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        canvas {
+            touch-action: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .glass-panel {
+            background: rgba(13, 20, 36, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(51, 65, 85, 0.65);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 font-sans antialiased selection:bg-cyan-500 selection:text-slate-950">
+
+    <main class="max-w-7xl w-full mx-auto space-y-4">
+        
+        <!-- Barra Superior de Controlo da Onda -->
+        <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-xl">
+            <div>
+                <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Simulador 04 • Projeção Círculo → Gráfico Cartesiano</span>
+                <h1 class="text-base sm:text-lg font-bold text-white">Como uma rotação circular gera uma Onda Periódica</h1>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Seletor de Unidade (Radianos / Graus) -->
+                <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
+                    <button id="unit-mode-rad" onclick="setUnitMode('rad')" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-indigo-600 text-white transition">Radianos</button>
+                    <button id="unit-mode-deg" onclick="setUnitMode('deg')" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-400 hover:text-white transition">Graus (°)</button>
+                </div>
+
+                <!-- Seletor de Função -->
+                <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
+                    <button id="wave-mode-sin" onclick="setWaveMode('sin')" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-emerald-600 text-white transition">f(x) = sin(x)</button>
+                    <button id="wave-mode-cos" onclick="setWaveMode('cos')" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-400 hover:text-white transition">g(x) = cos(x)</button>
+                    <button id="wave-mode-both" onclick="setWaveMode('both')" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-400 hover:text-white transition">Ambas</button>
+                </div>
+
+                <!-- Botão Play/Pause -->
+                <button id="btn-wave-play" onclick="toggleWavePlay()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold shadow-lg shadow-cyan-600/20 transition flex items-center gap-1.5">
+                    <span id="wave-play-icon">▶</span>
+                    <span id="wave-play-text">Animar Rotação</span>
+                </button>
+
+                <!-- Botão Destacar Período Fundamental -->
+                <button id="btn-wave-period" onclick="togglePeriodHighlight()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-amber-600/30 border border-slate-700 text-amber-300 text-xs font-mono font-bold transition">
+                    Destacar Período (2π)
+                </button>
+            </div>
+        </div>
+
+        <!-- Canvas Duplo Sincronizado -->
+        <div class="glass-panel rounded-2xl p-4 shadow-xl">
+            <div class="relative w-full h-[360px] sm:h-[420px] bg-slate-950 rounded-xl border border-slate-800 overflow-hidden shadow-inner">
+                <canvas id="canvas-wave"></canvas>
+            </div>
+
+            <!-- Slider de Tempo/Ângulo -->
+            <div class="mt-4 space-y-2">
+                <div class="flex items-center justify-between text-xs font-mono">
+                    <span class="text-slate-400">Ângulo / Tempo (x): <strong id="angle-label" class="text-white">π/3 ≈ 1.05 rad (60°)</strong></span>
+                    <span class="text-slate-400">Volta: <strong id="cycle-label" class="text-amber-400">1.º Ciclo [0, 2π]</strong></span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="slider-min-label" class="text-xs font-mono text-slate-400">0</span>
+                    <input type="range" id="slider-wave-deg" min="0" max="720" step="1" value="60" class="flex-1" oninput="setWaveAngle(Number(this.value))">
+                    <span id="slider-max-label" class="text-xs font-mono text-slate-400">4π (720°)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cartões Explicativos: Conceitos-Chave e Aplicação GEI/PSI -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="glass-panel rounded-2xl p-4 border-t-2 border-t-emerald-400">
+                <h2 id="card-period-title" class="text-xs font-mono uppercase text-emerald-400 font-bold mb-1">1. O que é o Período (P₀ = 2π)?</h2>
+                <p id="card-period-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Cada volta completa no círculo (<span class="font-mono text-white">2π rad = 360°</span>) desenha <strong>uma onda completa</strong>. A partir de <span class="font-mono text-white">2π</span>, o padrão repete-se infinitamente (<span class="font-mono text-emerald-300">sin(x + 2π) = sin(x)</span>).
+                </p>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-4 border-t-2 border-t-cyan-400">
+                <h2 class="text-xs font-mono uppercase text-cyan-400 font-bold mb-1">2. Amplitude e Contradomínio [-1, 1]</h2>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Como o raio do círculo é <strong>1</strong>, a onda nunca ultrapassa a altura máxima <span class="font-mono text-white">+1</span> nem desce abaixo de <span class="font-mono text-white">-1</span>. A amplitude da onda base é <strong>1</strong>.
+                </p>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-4 border-t-2 border-t-amber-400">
+                <h2 class="text-xs font-mono uppercase text-amber-400 font-bold mb-1">3. Ligação 11.º GEI &amp; 11.º PSI</h2>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <strong>GEI (Redes):</strong> Ondas portadoras Wi-Fi (2.4/5 GHz) e corrente alternada (50 Hz) são sinusoides.<br>
+                    <strong>PSI (Jogos):</strong> Plataformas flutuantes e efeitos de respiração usam <span class="font-mono text-amber-300">y = Math.sin(tempo)</span>!
+                </p>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const state = {
+            waveAngleDeg: 60,
+            waveMode: 'sin', // 'sin', 'cos', 'both'
+            unitMode: 'rad', // 'rad', 'deg'
+            wavePlaying: false,
+            waveShowPeriod: false,
+            lastFrameTime: 0
+        };
+
+        function setupCanvas(canvas) {
+            if (!canvas || !canvas.parentElement) return null;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return null;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, width: rect.width, height: rect.height };
+        }
+
+        function formatPiFraction(deg) {
+            if (Math.abs(deg) < 0.01) return '0 rad';
+            const ratio = deg / 180;
+            const denoms = [1, 2, 3, 4, 6, 8, 12];
+            for (const d of denoms) {
+                const n = Math.round(ratio * d);
+                if (Math.abs(ratio - n / d) < 0.005) {
+                    if (d === 1) return n === 1 ? 'π rad' : `${n}π rad`;
+                    if (n === 1) return `π / ${d} rad`;
+                    if (n === -1) return `-π / ${d} rad`;
+                    return `${n}π / ${d} rad`;
+                }
+            }
+            return `≈ ${ratio.toFixed(2)}π rad`;
+        }
+
+        function setUnitMode(unit) {
+            state.unitMode = unit;
+
+            const btnRad = document.getElementById('unit-mode-rad');
+            const btnDeg = document.getElementById('unit-mode-deg');
+            if (unit === 'rad') {
+                btnRad.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-indigo-600 text-white transition';
+                btnDeg.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-400 hover:text-white transition';
+                document.getElementById('btn-wave-period').textContent = 'Destacar Período (2π)';
+                document.getElementById('slider-min-label').textContent = '0 rad';
+                document.getElementById('slider-max-label').textContent = '4π rad';
+                document.getElementById('card-period-title').textContent = '1. O que é o Período (P₀ = 2π)?';
+                document.getElementById('card-period-desc').innerHTML =
+                    'Cada volta completa no círculo (<span class="font-mono text-white">2π rad = 360°</span>) desenha <strong>uma onda completa</strong>. A partir de <span class="font-mono text-white">2π</span>, o padrão repete-se infinitamente (<span class="font-mono text-emerald-300">sin(x + 2π) = sin(x)</span>).';
+            } else {
+                btnDeg.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-indigo-600 text-white transition';
+                btnRad.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-400 hover:text-white transition';
+                document.getElementById('btn-wave-period').textContent = 'Destacar Período (360°)';
+                document.getElementById('slider-min-label').textContent = '0°';
+                document.getElementById('slider-max-label').textContent = '720°';
+                document.getElementById('card-period-title').textContent = '1. O que é o Período (P₀ = 360°)?';
+                document.getElementById('card-period-desc').innerHTML =
+                    'Cada volta completa no círculo (<span class="font-mono text-white">360° = 2π rad</span>) desenha <strong>uma onda completa</strong>. A partir de <span class="font-mono text-white">360°</span>, o padrão repete-se infinitamente (<span class="font-mono text-emerald-300">sin(x + 360°) = sin(x)</span>).';
+            }
+
+            setWaveAngle(state.waveAngleDeg);
+        }
+
+        function setWaveMode(mode) {
+            state.waveMode = mode;
+            ['sin', 'cos', 'both'].forEach(m => {
+                const btn = document.getElementById(`wave-mode-${m}`);
+                if (m === mode) {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-emerald-600 text-white transition';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-400 hover:text-white transition';
+                }
+            });
+            drawCanvas();
+        }
+
+        function setWaveAngle(deg) {
+            state.waveAngleDeg = Math.max(0, Math.min(720, deg));
+            document.getElementById('slider-wave-deg').value = state.waveAngleDeg;
+
+            const rad = (state.waveAngleDeg * Math.PI) / 180;
+            const piStr = formatPiFraction(state.waveAngleDeg).replace(' rad', '');
+            const degRounded = Math.round(state.waveAngleDeg);
+
+            if (state.unitMode === 'rad') {
+                document.getElementById('angle-label').textContent =
+                    `${piStr} ≈ ${rad.toFixed(2)} rad (${degRounded}°)`;
+                document.getElementById('cycle-label').textContent =
+                    state.waveAngleDeg <= 360 ? '1.º Ciclo [0, 2π]' : '2.º Ciclo [2π, 4π] (Repetição!)';
+            } else {
+                document.getElementById('angle-label').textContent =
+                    `${degRounded}° (${piStr} ≈ ${rad.toFixed(2)} rad)`;
+                document.getElementById('cycle-label').textContent =
+                    state.waveAngleDeg <= 360 ? '1.º Ciclo [0°, 360°]' : '2.º Ciclo [360°, 720°] (Repetição!)';
+            }
+
+            drawCanvas();
+        }
+
+        function togglePeriodHighlight() {
+            state.waveShowPeriod = !state.waveShowPeriod;
+            const btn = document.getElementById('btn-wave-period');
+            if (state.waveShowPeriod) {
+                btn.className = 'px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-mono font-extrabold shadow-lg shadow-amber-500/20 transition';
+            } else {
+                btn.className = 'px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-amber-600/30 border border-slate-700 text-amber-300 text-xs font-mono font-bold transition';
+            }
+            drawCanvas();
+        }
+
+        function toggleWavePlay() {
+            state.wavePlaying = !state.wavePlaying;
+            const icon = document.getElementById('wave-play-icon');
+            const text = document.getElementById('wave-play-text');
+            const btn = document.getElementById('btn-wave-play');
+
+            if (state.wavePlaying) {
+                icon.textContent = '⏸';
+                text.textContent = 'Pausar';
+                btn.className = 'px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow-lg transition flex items-center gap-1.5';
+                state.lastFrameTime = performance.now();
+                requestAnimationFrame(waveAnimationLoop);
+            } else {
+                icon.textContent = '▶';
+                text.textContent = 'Animar Rotação';
+                btn.className = 'px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold shadow-lg shadow-cyan-600/20 transition flex items-center gap-1.5';
+            }
+        }
+
+        function waveAnimationLoop(now) {
+            if (!state.wavePlaying) return;
+            const dt = (now - state.lastFrameTime) / 1000;
+            state.lastFrameTime = now;
+
+            let nextDeg = state.waveAngleDeg + dt * 95;
+            if (nextDeg > 720) nextDeg = 0;
+            setWaveAngle(nextDeg);
+
+            requestAnimationFrame(waveAnimationLoop);
+        }
+
+        function drawCanvas() {
+            const canvas = document.getElementById('canvas-wave');
+            const setup = setupCanvas(canvas);
+            if (!setup) return;
+            const { ctx, width, height } = setup;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Layout adaptativo
+            const isNarrow = width < 620;
+            const cy = isNarrow ? height * 0.28 : height * 0.5;
+            const cx = isNarrow ? width * 0.5 : Math.min(width * 0.22, 165);
+            const radius = isNarrow
+                ? Math.min(width * 0.22, height * 0.18)
+                : Math.min(cx - 28, height * 0.34);
+
+            // Área do Gráfico da Onda
+            const graphLeft = isNarrow ? 36 : cx + radius + 48;
+            const graphRight = width - 24;
+            const graphWidth = Math.max(120, graphRight - graphLeft);
+            const graphCy = isNarrow ? height * 0.74 : cy;
+            const graphAmp = radius;
+
+            // 1. DESENHAR CÍRCULO TRIGONOMÉTRICO À ESQUERDA
+            ctx.strokeStyle = 'rgba(71, 85, 105, 0.5)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(cx - radius - 14, cy); ctx.lineTo(cx + radius + 14, cy);
+            ctx.moveTo(cx, cy - radius - 14); ctx.lineTo(cx, cy + radius + 14);
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.stroke();
+
+            const rad = (state.waveAngleDeg * Math.PI) / 180;
+            const cosVal = Math.cos(rad);
+            const sinVal = Math.sin(rad);
+            const px = cx + radius * cosVal;
+            const py = cy - radius * sinVal;
+
+            // Raio OP
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+
+            // Altura sin(x) no círculo
+            if (state.waveMode === 'sin' || state.waveMode === 'both') {
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.moveTo(px, cy);
+                ctx.lineTo(px, py);
+                ctx.stroke();
+            }
+
+            // Largura cos(x) no círculo
+            if (state.waveMode === 'cos' || state.waveMode === 'both') {
+                ctx.strokeStyle = '#22d3ee';
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(px, cy);
+                ctx.stroke();
+            }
+
+            // Ponto P no círculo
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.arc(px, py, 7, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 2. DESENHAR PLANO CARTESIANO DA FUNÇÃO À DIREITA
+            // Destaque do Período Fundamental se ativo
+            if (state.waveShowPeriod) {
+                const halfW = graphWidth / 2;
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.12)';
+                ctx.fillRect(graphLeft, graphCy - graphAmp - 16, halfW, graphAmp * 2 + 32);
+                ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
+                ctx.setLineDash([4, 4]);
+                ctx.strokeRect(graphLeft, graphCy - graphAmp - 16, halfW, graphAmp * 2 + 32);
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = 'bold 11px JetBrains Mono, monospace';
+                ctx.textAlign = 'center';
+                const periodLabel = state.unitMode === 'rad'
+                    ? '1 Período Fundamental (P₀ = 2π)'
+                    : '1 Período Fundamental (P₀ = 360°)';
+                ctx.fillText(periodLabel, graphLeft + halfW / 2, graphCy - graphAmp - 22);
+            }
+
+            // Linhas horizontais de amplitude +1 e -1
+            ctx.strokeStyle = 'rgba(51, 65, 85, 0.5)';
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(graphLeft, graphCy - graphAmp); ctx.lineTo(graphRight, graphCy - graphAmp);
+            ctx.moveTo(graphLeft, graphCy + graphAmp); ctx.lineTo(graphRight, graphCy + graphAmp);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Eixos do gráfico
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(graphLeft, graphCy - graphAmp - 18);
+            ctx.lineTo(graphLeft, graphCy + graphAmp + 18);
+            ctx.moveTo(graphLeft, graphCy);
+            ctx.lineTo(graphRight, graphCy);
+            ctx.stroke();
+
+            // Etiquetas de escala Y (+1, 0, -1)
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '11px JetBrains Mono, monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText('+1', graphLeft - 6, graphCy - graphAmp + 4);
+            ctx.fillText('0', graphLeft - 6, graphCy + 4);
+            ctx.fillText('-1', graphLeft - 6, graphCy + graphAmp + 4);
+
+            // Etiquetas do eixo X dinâmicas (Radianos ou Graus)
+            const xTicks = state.unitMode === 'rad'
+                ? [
+                    { frac: 0.125, label: 'π/2', major: false },
+                    { frac: 0.25,  label: 'π',   major: true  },
+                    { frac: 0.375, label: '3π/2',major: false },
+                    { frac: 0.50,  label: '2π',  major: true  },
+                    { frac: 0.625, label: '5π/2',major: false },
+                    { frac: 0.75,  label: '3π',  major: true  },
+                    { frac: 0.875, label: '7π/2',major: false },
+                    { frac: 1.00,  label: '4π',  major: true  }
+                ]
+                : [
+                    { frac: 0.125, label: '90°',  major: false },
+                    { frac: 0.25,  label: '180°', major: true  },
+                    { frac: 0.375, label: '270°', major: false },
+                    { frac: 0.50,  label: '360°', major: true  },
+                    { frac: 0.625, label: '450°', major: false },
+                    { frac: 0.75,  label: '540°', major: true  },
+                    { frac: 0.875, label: '630°', major: false },
+                    { frac: 1.00,  label: '720°', major: true  }
+                ];
+
+            ctx.textAlign = 'center';
+            xTicks.forEach(t => {
+                // Em ecrãs estreitos, mostra apenas os marcos principais para não sobrepor texto
+                if (isNarrow && !t.major) return;
+
+                const tx = graphLeft + t.frac * graphWidth;
+                ctx.strokeStyle = t.major ? 'rgba(100, 116, 139, 0.7)' : 'rgba(51, 65, 85, 0.45)';
+                ctx.beginPath();
+                ctx.moveTo(tx, graphCy - (t.major ? 6 : 3));
+                ctx.lineTo(tx, graphCy + (t.major ? 6 : 3));
+                ctx.stroke();
+
+                ctx.fillStyle = t.major ? '#cbd5e1' : '#64748b';
+                ctx.font = t.major ? 'bold 11px JetBrains Mono, monospace' : '10px JetBrains Mono, monospace';
+                ctx.fillText(t.label, tx, graphCy + 19);
+            });
+
+            // Curva fantasma completa
+            const drawFullGhost = (fn, color) => {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                for (let i = 0; i <= 200; i++) {
+                    const t = i / 200;
+                    const angle = t * 4 * Math.PI;
+                    const gx = graphLeft + t * graphWidth;
+                    const gy = graphCy - graphAmp * fn(angle);
+                    if (i === 0) ctx.moveTo(gx, gy);
+                    else ctx.lineTo(gx, gy);
+                }
+                ctx.stroke();
+            };
+
+            if (state.waveMode === 'sin' || state.waveMode === 'both') {
+                drawFullGhost(Math.sin, 'rgba(16, 185, 129, 0.2)');
+            }
+            if (state.waveMode === 'cos' || state.waveMode === 'both') {
+                drawFullGhost(Math.cos, 'rgba(34, 211, 238, 0.2)');
+            }
+
+            // Traço ativo desenhado até ao ângulo atual
+            const maxFrac = state.waveAngleDeg / 720;
+            const drawActiveWave = (fn, color) => {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                const steps = Math.max(2, Math.ceil(maxFrac * 240));
+                for (let i = 0; i <= steps; i++) {
+                    const t = (i / steps) * maxFrac;
+                    const angle = t * 4 * Math.PI;
+                    const gx = graphLeft + t * graphWidth;
+                    const gy = graphCy - graphAmp * fn(angle);
+                    if (i === 0) ctx.moveTo(gx, gy);
+                    else ctx.lineTo(gx, gy);
+                }
+                ctx.stroke();
+            };
+
+            const currGraphX = graphLeft + maxFrac * graphWidth;
+
+            if (state.waveMode === 'sin' || state.waveMode === 'both') {
+                drawActiveWave(Math.sin, '#10b981');
+                const currSinY = graphCy - graphAmp * sinVal;
+
+                if (!isNarrow) {
+                    ctx.save();
+                    ctx.setLineDash([5, 5]);
+                    ctx.strokeStyle = 'rgba(16, 185, 129, 0.75)';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(px, py);
+                    ctx.lineTo(currGraphX, currSinY);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                ctx.fillStyle = '#10b981';
+                ctx.beginPath();
+                ctx.arc(currGraphX, currSinY, 6.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#090d16';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            if (state.waveMode === 'cos' || state.waveMode === 'both') {
+                drawActiveWave(Math.cos, '#22d3ee');
+                const currCosY = graphCy - graphAmp * cosVal;
+
+                ctx.fillStyle = '#22d3ee';
+                ctx.beginPath();
+                ctx.arc(currGraphX, currCosY, 6.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#090d16';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+        }
+
+        window.addEventListener('resize', drawCanvas);
+
+        window.onload = function () {
+            setUnitMode('rad');
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aristarco de Samos (270 a.C.) — A Distância da Terra ao Sol</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #060d1a;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .slide-fade {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-slate-950 via-[#071526] to-slate-900 selection:bg-amber-400 selection:text-slate-950">
+
+  <!-- BARRA SUPERIOR DE NAVEGAÇÃO -->
+  <header class="w-full border-b border-sky-900/50 bg-slate-950/90 px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-3 z-20">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-slate-950 font-extrabold text-lg shadow-lg shadow-amber-500/20">
+        🌙
+      </div>
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-400 block">Matemática • Trigonometria Cósmica (Cosseno)</span>
+        <h1 class="text-base sm:text-lg font-extrabold text-white leading-tight">Aristarco de Samos (270 a.C.) — A Régua para Medir o Sol</h1>
+      </div>
+    </div>
+
+    <!-- Seletores de Slide -->
+    <nav class="flex items-center gap-1.5 sm:gap-2 bg-slate-900 p-1.5 rounded-xl border border-slate-800">
+      <button id="btnSlide1" onclick="goToSlide(1)"
+        class="px-3 sm:px-3.5 py-2 rounded-lg text-xs font-bold transition-all bg-amber-500 text-slate-950 shadow-md shadow-amber-500/25">
+        1. O Truque da Meia-Lua
+      </button>
+      <button id="btnSlide2" onclick="goToSlide(2)"
+        class="px-3 sm:px-3.5 py-2 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+        2. Triângulo no Espaço
+      </button>
+      <button id="btnSlide3" onclick="goToSlide(3)"
+        class="px-3 sm:px-3.5 py-2 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+        3. Medir o Sol
+      </button>
+      <button id="btnSlide4" onclick="goToSlide(4)"
+        class="px-3 sm:px-3.5 py-2 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+        4. Impacto &amp; Comparação
+      </button>
+      <button id="btnSlide5" onclick="goToSlide(5)"
+        class="px-3 sm:px-3.5 py-2 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+        5. Bastidores (Lua &amp; 87°)
+      </button>
+    </nav>
+
+    <!-- Botão Ecrã Inteiro -->
+    <button onclick="toggleFullScreen()" title="Alternar Ecrã Inteiro para Projeção"
+      class="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
+      <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+      </svg>
+      <span>Projetar (16:9)</span>
+    </button>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-8 py-4 sm:py-6 flex flex-col justify-center">
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 1: O TRUQUE DO QUARTO CRESCENTE (ÂNGULO DE 90°)     -->
+    <!-- ========================================================= -->
+    <section id="slide1" class="slide-fade grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      
+      <!-- Coluna Esquerda: Simulador Interativo das Fases da Lua (7 colunas) -->
+      <div class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden flex flex-col relative min-h-[380px] sm:min-h-[470px] lg:min-h-[540px]">
+        <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <span class="px-3 py-1 rounded-full bg-slate-950/85 border border-amber-500/40 text-xs font-semibold text-amber-300 backdrop-blur-md">
+            🔭 Vista de Topo do Espaço + O que vemos da Terra
+          </span>
+          <span id="badgeMoonPhase" class="px-3 py-1 rounded-full bg-emerald-950/90 border border-emerald-400/50 text-xs font-bold text-emerald-300">
+            🌓 Quarto Crescente (Ângulo na Lua = 90°!)
+          </span>
+        </div>
+
+        <!-- Canvas Órbita da Lua + Vista da Terra -->
+        <div class="relative flex-1 w-full h-full">
+          <canvas id="moonPhaseCanvas"></canvas>
+        </div>
+
+        <!-- Barra de Controlo Inferior do Canvas -->
+        <div class="bg-slate-950/90 border-t border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+            <span class="text-xs font-bold text-slate-300 shrink-0">Órbita da Lua:</span>
+            <input id="sliderMoonOrbit" type="range" min="0" max="360" step="1" value="90"
+              oninput="setMoonOrbitAngle(Number(this.value))"
+              class="flex-1 accent-amber-400 cursor-pointer" />
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="setMoonOrbitAngle(45)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition">Crescente Fino</button>
+            <button onclick="setMoonOrbitAngle(90)" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition shadow-md shadow-emerald-500/20">🌓 Meia-Lua (90°)</button>
+            <button onclick="setMoonOrbitAngle(145)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition">Gibosa</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coluna Direita: O Enigma e a Ideia Genial (5 colunas) -->
+      <div class="lg:col-span-5 glass-panel rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+        <div class="space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider">
+            <span>270 a.C.</span>
+            <span>•</span>
+            <span>Sem Foguetões nem Radares</span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-snug">
+            Como medir a <span class="text-amber-300">distância até ao Sol</span> sem sair da Terra?
+          </h2>
+
+          <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+            Depois de os gregos descobrirem o tamanho da Terra e estimarem a distância até à Lua (<strong class="text-cyan-300">≈ 384 400 km</strong>, observando a sombra da Terra nos eclipses), o astrónomo <strong class="text-amber-300">Aristarco de Samos</strong> teve uma ideia brilhante:
+          </p>
+
+          <div class="p-4 rounded-xl bg-emerald-950/40 border-l-4 border-emerald-400 text-slate-100 text-xs sm:text-sm space-y-2 leading-relaxed">
+            <p class="font-bold text-emerald-300">O Segredo do Quarto Crescente (Meia-Lua):</p>
+            <p>
+              Quando olhamos para o céu e vemos a Lua cortada <strong class="text-white">exatamente a meio</strong> (metade iluminada, metade escura), o Sol está a iluminar a Lua perfeitamente de lado!
+            </p>
+            <p>
+              Isso garante que, nesse instante exato, as linhas <strong class="text-cyan-300">Terra–Lua</strong> e <strong class="text-amber-300">Lua–Sol</strong> formam um <strong class="text-emerald-300">ângulo reto de 90° na Lua</strong>!
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 flex items-center gap-3">
+            <span class="text-xl">🕹️</span>
+            <span>Arrasta o cursor <strong>"Órbita da Lua"</strong> à esquerda e observa quando é que o triângulo espacial fica com exatamente <strong>90° na Lua</strong>!</span>
+          </div>
+        </div>
+
+        <!-- Botão Avançar -->
+        <div class="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between gap-3">
+          <span class="text-xs text-slate-400">Parte 1 de 4 • O Triângulo Retângulo Cósmico</span>
+          <button onclick="goToSlide(2)"
+            class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition flex items-center gap-1.5 shadow-lg shadow-amber-500/20">
+            <span>Montar o Triângulo</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 2: IDENTIFICAR OS LADOS DO TRIÂNGULO (CAH - COSSENO)-->
+    <!-- ========================================================= -->
+    <section id="slide2" class="hidden slide-fade grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      
+      <!-- Coluna Esquerda: Diagrama Limpo Terra - Lua - Sol (7 colunas) -->
+      <div class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden flex flex-col relative min-h-[380px] sm:min-h-[470px] lg:min-h-[540px]">
+        <div class="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-2">
+          <span class="px-3 py-1 rounded-full bg-slate-950/85 border border-sky-500/40 text-xs font-semibold text-sky-300 backdrop-blur-md">
+            📐 Triângulo Retângulo [Terra – Lua – Sol] (Reto na Lua)
+          </span>
+        </div>
+
+        <!-- Canvas do Triângulo Cósmico -->
+        <div class="relative flex-1 w-full h-full">
+          <canvas id="triangleSpaceCanvas"></canvas>
+        </div>
+
+        <!-- Controlos do Canvas -->
+        <div class="bg-slate-950/90 border-t border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <button id="btnToggleTriangleLabels" onclick="toggleTriangleLabels()"
+            class="px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold transition shadow-md shadow-sky-500/20">
+            🏷️ Mostrar Nomes dos Lados (Adjacente / Hipotenusa)
+          </button>
+          <span class="text-xs text-slate-400 hidden sm:inline">Vértice de 90° na Lua</span>
+        </div>
+      </div>
+
+      <!-- Coluna Direita: Escolher a Razão Trigonométrica Certa (5 colunas) -->
+      <div class="lg:col-span-5 glass-panel rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+        <div class="space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-bold uppercase tracking-wider">
+            <span>Parte 2 de 4</span>
+            <span>•</span>
+            <span>Preparar a Fórmula</span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white leading-snug">
+            Que tecla da calculadora liga a Lua ao Sol?
+          </h2>
+
+          <p class="text-slate-200 text-xs sm:text-sm leading-relaxed">
+            No dia de Quarto Crescente, Aristarco apontou o seu instrumento ao céu (ao nascer/pôr do sol, quando a Lua e o Sol estão ambos visíveis) e mediu o ângulo <strong class="text-amber-300">α</strong> entre eles.
+          </p>
+
+          <!-- Dados do Triângulo -->
+          <div class="space-y-2 text-xs">
+            <div class="p-3 rounded-xl bg-slate-900/90 border-l-4 border-cyan-400 flex items-center justify-between">
+              <span class="text-slate-300">Distância <strong>Terra → Lua</strong> (lado encostado ao ângulo α):</span>
+              <strong class="text-cyan-300 font-mono text-sm">384 400 km</strong>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/90 border-l-4 border-amber-400 flex items-center justify-between">
+              <span class="text-slate-300">Distância <strong>Terra → Sol</strong> (lado oposto ao ângulo de 90°):</span>
+              <strong class="text-amber-300 font-mono text-sm">D<sub>Sol</sub> = ?</strong>
+            </div>
+          </div>
+
+          <!-- Pergunta de Validação para Desbloquear a Parte 3 -->
+          <div class="p-4 rounded-xl bg-sky-950/40 border border-sky-500/40 space-y-2.5">
+            <span class="text-xs sm:text-sm font-extrabold text-sky-300 block">
+              🎯 Olhando para o ângulo α na Terra, que razão trigonométrica relaciona estes dois lados?
+            </span>
+            <div class="grid grid-cols-3 gap-2">
+              <button id="btnPickSin" onclick="validateTrigChoice('sin')"
+                class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition">
+                Seno (SOH)
+              </button>
+              <button id="btnPickCos" onclick="validateTrigChoice('cos')"
+                class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition">
+                Cosseno (CAH)
+              </button>
+              <button id="btnPickTan" onclick="validateTrigChoice('tan')"
+                class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition">
+                Tangente (TOA)
+              </button>
+            </div>
+            <p id="fbTrigChoice" class="text-xs font-bold text-amber-300">
+              🔒 Escolhe a razão trigonométrica correta para avançar para os cálculos!
+            </p>
+          </div>
+        </div>
+
+        <!-- Navegação -->
+        <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between gap-3">
+          <button onclick="goToSlide(1)"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
+            ← Voltar
+          </button>
+          <button id="btnNextFrom2" onclick="goToSlide(3)" disabled
+            class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-500 cursor-not-allowed font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+            <span>🔒 Parte 3: Calcular Distância</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 3: CALCULAR A DISTÂNCIA AO SOL (ARISTARCO VS REAL)  -->
+    <!-- ========================================================= -->
+    <section id="slide3" class="hidden slide-fade grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      
+      <!-- Coluna Esquerda: Visualização da Sensibilidade do Ângulo (6 colunas) -->
+      <div class="lg:col-span-6 glass-panel rounded-2xl overflow-hidden flex flex-col relative min-h-[380px] sm:min-h-[470px] lg:min-h-[540px]">
+        <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <span class="px-3 py-1 rounded-full bg-slate-950/85 border border-amber-500/40 text-xs font-semibold text-amber-300 backdrop-blur-md">
+            🔭 Efeito do Ângulo α na Distância ao Sol
+          </span>
+        </div>
+
+        <div class="relative flex-1 w-full h-full">
+          <canvas id="angleSensitivityCanvas"></canvas>
+        </div>
+
+        <!-- Seletor Comparativo: Medição Antiga (87°) vs Medição Moderna (89,853°) -->
+        <div class="bg-slate-950/90 border-t border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex items-center p-1 rounded-xl bg-slate-900 border border-slate-800">
+            <button id="btnEraAncient" onclick="setAnglePreset('ancient')"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-500 text-slate-950 shadow-sm">
+              🏛️ Aristarco (α = 87°)
+            </button>
+            <button id="btnEraModern" onclick="setAnglePreset('modern')"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white">
+              🛰️ Valor Real (α = 89,853°)
+            </button>
+          </div>
+          <span class="text-xs text-slate-400">d<sub>Lua</sub> = 384 400 km</span>
+        </div>
+      </div>
+
+      <!-- Coluna Direita: Cálculos com Validação Verde/Vermelho (6 colunas) -->
+      <div class="lg:col-span-6 glass-panel rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+        <div class="space-y-3.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold uppercase tracking-wider">
+            <span>Parte 3 de 4</span>
+            <span>•</span>
+            <span>Mãos à Calculadora (DEG)</span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white leading-snug">
+            Calcula a Distância da Terra ao Sol!
+          </h2>
+
+          <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 font-mono text-xs text-slate-200 flex items-center justify-between">
+            <span>Fórmula do Cosseno:</span>
+            <strong class="text-amber-300 text-sm">D<sub>Sol</sub> = 384 400 ÷ cos(α)</strong>
+          </div>
+
+          <!-- PASSO 1: Cálculo com o ângulo medido a olho nu por Aristarco (87°) -->
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-amber-500/35 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-bold text-amber-300">
+                1. A olho nu (270 a.C.), Aristarco mediu α = 87°. Quanto obteve para D<sub>Sol</sub>?
+              </span>
+              <button onclick="toggleHintBox('hintA1')" class="text-[11px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 hover:bg-amber-500/30 font-semibold">
+                💡 Ajuda
+              </button>
+            </div>
+            <div id="hintA1" class="hidden text-xs text-slate-300 bg-slate-950/85 p-2 rounded-lg font-mono">
+              D = 384 400 ÷ cos(87°) ≈ 7 345 000 km (cerca de 7,35 milhões de km)
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="inDistAncient" type="number" step="1000" placeholder="Distância (em km)"
+                onkeydown="if(event.key==='Enter') checkDistAncient()"
+                class="w-40 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-xs font-mono focus:outline-none focus:border-amber-400 transition-colors" />
+              <button id="btnDistAncient" onclick="checkDistAncient()" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition-colors">
+                Validar
+              </button>
+              <span id="fbDistAncient" class="text-xs font-bold"></span>
+            </div>
+          </div>
+
+          <!-- PASSO 2: Cálculo com o ângulo real medido com telescópios (89,853°) -->
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-cyan-500/35 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-bold text-cyan-300">
+                2. Hoje sabemos que o ângulo real é α = 89,853°. Qual é a distância real ao Sol?
+              </span>
+              <button onclick="toggleHintBox('hintA2')" class="text-[11px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 hover:bg-cyan-500/30 font-semibold">
+                💡 Ajuda
+              </button>
+            </div>
+            <div id="hintA2" class="hidden text-xs text-slate-300 bg-slate-950/85 p-2 rounded-lg font-mono">
+              D<sub>real</sub> = 384 400 ÷ cos(89,853°) ≈ 149 828 000 km (~150 milhões de km!)
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="inDistModern" type="number" step="10000" placeholder="Distância real (km)"
+                onkeydown="if(event.key==='Enter') checkDistModern()"
+                class="w-40 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-xs font-mono focus:outline-none focus:border-cyan-400 transition-colors" />
+              <button id="btnDistModern" onclick="checkDistModern()" class="px-3.5 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold transition-colors">
+                Validar
+              </button>
+              <span id="fbDistModern" class="text-xs font-bold"></span>
+            </div>
+          </div>
+
+          <!-- PASSO 3: Quantas vezes o Sol está mais longe do que a Lua? -->
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-emerald-500/35 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-bold text-emerald-300">
+                3. Quantas vezes o Sol está mais longe da Terra do que a Lua? (D<sub>real</sub> ÷ 384 400)
+              </span>
+              <button onclick="toggleHintBox('hintA3')" class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30 font-semibold">
+                💡 Ajuda
+              </button>
+            </div>
+            <div id="hintA3" class="hidden text-xs text-slate-300 bg-slate-950/85 p-2 rounded-lg font-mono">
+              Razão = 1 ÷ cos(89,853°) ≈ 390 vezes mais longe!
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="inRatioSunMoon" type="number" step="1" placeholder="N.º de vezes"
+                onkeydown="if(event.key==='Enter') checkRatioSunMoon()"
+                class="w-36 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-xs font-mono focus:outline-none focus:border-emerald-400 transition-colors" />
+              <button id="btnRatioSunMoon" onclick="checkRatioSunMoon()" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition-colors">
+                Validar
+              </button>
+              <span id="fbRatioSunMoon" class="text-xs font-bold"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra Inferior: Voltar + Verificação Global Verde/Vermelho + Avançar -->
+        <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <button onclick="goToSlide(2)"
+            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
+            ← Voltar
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="btnVerifyAllAri" onclick="verifyAllStep3Answers()"
+              class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition-colors shadow-md">
+              ✓ Verificar Respostas
+            </button>
+            <button onclick="goToSlide(4)"
+              class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold transition flex items-center gap-1">
+              <span>Conclusão</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 4: PORQUE O SOL PARECE DO MESMO TAMANHO DA LUA?     -->
+    <!-- ========================================================= -->
+    <section id="slide4" class="hidden slide-fade grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      
+      <!-- Coluna Esquerda: Ilusão de Perspetiva (Semelhança de Triângulos) (7 colunas) -->
+      <div class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden flex flex-col relative min-h-[380px] sm:min-h-[470px] lg:min-h-[540px]">
+        <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <span class="px-3 py-1 rounded-full bg-slate-950/85 border border-purple-500/40 text-xs font-semibold text-purple-300 backdrop-blur-md">
+            🌗 O Mistério dos Eclipses: Porque parecem ter o mesmo tamanho no céu?
+          </span>
+        </div>
+
+        <div class="relative flex-1 w-full h-full">
+          <canvas id="eclipseScaleCanvas"></canvas>
+        </div>
+
+        <div class="bg-slate-950/90 border-t border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <button id="btnToggleCone" onclick="toggleVisionCone()"
+            class="px-3.5 py-1.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 text-xs font-extrabold transition">
+            📐 Mostrar Triângulos Semelhantes (0,5° no céu)
+          </button>
+          <span class="text-xs text-slate-400">~390× mais longe AND ~400× maior!</span>
+        </div>
+      </div>
+
+      <!-- Coluna Direita: Síntese & Ligação ao Mundo Moderno (5 colunas) -->
+      <div class="lg:col-span-5 glass-panel rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+        <div class="space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-400/30 text-purple-300 text-xs font-bold uppercase tracking-wider">
+            <span>Parte 4 de 4</span>
+            <span>•</span>
+            <span>A Conclusão Revolucionária</span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white leading-snug">
+            A Primeira Prova de que a <span class="text-amber-300">Terra Gira à Volta do Sol</span>
+          </h2>
+
+          <p class="text-slate-200 text-xs sm:text-sm leading-relaxed">
+            Mesmo com um erro de medição a olho nu (87° em vez de 89,85°), Aristarco provou matematicamente algo que ninguém acreditava na Antiguidade:
+          </p>
+
+          <div class="space-y-2.5 text-xs sm:text-sm">
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border-l-4 border-amber-400 text-slate-200">
+              <strong class="text-amber-300 block mb-0.5">1. O Sol é gigantesco:</strong>
+              Como o Sol e a Lua parecem ter exatamente o mesmo tamanho no céu (por isso existem eclipses solares totais!), se o Sol está quase <strong>400× mais longe</strong>, também tem de ser <strong>~400× maior em diâmetro</strong>!
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border-l-4 border-emerald-400 text-slate-200">
+              <strong class="text-emerald-300 block mb-0.5">2. Heliocentrismo (1800 anos antes de Copérnico):</strong>
+              Aristarco concluiu que não fazia sentido um astro colossal como o Sol girar à volta de uma Terra pequenina — foi o primeiro ser humano a propor que a <strong>Terra gira em torno do Sol</strong>!
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-sky-950/40 border border-sky-500/30 text-xs text-sky-200 leading-relaxed">
+            <strong>Ligação Tecnológica (11.º GEI &amp; 11.º PSI):</strong> Hoje, as sondas espaciais, os satélites GPS e os motores gráficos 3D usam exatamente esta mesma trigonometria (<strong>cosseno</strong> e <strong>triângulos semelhantes</strong>) para calcular distâncias e projetar objetos distantes no ecrã!
+          </div>
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between gap-3">
+          <button onclick="goToSlide(3)"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
+            ← Voltar aos Cálculos
+          </button>
+          <button onclick="goToSlide(5)"
+            class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shadow-lg shadow-amber-500/20">
+            <span>🔍 Bastidores: A Lua &amp; o Ângulo</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 5: BASTIDORES — DISTÂNCIA À LUA E MEDIÇÃO DO ÂNGULO -->
+    <!-- ========================================================= -->
+    <section id="slide5" class="hidden slide-fade grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      
+      <!-- Coluna Esquerda: Simulador Duplo (Eclipse Lunar + Instrumento de Ângulo) (7 colunas) -->
+      <div class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden flex flex-col relative min-h-[380px] sm:min-h-[470px] lg:min-h-[540px]">
+        <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <span id="badgeSecretMode" class="px-3 py-1 rounded-full bg-slate-950/85 border border-cyan-500/40 text-xs font-semibold text-cyan-300 backdrop-blur-md">
+            🌑 Segredo 1: Eclipse Lunar (Medir a Distância Terra → Lua)
+          </span>
+        </div>
+
+        <div class="relative flex-1 w-full h-full">
+          <canvas id="secretsCanvas"></canvas>
+        </div>
+
+        <!-- Seletor dos Dois Bastidores -->
+        <div class="bg-slate-950/90 border-t border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex items-center p-1 rounded-xl bg-slate-900 border border-slate-800">
+            <button id="btnSecretEclipse" onclick="setSecretTab('eclipse')"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-cyan-500 text-slate-950 shadow-sm">
+              🌑 1. Como mediu a Distância à Lua?
+            </button>
+            <button id="btnSecretAngle" onclick="setSecretTab('angle')"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white">
+              📐 2. Como mediu os 87° no Céu?
+            </button>
+          </div>
+          <span class="text-xs text-slate-400 hidden sm:inline">Engenharia Grega (270 a.C.)</span>
+        </div>
+      </div>
+
+      <!-- Coluna Direita: Explicação Clara dos 2 Truques (5 colunas) -->
+      <div class="lg:col-span-5 glass-panel rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+        <div class="space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-bold uppercase tracking-wider">
+            <span>Curiosidade Histórica</span>
+            <span>•</span>
+            <span>Os Bastidores</span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white leading-snug">
+            Como Aristarco sabia a distância à Lua e mediu os <span class="text-amber-300">87°</span>?
+          </h2>
+
+          <!-- Cartão 1: Eclipse Lunar -->
+          <div onclick="setSecretTab('eclipse')" class="cursor-pointer p-4 rounded-xl bg-slate-900/90 border-l-4 border-cyan-400 hover:bg-slate-800/90 transition space-y-1.5 text-xs sm:text-sm text-slate-200">
+            <strong class="text-cyan-300 block">1. Distância à Lua: O Truque do Eclipse Lunar</strong>
+            <p class="leading-relaxed">
+              Durante um <strong>eclipse da Lua</strong>, a Lua atravessa a sombra redonda da Terra. Aristarco cronometrou quanto tempo a Lua demorava a atravessar essa sombra e viu que a sombra da Terra era cerca de <strong>3× mais larga que a Lua</strong> (logo, a Lua tem ~1/3 do diâmetro da Terra).
+            </p>
+            <p class="text-cyan-200 font-semibold">
+              Como a Lua ocupa apenas <strong>0,5°</strong> no céu, basta uma regra de três (ou tangente de 0,25°): qualquer objeto circular precisa de estar a <strong>~110× o seu próprio diâmetro</strong> para parecer ter 0,5°! (110 × 3 474 km ≈ <strong>384 000 km</strong>).
+            </p>
+          </div>
+
+          <!-- Cartão 2: Medição dos 87° -->
+          <div onclick="setSecretTab('angle')" class="cursor-pointer p-4 rounded-xl bg-slate-900/90 border-l-4 border-amber-400 hover:bg-slate-800/90 transition space-y-1.5 text-xs sm:text-sm text-slate-200">
+            <strong class="text-amber-300 block">2. Os 87°: Apontar um Transferidor Gigante ao Céu</strong>
+            <p class="leading-relaxed">
+              No Quarto Crescente, a Lua e o Sol estão <strong>ambos visíveis no céu ao mesmo tempo</strong> (de manhã ou ao fim da tarde). Aristarco usou uma <strong>dioptra</strong> (uma régua com miras articulada sobre um arco graduado, parecida com um transferidor gigante).
+            </p>
+            <p class="text-amber-200 font-semibold">
+              Alinhou uma mira com a Lua e outra com o Sol e leu <strong>87°</strong>! <em>(Porque falhou os 89,85° reais? Porque a olho nu, sem telescópio, é quase impossível saber o segundo exato em que a linha da meia-lua está 100% reta — um atraso de 6 horas muda o ângulo em quase 3°!)</em>
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between gap-3">
+          <button onclick="goToSlide(4)"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
+            ← Voltar
+          </button>
+          <button onclick="goToSlide(1)"
+            class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition">
+            ↺ Recomeçar Apresentação
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- RODAPÉ -->
+  <footer class="w-full px-6 py-2.5 border-t border-slate-900 text-center sm:flex sm:justify-between sm:items-center text-[11px] text-slate-500">
+    <span>Módulo OP3 — Trigonometria • Aristarco de Samos (270 a.C.)</span>
+    <span id="slideCounter" class="font-semibold text-slate-400">Parte 1 de 5</span>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- SCRIPT DE ANIMAÇÃO E INTERATIVIDADE (CANVAS HTML5)        -->
+  <!-- ========================================================= -->
+  <script>
+    let currentSlide = 1;
+
+    // Estado Slide 1
+    let moonOrbitDeg = 90;
+
+    // Estado Slide 2
+    let showTriangleLabels = false;
+    let trigChoiceValidated = false;
+
+    // Estado Slide 3
+    let anglePreset = 'ancient'; // 'ancient' (87°) | 'modern' (89.853°)
+
+    // Estado Slide 4
+    let showVisionCone = true;
+
+    // Estado Slide 5
+    let secretTab = 'eclipse'; // 'eclipse' | 'angle'
+
+    // =========================================================
+    // NAVEGAÇÃO ENTRE SLIDES
+    // =========================================================
+    function goToSlide(slideNum) {
+      if (slideNum >= 3 && slideNum <= 4 && !trigChoiceValidated) {
+        const fb = document.getElementById('fbTrigChoice');
+        if (fb) {
+          fb.textContent = '⚠️ Escolhe primeiro a razão trigonométrica correta aqui na Parte 2!';
+          fb.className = 'text-xs font-bold text-rose-400';
+        }
+        slideNum = 2;
+      }
+
+      currentSlide = slideNum;
+      for (let i = 1; i <= 5; i++) {
+        const sec = document.getElementById('slide' + i);
+        const btn = document.getElementById('btnSlide' + i);
+        if (sec) sec.classList.toggle('hidden', i !== slideNum);
+        if (btn) {
+          if (i === slideNum) {
+            btn.className = 'px-3 sm:px-3.5 py-2 rounded-lg text-xs font-bold transition-all bg-amber-500 text-slate-950 shadow-md shadow-amber-500/25';
+          } else {
+            btn.className = 'px-3 sm:px-3.5 py-2 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-800';
+          }
+        }
+      }
+      const counter = document.getElementById('slideCounter');
+      if (counter) counter.textContent = `Parte ${slideNum} de 5`;
+      resizeAllCanvases();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight' && currentSlide < 5) goToSlide(currentSlide + 1);
+      if (e.key === 'ArrowLeft' && currentSlide > 1) goToSlide(currentSlide - 1);
+    });
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // Controlos Slide 1
+    function setMoonOrbitAngle(deg) {
+      moonOrbitDeg = deg;
+      const slider = document.getElementById('sliderMoonOrbit');
+      if (slider) slider.value = deg;
+      const badge = document.getElementById('badgeMoonPhase');
+      if (badge) {
+        const isQuarter = Math.abs(deg - 90) <= 3 || Math.abs(deg - 270) <= 3;
+        if (isQuarter) {
+          badge.textContent = '🌓 Quarto Crescente/Minguante (Ângulo na Lua = 90°!)';
+          badge.className = 'px-3 py-1 rounded-full bg-emerald-950/90 border border-emerald-400/50 text-xs font-bold text-emerald-300';
+        } else {
+          badge.textContent = `🌑 Posição Orbital: ${deg}° (Não é 90° na Lua)`;
+          badge.className = 'px-3 py-1 rounded-full bg-slate-900/90 border border-amber-500/40 text-xs font-bold text-amber-300';
+        }
+      }
+    }
+
+    // Controlos Slide 2
+    function toggleTriangleLabels() {
+      showTriangleLabels = !showTriangleLabels;
+      const btn = document.getElementById('btnToggleTriangleLabels');
+      if (btn) {
+        btn.textContent = showTriangleLabels
+          ? '🏷️ Ocultar Nomes dos Lados'
+          : '🏷️ Mostrar Nomes dos Lados (Adjacente / Hipotenusa)';
+      }
+    }
+
+    function validateTrigChoice(choice) {
+      const fb = document.getElementById('fbTrigChoice');
+      const nextBtn = document.getElementById('btnNextFrom2');
+      const btns = {
+        sin: document.getElementById('btnPickSin'),
+        cos: document.getElementById('btnPickCos'),
+        tan: document.getElementById('btnPickTan')
+      };
+
+      Object.keys(btns).forEach((k) => {
+        if (btns[k]) {
+          btns[k].className = 'py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition';
+        }
+      });
+
+      if (choice === 'cos') {
+        trigChoiceValidated = true;
+        showTriangleLabels = true;
+        if (btns.cos) {
+          btns.cos.className = 'py-2 px-2 rounded-lg bg-emerald-500 border border-emerald-400 text-xs font-extrabold text-slate-950 transition shadow-md';
+        }
+        if (fb) {
+          fb.textContent = '✓ Exato! cos(α) = Adjacente / Hipotenusa = d_Lua / D_Sol!';
+          fb.className = 'text-xs font-bold text-emerald-400';
+        }
+        if (nextBtn) {
+          nextBtn.disabled = false;
+          nextBtn.className = 'px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition flex items-center gap-1.5 shadow-lg shadow-emerald-500/20';
+          nextBtn.innerHTML = '<span>🔓 Avançar para Parte 3</span><span>→</span>';
+        }
+      } else {
+        if (btns[choice]) {
+          btns[choice].className = 'py-2 px-2 rounded-lg bg-rose-600 border border-rose-500 text-xs font-bold text-white transition';
+        }
+        if (fb) {
+          fb.textContent = choice === 'sin'
+            ? '✕ O Seno usa o lado Oposto (Lua–Sol), mas nós só conhecemos o lado encostado ao ângulo (Terra–Lua)!'
+            : '✕ A Tangente não usa a Hipotenusa (Terra–Sol), que é exatamente o que queremos descobrir!';
+          fb.className = 'text-xs font-bold text-rose-400';
+        }
+      }
+    }
+
+    // Controlos Slide 3
+    function setAnglePreset(preset) {
+      anglePreset = preset;
+      const bAnc = document.getElementById('btnEraAncient');
+      const bMod = document.getElementById('btnEraModern');
+      if (bAnc && bMod) {
+        if (preset === 'ancient') {
+          bAnc.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-500 text-slate-950 shadow-sm';
+          bMod.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white';
+        } else {
+          bMod.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-cyan-500 text-slate-950 shadow-sm';
+          bAnc.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white';
+        }
+      }
+    }
+
+    function toggleHintBox(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function setValidationVisual(inputId, btnId, isCorrect) {
+      const inputEl = document.getElementById(inputId);
+      const btnEl = document.getElementById(btnId);
+      if (inputEl) {
+        inputEl.className = isCorrect
+          ? 'w-40 px-3 py-1.5 rounded-lg bg-emerald-950/60 border-2 border-emerald-500 text-emerald-200 text-xs font-mono focus:outline-none transition-colors'
+          : 'w-40 px-3 py-1.5 rounded-lg bg-rose-950/60 border-2 border-rose-500 text-rose-200 text-xs font-mono focus:outline-none transition-colors';
+      }
+      if (btnEl) {
+        btnEl.className = isCorrect
+          ? 'px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition-colors'
+          : 'px-3.5 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-extrabold transition-colors';
+      }
+    }
+
+    function checkDistAncient() {
+      const v = parseFloat(document.getElementById('inDistAncient')?.value);
+      const fb = document.getElementById('fbDistAncient');
+      if (!fb) return false;
+      // 384400 / cos(87°) ≈ 7 344 795 km (aceita ~7,3M a 7,4M)
+      if (!isNaN(v) && Math.abs(v - 7344795) <= 150000) {
+        fb.textContent = '✓ Correto! ≈ 7 345 000 km (~19× a distância da Lua)!';
+        fb.className = 'text-xs font-bold text-emerald-400';
+        setValidationVisual('inDistAncient', 'btnDistAncient', true);
+        return true;
+      } else {
+        fb.textContent = '✕ Errado. Faz 384400 ÷ cos(87) em DEG.';
+        fb.className = 'text-xs font-bold text-rose-400';
+        setValidationVisual('inDistAncient', 'btnDistAncient', false);
+        return false;
+      }
+    }
+
+    function checkDistModern() {
+      const v = parseFloat(document.getElementById('inDistModern')?.value);
+      const fb = document.getElementById('fbDistModern');
+      if (!fb) return false;
+      // 384400 / cos(89.853°) ≈ 149 828 000 km (aceita 146M a 152M)
+      if (!isNaN(v) && Math.abs(v - 149828000) <= 3500000) {
+        fb.textContent = '✓ Exato! ≈ 149,8 milhões de km (1 Unidade Astronómica)!';
+        fb.className = 'text-xs font-bold text-emerald-400';
+        setValidationVisual('inDistModern', 'btnDistModern', true);
+        setAnglePreset('modern');
+        return true;
+      } else {
+        fb.textContent = '✕ Errado. Faz 384400 ÷ cos(89.853) em DEG.';
+        fb.className = 'text-xs font-bold text-rose-400';
+        setValidationVisual('inDistModern', 'btnDistModern', false);
+        return false;
+      }
+    }
+
+    function checkRatioSunMoon() {
+      const v = parseFloat(document.getElementById('inRatioSunMoon')?.value);
+      const fb = document.getElementById('fbRatioSunMoon');
+      if (!fb) return false;
+      if (!isNaN(v) && Math.abs(v - 390) <= 12) {
+        fb.textContent = '✓ Perfeito! ~390 vezes mais longe!';
+        fb.className = 'text-xs font-bold text-emerald-400';
+        setValidationVisual('inRatioSunMoon', 'btnRatioSunMoon', true);
+        return true;
+      } else {
+        fb.textContent = '✕ Errado. Divide 149 828 000 por 384 400.';
+        fb.className = 'text-xs font-bold text-rose-400';
+        setValidationVisual('inRatioSunMoon', 'btnRatioSunMoon', false);
+        return false;
+      }
+    }
+
+    function verifyAllStep3Answers() {
+      const ok1 = checkDistAncient();
+      const ok2 = checkDistModern();
+      const ok3 = checkRatioSunMoon();
+      const allOk = ok1 && ok2 && ok3;
+
+      const btn = document.getElementById('btnVerifyAllAri');
+      if (btn) {
+        if (allOk) {
+          btn.textContent = '✓ Todas Certas!';
+          btn.className = 'px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition-colors shadow-md';
+        } else {
+          btn.textContent = '✕ Há respostas erradas';
+          btn.className = 'px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold transition-colors shadow-md';
+        }
+      }
+    }
+
+    // Controlos Slide 4
+    function toggleVisionCone() {
+      showVisionCone = !showVisionCone;
+      const btn = document.getElementById('btnToggleCone');
+      if (btn) {
+        btn.textContent = showVisionCone
+          ? '📐 Ocultar Triângulos Semelhantes'
+          : '📐 Mostrar Triângulos Semelhantes (0,5° no céu)';
+      }
+    }
+
+    // Controlos Slide 5
+    function setSecretTab(tab) {
+      secretTab = tab;
+      const bEcl = document.getElementById('btnSecretEclipse');
+      const bAng = document.getElementById('btnSecretAngle');
+      const badge = document.getElementById('badgeSecretMode');
+      if (bEcl && bAng) {
+        if (tab === 'eclipse') {
+          bEcl.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-cyan-500 text-slate-950 shadow-sm';
+          bAng.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white';
+          if (badge) badge.textContent = '🌑 Segredo 1: Eclipse Lunar (Medir a Distância Terra → Lua)';
+        } else {
+          bAng.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-500 text-slate-950 shadow-sm';
+          bEcl.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white';
+          if (badge) badge.textContent = '📐 Segredo 2: A Dioptra Grega (Medir os 87° no Céu)';
+        }
+      }
+    }
+
+    function resizeAllCanvases() {
+      const ids = ['moonPhaseCanvas', 'triangleSpaceCanvas', 'angleSensitivityCanvas', 'eclipseScaleCanvas', 'secretsCanvas'];
+      const dpr = window.devicePixelRatio || 1;
+      ids.forEach((id) => {
+        const c = document.getElementById(id);
+        if (!c || !c.parentElement) return;
+        const rect = c.parentElement.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          c.width = Math.round(rect.width * dpr);
+          c.height = Math.round(rect.height * dpr);
+          const ctx = c.getContext('2d');
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      });
+    }
+
+    window.addEventListener('resize', resizeAllCanvases);
+
+    // =========================================================
+    // FUNÇÃO AUXILIAR: DESENHAR ÂNGULO RETO (90°) ALINHADO AOS LADOS
+    // =========================================================
+    function drawRightAngleSquare(ctx, vx, vy, p1x, p1y, p2x, p2y, size = 14, color = '#34d399') {
+      const d1 = Math.hypot(p1x - vx, p1y - vy);
+      const d2 = Math.hypot(p2x - vx, p2y - vy);
+      if (d1 < 1 || d2 < 1) return;
+
+      const u1x = ((p1x - vx) / d1) * size;
+      const u1y = ((p1y - vy) / d1) * size;
+      const u2x = ((p2x - vx) / d2) * size;
+      const u2y = ((p2y - vy) / d2) * size;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.22)';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(vx, vy);
+      ctx.lineTo(vx + u1x, vy + u1y);
+      ctx.lineTo(vx + u1x + u2x, vy + u1y + u2y);
+      ctx.lineTo(vx + u2x, vy + u2y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // =========================================================
+    // SLIDE 1 CANVAS: ÓRBITA DA LUA & QUARTO CRESCENTE (90°)
+    // =========================================================
+    function drawMoonPhaseSlide1(t) {
+      const canvas = document.getElementById('moonPhaseCanvas');
+      if (!canvas || currentSlide !== 1) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w === 0 || h === 0) return;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#040914';
+      ctx.fillRect(0, 0, w, h);
+
+      // Estrelas de fundo
+      ctx.fillStyle = 'rgba(255,255,255,0.4)';
+      for (let i = 0; i < 40; i++) {
+        ctx.fillRect((i * 173) % w, (i * 97) % h, 1.5, 1.5);
+      }
+
+      // Terra no centro-esquerda + Órbita da Lua
+      const earthX = w * 0.34;
+      const earthY = h * 0.52;
+      const orbitR = Math.min(w * 0.24, h * 0.32);
+
+      // Círculo da órbita
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(earthX, earthY, orbitR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Posição da Lua (0° = Lua Nova à direita entre Terra e Sol; 90° = Quarto Crescente no topo)
+      const rad = (moonOrbitDeg * Math.PI) / 180;
+      const moonX = earthX + Math.cos(rad) * orbitR;
+      const moonY = earthY - Math.sin(rad) * orbitR;
+
+      // Posição do Sol alinhada para que no Quarto Crescente/Minguante (90°/270°)
+      // o triângulo Terra-Lua-Sol seja matematicamente retângulo na Lua (ângulo = 90° exatos)
+      const sunX = w * 0.88;
+      const isQuarter = Math.abs(moonOrbitDeg - 90) <= 3 || Math.abs(moonOrbitDeg - 270) <= 3;
+      const sunY = isQuarter ? moonY : h * 0.52;
+      const sunR = Math.min(w, h) * 0.13;
+      const glow = ctx.createRadialGradient(sunX, sunY, sunR * 0.2, sunX, sunY, sunR * 2.2);
+      glow.addColorStop(0, '#fef08a');
+      glow.addColorStop(0.45, 'rgba(245, 158, 11, 0.45)');
+      glow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, sunR * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SOL', sunX, sunY + 4);
+
+      // Triângulo Terra - Lua - Sol
+      ctx.strokeStyle = isQuarter ? '#34d399' : '#38bdf8';
+      ctx.lineWidth = isQuarter ? 2.5 : 1.8;
+      ctx.beginPath();
+      ctx.moveTo(earthX, earthY);
+      ctx.lineTo(moonX, moonY);
+      ctx.lineTo(sunX, sunY);
+      ctx.closePath();
+      ctx.stroke();
+
+      // Símbolo de 90° na Lua quando está em Quarto Crescente/Minguante
+      if (isQuarter) {
+        drawRightAngleSquare(ctx, moonX, moonY, earthX, earthY, sunX, sunY, 15, '#34d399');
+        ctx.fillStyle = '#34d399';
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('90° EXATOS!', moonX + 18, moonY + 4);
+      }
+
+      // Desenhar Terra (metade direita iluminada, esquerda escura)
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(earthX, earthY, 18, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(earthX - 18, earthY - 18, 36, 36);
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.arc(earthX + 4, earthY - 4, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+      ctx.fillRect(earthX - 18, earthY - 18, 18, 36);
+      ctx.restore();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Terra', earthX, earthY + 32);
+
+      // Desenhar Lua (metade direita iluminada pelo Sol à direita)
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, 11, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(moonX - 11, moonY - 11, 22, 22);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(moonX - 11, moonY - 11, 11, 22);
+      ctx.restore();
+
+      // Janela no canto inferior esquerdo: "Como vemos a Lua da Terra"
+      const boxW = 158;
+      const boxH = 82;
+      const bx = 14;
+      const by = h - boxH - 14;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, boxW, boxH, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Vista da Lua no Céu:', bx + boxW / 2, by + 16);
+
+      // Disco da Lua vista da Terra conforme moonOrbitDeg
+      const discX = bx + boxW / 2;
+      const discY = by + 48;
+      const discR = 18;
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(discX, discY, discR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Iluminação aproximada da fase
+      const illum = (1 - Math.cos(rad)) / 2; // 0 na nova, 0.5 no quarto, 1 na cheia
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(discX, discY, discR, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = '#fef08a';
+      if (moonOrbitDeg <= 180) {
+        ctx.fillRect(discX + discR * (1 - 2 * illum), discY - discR, discR * 2, discR * 2);
+      } else {
+        ctx.fillRect(discX - discR, discY - discR, discR * 2 * illum, discR * 2);
+      }
+      ctx.restore();
+    }
+
+    // =========================================================
+    // SLIDE 2 CANVAS: TRIÂNGULO RETÂNGULO TERRA - LUA - SOL
+    // =========================================================
+    function drawTriangleSpaceSlide2() {
+      const canvas = document.getElementById('triangleSpaceCanvas');
+      if (!canvas || currentSlide !== 2) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w === 0 || h === 0) return;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#060e1d';
+      ctx.fillRect(0, 0, w, h);
+
+      // Coordenadas calculadas pelo produto escalar nulo (vEM · vMS = 0)
+      // para garantir que o ângulo na Lua seja RIGOROSAMENTE 90° em qualquer resolução de ecrã!
+      const earthX = w * 0.14;
+      const earthY = h * 0.78;
+      const moonX = w * 0.30;
+      const moonY = h * 0.30;
+
+      const dxEM = moonX - earthX;
+      const dyEM = moonY - earthY;
+      // Vetor perpendicular a Terra->Lua apontando para a direita/baixo: (-dyEM, dxEM)
+      const perpX = -dyEM;
+      const perpY = dxEM;
+      const sunX = w * 0.85;
+      const tSun = (sunX - moonX) / perpX;
+      const sunY = moonY + tSun * perpY;
+
+      // Preenchimento suave do triângulo
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.beginPath();
+      ctx.moveTo(earthX, earthY);
+      ctx.lineTo(moonX, moonY);
+      ctx.lineTo(sunX, sunY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Lado Terra - Lua (Cateto Adjacente a α)
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(earthX, earthY);
+      ctx.lineTo(moonX, moonY);
+      ctx.stroke();
+
+      // Lado Lua - Sol (Cateto Oposto a α — Horizontal)
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(moonX, moonY);
+      ctx.lineTo(sunX, sunY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Lado Terra - Sol (Hipotenusa)
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(earthX, earthY);
+      ctx.lineTo(sunX, sunY);
+      ctx.stroke();
+
+      // Ângulo reto (90°) alinhado aos lados no vértice da LUA
+      drawRightAngleSquare(ctx, moonX, moonY, earthX, earthY, sunX, sunY, 18, '#34d399');
+
+      // Arco do ângulo α na Terra (entre Terra-Sol e Terra-Lua)
+      const angMoon = Math.atan2(moonY - earthY, moonX - earthX);
+      const angSun = Math.atan2(sunY - earthY, sunX - earthX);
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(earthX, earthY, 48, angMoon, angSun);
+      ctx.stroke();
+
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 16px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('α', earthX + 44, earthY - 38);
+
+      // Astros nos vértices
+      // Terra
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath();
+      ctx.arc(earthX, earthY, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 13px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('TERRA', earthX, earthY + 32);
+
+      // Lua
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#34d399';
+      ctx.fillText('LUA (90°)', moonX, moonY - 22);
+
+      // Sol
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.fillText('SOL', sunX, sunY - 34);
+
+      // Etiquetas das medidas
+      const midEMx = (earthX + moonX) / 2;
+      const midEMy = (earthY + moonY) / 2;
+      ctx.fillStyle = '#22d3ee';
+      ctx.textAlign = 'right';
+      ctx.fillText('384 400 km', midEMx - 12, midEMy);
+
+      const midESx = (earthX + sunX) / 2;
+      const midESy = (earthY + sunY) / 2;
+      ctx.fillStyle = '#fde047';
+      ctx.textAlign = 'left';
+      ctx.fillText('D_Sol = ?', midESx + 14, midESy + 20);
+
+      // Nomes técnicos dos lados se o seletor estiver ativo
+      if (showTriangleLabels) {
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.fillStyle = '#67e8f9';
+        ctx.textAlign = 'right';
+        ctx.fillText('(Cateto Adjacente)', midEMx - 12, midEMy + 18);
+
+        ctx.fillStyle = '#fef08a';
+        ctx.textAlign = 'left';
+        ctx.fillText('(Hipotenusa)', midESx + 14, midESy + 38);
+      }
+    }
+
+    // =========================================================
+    // SLIDE 3 CANVAS: COMPARAÇÃO 87° VS 89,853°
+    // =========================================================
+    function drawAngleSensitivitySlide3() {
+      const canvas = document.getElementById('angleSensitivityCanvas');
+      if (!canvas || currentSlide !== 3) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w === 0 || h === 0) return;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#060e1d';
+      ctx.fillRect(0, 0, w, h);
+
+      // Coordenadas com produto escalar nulo (vEM · vMS = 0) para garantir 90° exatos na Lua
+      const moonX = w * 0.26;
+      const moonY = h * 0.28;
+      const earthX = anglePreset === 'ancient' ? w * 0.13 : w * 0.23;
+      const earthY = h * 0.80;
+
+      const dxEM = moonX - earthX;
+      const dyEM = moonY - earthY;
+      const perpX = -dyEM;
+      const perpY = dxEM;
+      const sunX = anglePreset === 'ancient' ? w * 0.68 : w * 0.88;
+      const tSun = (sunX - moonX) / perpX;
+      const sunY = moonY + tSun * perpY;
+
+      // Triângulo
+      ctx.fillStyle = anglePreset === 'ancient' ? 'rgba(245, 158, 11, 0.12)' : 'rgba(34, 211, 238, 0.12)';
+      ctx.beginPath();
+      ctx.moveTo(earthX, earthY);
+      ctx.lineTo(moonX, moonY);
+      ctx.lineTo(sunX, sunY);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(earthX, earthY);
+      ctx.lineTo(moonX, moonY);
+      ctx.stroke();
+
+      ctx.strokeStyle = anglePreset === 'ancient' ? '#f59e0b' : '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(earthX, earthY);
+      ctx.lineTo(sunX, sunY);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#64748b';
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(moonX, moonY);
+      ctx.lineTo(sunX, sunY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Ângulo reto (90°) alinhado aos lados no vértice da LUA
+      drawRightAngleSquare(ctx, moonX, moonY, earthX, earthY, sunX, sunY, 16, '#34d399');
+
+      // Terra e Lua
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath();
+      ctx.arc(earthX, earthY, 14, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sol
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Textos explicativos no canvas
+      ctx.font = 'bold 13px Inter, sans-serif';
+      ctx.fillStyle = anglePreset === 'ancient' ? '#fbbf24' : '#67e8f9';
+      ctx.textAlign = 'center';
+      if (anglePreset === 'ancient') {
+        ctx.fillText('α = 87° (Medição a olho nu de Aristarco)', w * 0.5, h * 0.14);
+        ctx.fillText('D_Sol ≈ 7 345 000 km (~19× mais longe que a Lua)', w * 0.5, h * 0.90);
+      } else {
+        ctx.fillText('α = 89,853° (Quase 90° exatos!)', w * 0.5, h * 0.14);
+        ctx.fillText('D_Sol ≈ 149 828 000 km (~390× mais longe que a Lua!)', w * 0.5, h * 0.90);
+      }
+    }
+
+    // =========================================================
+    // SLIDE 4 CANVAS: ECLIPSES E TRIÂNGULOS SEMELHANTES
+    // =========================================================
+    function drawEclipseScaleSlide4() {
+      const canvas = document.getElementById('eclipseScaleCanvas');
+      if (!canvas || currentSlide !== 4) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w === 0 || h === 0) return;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#050b16';
+      ctx.fillRect(0, 0, w, h);
+
+      const eyeX = w * 0.12;
+      const eyeY = h * 0.52;
+      const moonX = w * 0.34;
+      const moonR = 14;
+      const sunX = w * 0.84;
+      const sunR = moonR * 3.2; // Escala visual ilustrativa proporcional ao cone
+
+      // Cone de visão (Triângulos semelhantes de vértice na Terra)
+      if (showVisionCone) {
+        ctx.fillStyle = 'rgba(168, 85, 247, 0.14)';
+        ctx.beginPath();
+        ctx.moveTo(eyeX, eyeY);
+        ctx.lineTo(sunX, eyeY - sunR);
+        ctx.lineTo(sunX, eyeY + sunR);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(eyeX, eyeY);
+        ctx.lineTo(sunX, eyeY - sunR);
+        ctx.moveTo(eyeX, eyeY);
+        ctx.lineTo(sunX, eyeY + sunR);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Observador na Terra
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(eyeX, eyeY, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Terra', eyeX, eyeY + 26);
+
+      // Lua (pequena e próxima)
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath();
+      ctx.arc(moonX, eyeY, moonR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText('Lua (1×)', moonX, eyeY + moonR + 20);
+
+      // Sol (gigante e ~400× mais longe)
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(sunX, eyeY, sunR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.fillText('Sol (~400× maior)', sunX, eyeY + sunR + 22);
+
+      // Legenda superior
+      ctx.fillStyle = '#d8b4fe';
+      ctx.font = 'bold 13px Inter, sans-serif';
+      ctx.fillText('No céu, a Lua tapa perfeitamente o Sol durante um Eclipse Total!', w * 0.5, h * 0.14);
+    }
+
+    // =========================================================
+    // SLIDE 5 CANVAS: BASTIDORES (ECLIPSE LUNAR + DIOPTRA GREGA)
+    // =========================================================
+    function drawSecretsSlide5(t) {
+      const canvas = document.getElementById('secretsCanvas');
+      if (!canvas || currentSlide !== 5) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w === 0 || h === 0) return;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#050b16';
+      ctx.fillRect(0, 0, w, h);
+
+      if (secretTab === 'eclipse') {
+        // Parte Superior: Cone de Sombra da Terra num Eclipse Lunar
+        const earthX = w * 0.25;
+        const earthY = h * 0.36;
+        const earthR = 34;
+        const shadowEndX = w * 0.86;
+        const shadowMidX = w * 0.62;
+        const shadowRAtMoon = earthR * 0.72; // ~2.6x o raio da Lua
+
+        // Cone de sombra da Terra
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.75)';
+        ctx.beginPath();
+        ctx.moveTo(earthX, earthY - earthR);
+        ctx.lineTo(shadowEndX, earthY - 8);
+        ctx.lineTo(shadowEndX, earthY + 8);
+        ctx.lineTo(earthX, earthY + earthR);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(earthX, earthY - earthR);
+        ctx.lineTo(shadowEndX, earthY - 8);
+        ctx.moveTo(earthX, earthY + earthR);
+        ctx.lineTo(shadowEndX, earthY + 8);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Terra
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath();
+        ctx.arc(earthX, earthY, earthR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Terra (1×)', earthX, earthY + earthR + 18);
+
+        // Lua a atravessar a sombra da Terra (animada verticalmente)
+        const moonR = shadowRAtMoon / 2.6;
+        const moonOffsetY = Math.sin(t * 1.1) * (shadowRAtMoon + moonR + 8);
+        const moonY = earthY + moonOffsetY;
+        const inShadow = Math.abs(moonOffsetY) < shadowRAtMoon;
+
+        ctx.fillStyle = inShadow ? '#991b1b' : '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(shadowMidX, moonY, moonR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Marcação da largura da sombra (~2,6 a 3 Luas)
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(shadowMidX + 24, earthY - shadowRAtMoon);
+        ctx.lineTo(shadowMidX + 24, earthY + shadowRAtMoon);
+        ctx.stroke();
+        ctx.fillStyle = '#67e8f9';
+        ctx.textAlign = 'left';
+        ctx.fillText('Sombra ≈ 3 Luas', shadowMidX + 32, earthY + 4);
+
+        // Parte Inferior: Régua Angular da Lua (0,5° -> 110 diâmetros)
+        const baseLineY = h * 0.78;
+        const obsX = w * 0.16;
+        const targetX = w * 0.82;
+        const targetR = 16;
+
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(obsX, baseLineY);
+        ctx.lineTo(targetX, baseLineY - targetR);
+        ctx.moveTo(obsX, baseLineY);
+        ctx.lineTo(targetX, baseLineY + targetR);
+        ctx.stroke();
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(obsX, baseLineY, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(targetX, baseLineY, targetR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fde047';
+        ctx.textAlign = 'left';
+        ctx.fillText('0,5°', obsX + 24, baseLineY + 4);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.textAlign = 'center';
+        ctx.fillText('Distância = 110 × Diâmetro da Lua ≈ 384 000 km', w * 0.5, baseLineY + 34);
+      } else {
+        // Segredo 2: Dioptra Grega (Transferidor gigante apontado à Lua e ao Sol)
+        const pivotX = w * 0.24;
+        const pivotY = h * 0.74;
+        const armLen = Math.min(w * 0.56, h * 0.54);
+
+        // Semicírculo graduado (transferidor da dioptra)
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(pivotX, pivotY, armLen * 0.48, -Math.PI * 0.52, 0.05);
+        ctx.stroke();
+
+        // Braço 1: Apontado para a Lua (quase vertical)
+        const angMoon = -Math.PI * 0.48;
+        const moonX = pivotX + Math.cos(angMoon) * armLen;
+        const moonY = pivotY + Math.sin(angMoon) * armLen;
+
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(pivotX, pivotY);
+        ctx.lineTo(moonX, moonY);
+        ctx.stroke();
+
+        // Braço 2: Apontado para o Sol (a 87° do primeiro braço)
+        const angSun = angMoon + (87 * Math.PI) / 180;
+        const sunX = pivotX + Math.cos(angSun) * armLen;
+        const sunY = pivotY + Math.sin(angSun) * armLen;
+
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(pivotX, pivotY);
+        ctx.lineTo(sunX, sunY);
+        ctx.stroke();
+
+        // Arco dos 87°
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(pivotX, pivotY, armLen * 0.32, angMoon, angSun);
+        ctx.stroke();
+
+        ctx.fillStyle = '#34d399';
+        ctx.font = 'bold 14px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('87° medidos na escala!', pivotX + armLen * 0.24, pivotY - armLen * 0.22);
+
+        // Astros nas pontas das miras
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#67e8f9';
+        ctx.textAlign = 'center';
+        ctx.fillText('🌓 Meia-Lua', moonX, moonY - 20);
+
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.fillText('☀️ Sol (baixo no horizonte)', sunX, sunY - 28);
+
+        // Observador na dioptra
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(pivotX, pivotY, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText('Aristarco (Dioptra)', pivotX, pivotY + 24);
+      }
+    }
+
+    // =========================================================
+    // LOOP PRINCIPAL DE ANIMAÇÃO
+    // =========================================================
+    function mainLoop(timestamp) {
+      const elapsedSec = timestamp / 1000;
+      if (currentSlide === 1) {
+        drawMoonPhaseSlide1(elapsedSec);
+      } else if (currentSlide === 2) {
+        drawTriangleSpaceSlide2();
+      } else if (currentSlide === 3) {
+        drawAngleSensitivitySlide3();
+      } else if (currentSlide === 4) {
+        drawEclipseScaleSlide4();
+      } else if (currentSlide === 5) {
+        drawSecretsSlide5(elapsedSec);
+      }
+      requestAnimationFrame(mainLoop);
+    }
+
+    window.onload = function () {
+      resizeAllCanvases();
+      requestAnimationFrame(mainLoop);
+    };
+  </script>
+</body>
+</html>

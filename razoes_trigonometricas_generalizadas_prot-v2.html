@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Missão Prática (Modo Exame) — Seno e Cosseno</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070b14;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        input, select {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .glass-panel {
+            background: rgba(13, 20, 36, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(51, 65, 85, 0.65);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased p-4 sm:p-6">
+
+    <!-- OVERLAY DE BLOQUEIO (QUANDO SAI DO ECRÃ INTEIRO OU MUDA DE SEPARADOR DURANTE O QUIZ) -->
+    <div id="security-overlay" class="fixed inset-0 z-50 hidden bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-6">
+        <div class="max-w-md w-full glass-panel border-2 border-rose-500 rounded-2xl p-6 text-center space-y-4 shadow-2xl">
+            <div class="w-14 h-14 rounded-full bg-rose-500/20 border border-rose-500 text-rose-400 flex items-center justify-center mx-auto text-2xl font-bold">
+                ⚠
+            </div>
+            <h2 class="text-xl font-extrabold text-white">Missão Pausada — Saída Detetada!</h2>
+            <p id="overlay-reason" class="text-sm text-slate-300">
+                Saíste do modo de ecrã inteiro ou mudaste de separador/janela. Esta ocorrência ficou registada no relatório.
+            </p>
+            <div class="p-3 rounded-xl bg-rose-950/60 border border-rose-800 text-xs font-mono text-rose-200">
+                Saídas registadas: <span id="overlay-tab-count" class="font-bold">0</span>
+            </div>
+            <button type="button" onclick="resumeFullscreen()" class="w-full py-3 px-5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm transition shadow-lg">
+                Voltar ao Ecrã Inteiro e Continuar
+            </button>
+        </div>
+    </div>
+
+    <main class="max-w-3xl w-full mx-auto space-y-5 my-auto">
+
+        <!-- ECRÃ INICIAL (CONFIGURAÇÃO E ENTRADA EM ECRÃ INTEIRO) -->
+        <div id="setup-screen" class="glass-panel rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
+            <div class="border-b border-slate-800 pb-4">
+                <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Modo Avaliação • Sem Calculadora</span>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-white mt-1">Missão: Seno e Cosseno — 1.º Quadrante, Simetrias e Voltas</h1>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                    6 questões de cálculo mental e simetria no círculo trigonométrico.
+                </p>
+            </div>
+
+            <!-- Regras de Segurança -->
+            <div class="p-4 rounded-xl bg-amber-950/30 border border-amber-500/30 text-xs text-amber-200 space-y-1.5">
+                <p class="font-bold text-amber-300 uppercase tracking-wide">Regras desta Missão:</p>
+                <ul class="list-disc list-inside space-y-1 text-amber-100/90">
+                    <li>A prova decorre obrigatoriamente em <strong>Ecrã Inteiro</strong>.</li>
+                    <li>Tens <strong>2 minutos por pergunta</strong> (avança automaticamente quando o tempo termina).</li>
+                    <li>Qualquer saída do ecrã inteiro ou troca de separador é registada no ficheiro <code class="text-cyan-300">.json</code> final.</li>
+                </ul>
+            </div>
+
+            <!-- Dados do Aluno -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="sm:col-span-2">
+                    <label for="student-name" class="block text-xs font-mono text-slate-400 mb-1.5">NOME(S) DO(S) ALUNO(S) *</label>
+                    <input type="text" id="student-name" placeholder="Ex: Ana Martins, Rui Silva" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label for="student-class" class="block text-xs font-mono text-slate-400 mb-1.5">TURMA *</label>
+                    <select id="student-class" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                        <option value="11.º GEI">11.º GEI (Redes/Hardware)</option>
+                        <option value="11.º PSI">11.º PSI (Programação)</option>
+                        <option value="Outra Turma">Outra Turma</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Escolha do Separador (Graus / Radianos / Misto) -->
+            <div>
+                <label class="block text-xs font-mono text-slate-400 mb-2">ESCOLHE O MODO DE ÂNGULOS *</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <button type="button" id="tab-graus" onclick="selectMode('graus')" class="py-3 px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-cyan-600 text-white shadow-md shadow-cyan-600/20 border border-cyan-400">
+                        <span>📐</span> Apenas Graus (°)
+                    </button>
+                    <button type="button" id="tab-radianos" onclick="selectMode('radianos')" class="py-3 px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-slate-900 text-slate-400 hover:text-white border border-slate-800">
+                        <span>🥧</span> Apenas Radianos (rad)
+                    </button>
+                    <button type="button" id="tab-misto" onclick="selectMode('misto')" class="py-3 px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-slate-900 text-slate-400 hover:text-white border border-slate-800">
+                        <span>🔀</span> Modo Misto (° e rad)
+                    </button>
+                </div>
+            </div>
+
+            <button type="button" onclick="startQuiz()" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-cyan-600/25 transition">
+                Iniciar Missão em Ecrã Inteiro (2 min / pergunta)
+            </button>
+        </div>
+
+        <!-- ECRÃ ATIVO DO QUIZ (1 PERGUNTA DE CADA VEZ COM CRONÓMETRO DE 2 MIN) -->
+        <div id="quiz-screen" class="hidden space-y-4">
+            <!-- Barra Superior de Estado -->
+            <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span id="q-progress-badge" class="px-3 py-1 rounded-lg bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-mono text-xs font-bold">
+                        Pergunta 1 / 6
+                    </span>
+                    <span id="q-unit-badge" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono text-xs font-bold">
+                        GRAUS
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <div id="tab-warning-pill" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-slate-400">
+                        Saídas: <span id="live-tab-switches" class="text-white font-bold">0</span>
+                    </div>
+                    <div id="timer-box" class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-cyan-500/40 font-mono text-sm font-extrabold text-cyan-300 flex items-center gap-2">
+                        <span>⏱</span>
+                        <span id="timer-seconds">2:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra de Progresso Visual do Tempo -->
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                <div id="timer-bar" class="h-full bg-cyan-500 transition-all duration-200" style="width: 100%;"></div>
+            </div>
+
+            <!-- Cartão da Pergunta Atual -->
+            <div class="glass-panel rounded-2xl p-6 shadow-xl space-y-5">
+                <h2 id="current-q-prompt" class="text-base sm:text-lg font-bold text-white leading-relaxed"></h2>
+
+                <div id="current-q-options" class="grid grid-cols-1 gap-3"></div>
+
+                <div class="pt-2 flex items-center justify-between border-t border-slate-800">
+                    <span class="text-xs text-slate-400">Seleciona uma opção e confirma antes do tempo terminar.</span>
+                    <button type="button" onclick="confirmAndNext()" class="px-6 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs sm:text-sm font-bold shadow-lg transition">
+                        Confirmar e Avançar →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ECRÃ DE RESULTADOS E EXPORTAÇÃO .JSON -->
+        <div id="result-screen" class="hidden space-y-5">
+            <div class="glass-panel rounded-2xl p-6 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-wider text-emerald-400">Missão Concluída</span>
+                    <h2 class="text-xl font-extrabold text-white mt-0.5" id="result-student-info">Aluno</h2>
+                    <p class="text-xs text-slate-400 mt-1" id="result-security-summary">Saídas de separador/ecrã inteiro: 0</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div id="final-score-badge" class="px-5 py-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono font-extrabold text-lg">
+                        0 / 6
+                    </div>
+                    <button type="button" onclick="downloadReportJSON()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-emerald-600/25 transition flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        Descarregar Relatório (.json)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Revisão das 6 Questões -->
+            <div id="review-container" class="space-y-4"></div>
+
+            <div class="text-center pt-2">
+                <button type="button" onclick="returnToSetup()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-semibold transition">
+                    Voltar ao Início / Nova Tentativa
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Notificação Flutuante -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 border border-cyan-500/50 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+        <span id="toast-icon" class="text-cyan-400 font-bold text-lg">ℹ</span>
+        <p id="toast-text" class="text-xs sm:text-sm font-medium"></p>
+    </div>
+
+    <script>
+        const QUESTION_TIME_LIMIT = 120; // 2 minutos (120 segundos) por pergunta
+
+        const state = {
+            currentMode: 'graus',
+            quizQuestions: [],
+            currentIndex: 0,
+            selectedOption: null,
+            userAnswers: [], // { selectedIdx, timedOut, timeSpent }
+            quizActive: false,
+            quizFinished: false,
+            quizScore: 0,
+            timeLeft: QUESTION_TIME_LIMIT,
+            timerInterval: null,
+            tabSwitches: 0,
+            fullscreenExits: 0,
+            isPausedBySecurity: false
+        };
+
+        // Bloquear clique direito e atalhos de cópia/inspeção durante o quiz
+        document.addEventListener('contextmenu', e => {
+            if (state.quizActive) e.preventDefault();
+        });
+        document.addEventListener('keydown', e => {
+            if (!state.quizActive) return;
+            if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'a', 'u', 's', 'p'].includes(e.key.toLowerCase())) {
+                e.preventDefault();
+                showToast('A cópia de texto está desativada durante a missão.', 'error');
+            }
+        });
+
+        // Detetar mudança de separador / perda de foco da janela
+        document.addEventListener('visibilitychange', () => {
+            if (state.quizActive && !state.quizFinished && document.hidden) {
+                registerSecurityIncident('Mudaste de separador ou minimizaste o navegador durante a pergunta!');
+            }
+        });
+
+        window.addEventListener('blur', () => {
+            if (state.quizActive && !state.quizFinished && !state.isPausedBySecurity) {
+                registerSecurityIncident('Saíste da janela do quiz (clique fora ou Alt+Tab)!');
+            }
+        });
+
+        // Detetar saída do modo Ecrã Inteiro
+        document.addEventListener('fullscreenchange', () => {
+            if (state.quizActive && !state.quizFinished && !document.fullscreenElement) {
+                state.fullscreenExits++;
+                registerSecurityIncident('Saíste do modo de Ecrã Inteiro!');
+            }
+        });
+
+        function registerSecurityIncident(reasonText) {
+            if (state.isPausedBySecurity) return;
+            state.tabSwitches++;
+            state.isPausedBySecurity = true;
+            clearInterval(state.timerInterval);
+
+            document.getElementById('live-tab-switches').textContent = state.tabSwitches;
+            const pill = document.getElementById('tab-warning-pill');
+            pill.className = 'px-2.5 py-1 rounded-lg bg-rose-950 border border-rose-500 text-xs font-mono text-rose-200';
+
+            document.getElementById('overlay-reason').textContent = reasonText;
+            document.getElementById('overlay-tab-count').textContent = state.tabSwitches;
+            document.getElementById('security-overlay').classList.remove('hidden');
+        }
+
+        async function resumeFullscreen() {
+            try {
+                if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+                    await document.documentElement.requestFullscreen();
+                }
+            } catch (err) {
+                // Caso o browser bloqueie fullscreen em iframe/preview, permite continuar mas mantém o registo
+            }
+            state.isPausedBySecurity = false;
+            document.getElementById('security-overlay').classList.add('hidden');
+            startQuestionTimer(false);
+        }
+
+        // Banco de questões em GRAUS (6 categorias pedagógicas)
+        const bankGraus = [
+            // 1. Valores notáveis no 1.º Quadrante (0°, 30°, 45°, 60°, 90°)
+            [
+                {
+                    prompt: 'No 1.º quadrante, o seno corresponde à altura (coordenada y) no círculo unitário. Quais são, respetivamente, os valores exatos de sin(30°) e sin(60°)?',
+                    options: [
+                        '1/2  e  √3/2',
+                        '√3/2  e  1/2',
+                        '√2/2  e  √3/2',
+                        '1/2  e  √2/2'
+                    ],
+                    correct: 0,
+                    explanation: 'À medida que o ângulo sobe de 0° para 90°, o seno cresce: sin(30°) = 1/2 (meia altura) e sin(60°) = √3/2.'
+                },
+                {
+                    prompt: 'No 1.º quadrante, o cosseno corresponde ao avanço horizontal (coordenada x). Quais são, respetivamente, os valores exatos de cos(0°), cos(45°) e cos(90°)?',
+                    options: [
+                        '1,  √2/2  e  0',
+                        '0,  √2/2  e  1',
+                        '1,  1/2  e  0',
+                        '0,  1/2  e  1'
+                    ],
+                    correct: 0,
+                    explanation: 'Em 0° estamos totalmente à direita (cos 0° = 1); a 45° os catetos são iguais (cos 45° = √2/2); a 90° estamos no topo sobre o eixo y (cos 90° = 0).'
+                },
+                {
+                    prompt: 'Observando os ângulos notáveis do 1.º quadrante, em qual deles as coordenadas x e y do ponto na circunferência trigonométrica são exatamente iguais?',
+                    options: [
+                        '45°',
+                        '30°',
+                        '60°',
+                        '90°'
+                    ],
+                    correct: 0,
+                    explanation: 'A 45° o ponto está na bissetriz do 1.º quadrante, por isso a distância horizontal (cos 45°) e a vertical (sin 45°) são ambas iguais a √2/2.'
+                }
+            ],
+            // 2. Redução ao 1.º Quadrante por simetria (2.º Quadrante: 120°, 135°, 150°)
+            [
+                {
+                    prompt: 'O ângulo 150° está no 2.º quadrante e fica exatamente 30° acima do eixo horizontal (180° − 30°). Por simetria com 30°, qual é o valor de sin(150°)?',
+                    options: [
+                        '1/2',
+                        '-1/2',
+                        '√3/2',
+                        '-√3/2'
+                    ],
+                    correct: 0,
+                    explanation: 'No 2.º quadrante o ponto está à mesma altura acima do eixo x que o de 30°, logo o seno mantém o valor e o sinal: sin(150°) = sin(30°) = 1/2.'
+                },
+                {
+                    prompt: 'Sabendo que cos(60°) = 1/2, pensa na simetria do círculo trigonométrico para o ângulo 120° (no 2.º quadrante, a 60° do eixo horizontal). Qual é o valor de cos(120°)?',
+                    options: [
+                        '-1/2',
+                        '1/2',
+                        '-√3/2',
+                        '√3/2'
+                    ],
+                    correct: 0,
+                    explanation: '120° é o espelho de 60° em relação ao eixo vertical (Oy). Tem o mesmo afastamento horizontal (1/2), mas para o lado negativo: cos(120°) = -1/2.'
+                },
+                {
+                    prompt: 'O ângulo 135° está no meio do 2.º quadrante (simétrico de 45°). Quais são os valores exatos de cos(135°) e sin(135°)?',
+                    options: [
+                        'cos(135°) = -√2/2  e  sin(135°) = √2/2',
+                        'cos(135°) = √2/2  e  sin(135°) = -√2/2',
+                        'cos(135°) = -√2/2  e  sin(135°) = -√2/2',
+                        'cos(135°) = -1/2  e  sin(135°) = √3/2'
+                    ],
+                    correct: 0,
+                    explanation: 'No 2.º quadrante a abcissa (cos) é negativa e a ordenada (sin) é positiva. Por simetria com 45°, temos (-√2/2, √2/2).'
+                }
+            ],
+            // 3. Redução ao 1.º Quadrante por exemplos concretos (3.º e 4.º Quadrantes)
+            [
+                {
+                    prompt: 'Imagina no círculo trigonométrico os ângulos 40° (1.º Q) e 140° (2.º Q). Sabendo que cos(40°) ≈ 0,77, sem usar calculadora, qual é o valor aproximado de cos(140°)?',
+                    options: [
+                        '-0,77',
+                        '0,77',
+                        '0,64',
+                        '-0,64'
+                    ],
+                    correct: 0,
+                    explanation: '140° (180° − 40°) é simétrico de 40° em relação ao eixo vertical. A coordenada x tem o mesmo tamanho, mas sinal contrário: -0,77.'
+                },
+                {
+                    prompt: 'O ângulo 210° fica no 3.º quadrante, 30° abaixo do semieixo negativo (180° + 30°). Comparando com 30° no 1.º quadrante, quais são os valores de cos(210°) e sin(210°)?',
+                    options: [
+                        'cos(210°) = -√3/2  e  sin(210°) = -1/2',
+                        'cos(210°) = √3/2  e  sin(210°) = -1/2',
+                        'cos(210°) = -1/2  e  sin(210°) = -√3/2',
+                        'cos(210°) = 1/2  e  sin(210°) = 1/2'
+                    ],
+                    correct: 0,
+                    explanation: 'No 3.º quadrante estamos à esquerda e abaixo da origem, por isso tanto o cosseno como o seno são negativos, mantendo os valores de 30°.'
+                },
+                {
+                    prompt: 'O ângulo 300° fica no 4.º quadrante, 60° abaixo do eixo positivo (360° − 60°). Por simetria com 60°, qual é o valor de sin(300°)?',
+                    options: [
+                        '-√3/2',
+                        '√3/2',
+                        '-1/2',
+                        '1/2'
+                    ],
+                    correct: 0,
+                    explanation: '300° é o espelho de 60° em relação ao eixo horizontal (Ox): mantém a posição horizontal (cos 300° = 1/2), mas a altura passa a negativa: sin(300°) = -√3/2.'
+                }
+            ],
+            // 4. Ângulos Generalizados Positivos (> 360°)
+            [
+                {
+                    prompt: 'Um motor deu 1 volta completa e parou nos 390° (360° + 30°). Qual é o valor exato de sin(390°)?',
+                    options: [
+                        '1/2',
+                        '√3/2',
+                        '-1/2',
+                        '√2/2'
+                    ],
+                    correct: 0,
+                    explanation: '390° = 360° + 30°. Uma volta completa não altera a posição no círculo, pelo que sin(390°) = sin(30°) = 1/2.'
+                },
+                {
+                    prompt: 'Calcula o valor exato de cos(765°), sabendo que 2 voltas completas correspondem a 720°:',
+                    options: [
+                        '√2/2',
+                        '-√2/2',
+                        '1/2',
+                        '0'
+                    ],
+                    correct: 0,
+                    explanation: '765° = 2 × 360° + 45°. Como 765° é coterminal com 45° (1.º quadrante), cos(765°) = cos(45°) = √2/2.'
+                },
+                {
+                    prompt: 'Um braço robótico rodou +480° (1 volta completa mais 120°). Qual é o valor exato de cos(480°)?',
+                    options: [
+                        '-1/2',
+                        '1/2',
+                        '-√3/2',
+                        '√3/2'
+                    ],
+                    correct: 0,
+                    explanation: '480° = 360° + 120°. No 2.º quadrante, 120° é simétrico de 60° (para a esquerda), logo cos(480°) = cos(120°) = -1/2.'
+                }
+            ],
+            // 5. Ângulos Generalizados Negativos (< 0°)
+            [
+                {
+                    prompt: 'O ângulo -60° significa rodar 60° no sentido horário (para baixo, no 4.º quadrante). Comparando com +60°, quais são os valores de cos(-60°) e sin(-60°)?',
+                    options: [
+                        'cos(-60°) = 1/2  e  sin(-60°) = -√3/2',
+                        'cos(-60°) = -1/2  e  sin(-60°) = √3/2',
+                        'cos(-60°) = -1/2  e  sin(-60°) = -√3/2',
+                        'cos(-60°) = √3/2  e  sin(-60°) = -1/2'
+                    ],
+                    correct: 0,
+                    explanation: 'Rodar -60° coloca o ponto no 4.º quadrante, diretamente abaixo de +60°: a coordenada x continua +1/2, mas a coordenada y passa a -√3/2.'
+                },
+                {
+                    prompt: 'Calcula o valor exato de sin(-330°), somando uma volta completa (360°) para encontrar o ângulo no 1.º giro:',
+                    options: [
+                        '1/2',
+                        '-1/2',
+                        '√3/2',
+                        '-√3/2'
+                    ],
+                    correct: 0,
+                    explanation: '-330° + 360° = 30° (1.º quadrante). Assim, sin(-330°) = sin(30°) = 1/2.'
+                },
+                {
+                    prompt: 'Um radar rodou -405° no sentido negativo (-360° − 45°). Qual é o valor exato de cos(-405°)?',
+                    options: [
+                        '√2/2',
+                        '-√2/2',
+                        '-1/2',
+                        '0'
+                    ],
+                    correct: 0,
+                    explanation: '-405° = -360° − 45°, ou seja, é coterminal com -45° (4.º quadrante). No 4.º quadrante o cosseno é positivo: cos(-45°) = cos(45°) = √2/2.'
+                }
+            ],
+            // 6. Síntese / Ângulos Axiais e Comparação por Simetria
+            [
+                {
+                    prompt: 'Sem usar calculadora, qual é o valor da soma:  sin(90°) + cos(180°) + sin(270°)?',
+                    options: [
+                        '-1',
+                        '0',
+                        '1',
+                        '-2'
+                    ],
+                    correct: 0,
+                    explanation: 'No círculo unitário: sin(90°) = 1 (topo), cos(180°) = -1 (esquerda) e sin(270°) = -1 (fundo). Logo: 1 + (-1) + (-1) = -1.'
+                },
+                {
+                    prompt: 'Sabendo que sin(25°) ≈ 0,42, qual dos seguintes ângulos tem exatamente o mesmo valor de seno?',
+                    options: [
+                        '155°',
+                        '205°',
+                        '-25°',
+                        '335°'
+                    ],
+                    correct: 0,
+                    explanation: 'No 2.º quadrante, o ângulo 180° − 25° = 155° está exatamente à mesma altura positiva que 25°, logo sin(155°) = sin(25°) ≈ 0,42.'
+                }
+            ]
+        ];
+
+        // Banco de questões em RADIANOS (6 categorias pedagógicas)
+        const bankRadianos = [
+            // 1. Valores notáveis no 1.º Quadrante (0, π/6, π/4, π/3, π/2)
+            [
+                {
+                    prompt: 'No 1.º quadrante, quais são respetivamente os valores exatos de sin(π/6) e sin(π/3)?',
+                    options: [
+                        '1/2  e  √3/2',
+                        '√3/2  e  1/2',
+                        '√2/2  e  1/2',
+                        '1/2  e  √2/2'
+                    ],
+                    correct: 0,
+                    explanation: 'π/6 rad corresponde a 30° (sin = 1/2) e π/3 rad corresponde a 60° (sin = √3/2).'
+                },
+                {
+                    prompt: 'Considerando os ângulos notáveis do 1.º quadrante em radianos, quais são os valores exatos de cos(0), cos(π/4) e cos(π/2)?',
+                    options: [
+                        '1,  √2/2  e  0',
+                        '0,  √2/2  e  1',
+                        '1,  1/2  e  0',
+                        '0,  1/2  e  1'
+                    ],
+                    correct: 0,
+                    explanation: 'Em 0 rad o cosseno é 1; em π/4 rad (45°) vale √2/2; em π/2 rad (90°) vale 0.'
+                },
+                {
+                    prompt: 'Em qual dos seguintes ângulos do 1.º quadrante (em radianos) o seno e o cosseno assumem o mesmo valor?',
+                    options: [
+                        'π/4 rad',
+                        'π/6 rad',
+                        'π/3 rad',
+                        'π/2 rad'
+                    ],
+                    correct: 0,
+                    explanation: 'A metade de um ângulo reto (π/2) é π/4 rad (45°), onde as coordenadas horizontal e vertical são ambas iguais a √2/2.'
+                }
+            ],
+            // 2. Redução ao 1.º Quadrante por simetria (2.º Quadrante: 2π/3, 3π/4, 5π/6)
+            [
+                {
+                    prompt: 'O ângulo 5π/6 rad está no 2.º quadrante, faltando-lhe exatamente π/6 para completar meia volta (π − π/6). Por simetria com π/6, qual é o valor de sin(5π/6)?',
+                    options: [
+                        '1/2',
+                        '-1/2',
+                        '√3/2',
+                        '-√3/2'
+                    ],
+                    correct: 0,
+                    explanation: '5π/6 está simétrico a π/6 em relação ao eixo vertical: tem a mesma altura positiva, logo sin(5π/6) = sin(π/6) = 1/2.'
+                },
+                {
+                    prompt: 'O ângulo 2π/3 rad está no 2.º quadrante (π − π/3). Sabendo que cos(π/3) = 1/2, qual é o valor de cos(2π/3)?',
+                    options: [
+                        '-1/2',
+                        '1/2',
+                        '-√3/2',
+                        '√3/2'
+                    ],
+                    correct: 0,
+                    explanation: 'No 2.º quadrante a abcissa (cos) é negativa. Como 2π/3 é simétrico de π/3 em relação ao eixo Oy, cos(2π/3) = -1/2.'
+                },
+                {
+                    prompt: 'Por simetria com π/4 no 1.º quadrante, quais são os valores exatos de cos(3π/4) e sin(3π/4)?',
+                    options: [
+                        'cos(3π/4) = -√2/2  e  sin(3π/4) = √2/2',
+                        'cos(3π/4) = √2/2  e  sin(3π/4) = -√2/2',
+                        'cos(3π/4) = -√2/2  e  sin(3π/4) = -√2/2',
+                        'cos(3π/4) = -1/2  e  sin(3π/4) = √3/2'
+                    ],
+                    correct: 0,
+                    explanation: '3π/4 está no meio do 2.º quadrante (abcissa negativa e ordenada positiva), logo (-√2/2, √2/2).'
+                }
+            ],
+            // 3. Redução ao 1.º Quadrante por exemplos concretos (3.º e 4.º Quadrantes)
+            [
+                {
+                    prompt: 'No círculo trigonométrico, 7π/6 rad está no 3.º quadrante (meia volta π mais π/6). Comparando com π/6, quais são os valores de cos(7π/6) e sin(7π/6)?',
+                    options: [
+                        'cos(7π/6) = -√3/2  e  sin(7π/6) = -1/2',
+                        'cos(7π/6) = √3/2  e  sin(7π/6) = -1/2',
+                        'cos(7π/6) = -1/2  e  sin(7π/6) = -√3/2',
+                        'cos(7π/6) = -√3/2  e  sin(7π/6) = 1/2'
+                    ],
+                    correct: 0,
+                    explanation: '7π/6 = π + π/6 fica no 3.º quadrante (ambas as coordenadas negativas), mantendo os valores absolutos de π/6: (-√3/2, -1/2).'
+                },
+                {
+                    prompt: 'O ângulo 5π/3 rad está no 4.º quadrante, faltando-lhe π/3 para completar 1 volta (2π − π/3). Por simetria com π/3, qual é o valor de sin(5π/3)?',
+                    options: [
+                        '-√3/2',
+                        '√3/2',
+                        '-1/2',
+                        '1/2'
+                    ],
+                    correct: 0,
+                    explanation: '5π/3 é o espelho de π/3 abaixo do eixo horizontal: a altura é a mesma de sin(π/3) = √3/2, mas negativa (-√3/2).'
+                },
+                {
+                    prompt: 'O ângulo 7π/4 rad está no 4.º quadrante (2π − π/4). Qual é o valor exato de cos(7π/4)?',
+                    options: [
+                        '√2/2',
+                        '-√2/2',
+                        '1/2',
+                        '-1/2'
+                    ],
+                    correct: 0,
+                    explanation: '7π/4 está diretamente abaixo de π/4 no 4.º quadrante, partilhando exatamente a mesma coordenada horizontal positiva: √2/2.'
+                }
+            ],
+            // 4. Ângulos Generalizados Positivos (> 2π)
+            [
+                {
+                    prompt: 'O ângulo 13π/6 rad corresponde a 1 volta completa (12π/6 = 2π) mais π/6. Qual é o valor exato de sin(13π/6)?',
+                    options: [
+                        '1/2',
+                        '√3/2',
+                        '-1/2',
+                        '√2/2'
+                    ],
+                    correct: 0,
+                    explanation: '13π/6 = 2π + π/6. Retirando uma volta completa (2π), ficamos em π/6 (1.º quadrante), logo sin(13π/6) = sin(π/6) = 1/2.'
+                },
+                {
+                    prompt: 'Calcula o valor exato de cos(9π/4), sabendo que 8π/4 = 2π (1 volta completa):',
+                    options: [
+                        '√2/2',
+                        '-√2/2',
+                        '1/2',
+                        '0'
+                    ],
+                    correct: 0,
+                    explanation: '9π/4 = 2π + π/4. Como termina em π/4 no 1.º quadrante, cos(9π/4) = cos(π/4) = √2/2.'
+                },
+                {
+                    prompt: 'Calcula o valor exato de cos(8π/3), retirando uma volta completa (6π/3 = 2π):',
+                    options: [
+                        '-1/2',
+                        '1/2',
+                        '-√3/2',
+                        '√3/2'
+                    ],
+                    correct: 0,
+                    explanation: '8π/3 = 2π + 2π/3. O ângulo 2π/3 está no 2.º quadrante (simétrico de π/3 à esquerda), logo cos(2π/3) = -1/2.'
+                }
+            ],
+            // 5. Ângulos Generalizados Negativos (< 0)
+            [
+                {
+                    prompt: 'O ângulo -π/3 rad representa uma rotação no sentido negativo (para o 4.º quadrante). Quais são os valores de cos(-π/3) e sin(-π/3)?',
+                    options: [
+                        'cos(-π/3) = 1/2  e  sin(-π/3) = -√3/2',
+                        'cos(-π/3) = -1/2  e  sin(-π/3) = √3/2',
+                        'cos(-π/3) = -1/2  e  sin(-π/3) = -√3/2',
+                        'cos(-π/3) = √3/2  e  sin(-π/3) = -1/2'
+                    ],
+                    correct: 0,
+                    explanation: '-π/3 é simétrico de π/3 em relação ao eixo x: mantém a abcissa positiva (1/2) e inverte o sinal da ordenada (-√3/2).'
+                },
+                {
+                    prompt: 'Qual é o valor exato de sin(-5π/3)?',
+                    options: [
+                        '√3/2',
+                        '-√3/2',
+                        '1/2',
+                        '-1/2'
+                    ],
+                    correct: 0,
+                    explanation: '-5π/3 + 6π/3 = π/3 (1.º quadrante). Portanto, sin(-5π/3) = sin(π/3) = √3/2.'
+                },
+                {
+                    prompt: 'Qual é o valor exato de cos(-9π/4), sabendo que -8π/4 = -2π é uma volta completa negativa?',
+                    options: [
+                        '√2/2',
+                        '-√2/2',
+                        '-1/2',
+                        '0'
+                    ],
+                    correct: 0,
+                    explanation: '-9π/4 = -2π − π/4, que termina em -π/4 (4.º quadrante). No 4.º quadrante o cosseno é positivo: cos(-π/4) = √2/2.'
+                }
+            ],
+            // 6. Síntese / Ângulos Axiais e Propriedades de Simetria
+            [
+                {
+                    prompt: 'Sem recorrer à calculadora, qual é o valor de:  cos(π) + sin(π/2) + cos(3π)?',
+                    options: [
+                        '-1',
+                        '0',
+                        '1',
+                        '-2'
+                    ],
+                    correct: 0,
+                    explanation: 'cos(π) = -1, sin(π/2) = 1 e cos(3π) = cos(π) = -1. Somando: -1 + 1 + (-1) = -1.'
+                },
+                {
+                    prompt: 'No círculo trigonométrico, os ângulos α e -α são simétricos em relação ao eixo horizontal (Ox). Por isso, para qualquer ângulo α em radianos:',
+                    options: [
+                        'cos(-α) = cos(α)  e  sin(-α) = -sin(α)',
+                        'cos(-α) = -cos(α)  e  sin(-α) = sin(α)',
+                        'cos(-α) = -cos(α)  e  sin(-α) = -sin(α)',
+                        'cos(-α) = sin(α)  e  sin(-α) = cos(α)'
+                    ],
+                    correct: 0,
+                    explanation: 'Refletir um ponto verticalmente (de α para -α) não muda a sua posição horizontal x (cosseno igual), mas inverte a altura y (seno simétrico).'
+                }
+            ]
+        ];
+
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toast-box');
+            const text = document.getElementById('toast-text');
+            const icon = document.getElementById('toast-icon');
+            text.textContent = msg;
+
+            if (type === 'error') {
+                box.className = 'fixed bottom-5 right-5 z-50 max-w-sm bg-rose-950 border border-rose-500 text-rose-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3';
+                icon.textContent = '⚠';
+                icon.className = 'text-rose-400 font-bold text-lg';
+            } else if (type === 'success') {
+                box.className = 'fixed bottom-5 right-5 z-50 max-w-sm bg-emerald-950 border border-emerald-500 text-emerald-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3';
+                icon.textContent = '✓';
+                icon.className = 'text-emerald-400 font-bold text-lg';
+            } else {
+                box.className = 'fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 border border-cyan-500 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3';
+                icon.textContent = 'ℹ';
+                icon.className = 'text-cyan-400 font-bold text-lg';
+            }
+
+            box.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3500);
+        }
+
+        function formatTime(seconds) {
+            const safe = Math.max(0, seconds);
+            const mins = Math.floor(safe / 60);
+            const secs = safe % 60;
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function selectMode(mode) {
+            state.currentMode = mode;
+            ['graus', 'radianos', 'misto'].forEach(m => {
+                const btn = document.getElementById(`tab-${m}`);
+                if (m === mode) {
+                    btn.className = 'py-3 px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-cyan-600 text-white shadow-md shadow-cyan-600/20 border border-cyan-400';
+                } else {
+                    btn.className = 'py-3 px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-slate-900 text-slate-400 hover:text-white border border-slate-800';
+                }
+            });
+        }
+
+        function shuffleOptions(question) {
+            const indexed = question.options.map((text, idx) => ({
+                text,
+                isCorrect: idx === question.correct
+            }));
+
+            for (let i = indexed.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+            }
+
+            return {
+                ...question,
+                options: indexed.map(item => item.text),
+                correct: indexed.findIndex(item => item.isCorrect)
+            };
+        }
+
+        function generateQuizBank() {
+            const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+            const selected = [];
+
+            if (state.currentMode === 'graus') {
+                for (let i = 0; i < 6; i++) selected.push({ ...pickRandom(bankGraus[i]), unitTag: 'GRAUS' });
+            } else if (state.currentMode === 'radianos') {
+                for (let i = 0; i < 6; i++) selected.push({ ...pickRandom(bankRadianos[i]), unitTag: 'RAD' });
+            } else {
+                const mixOrder = [true, false, true, false, true, false];
+                for (let i = mixOrder.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [mixOrder[i], mixOrder[j]] = [mixOrder[j], mixOrder[i]];
+                }
+                for (let i = 0; i < 6; i++) {
+                    if (mixOrder[i]) selected.push({ ...pickRandom(bankGraus[i]), unitTag: 'GRAUS' });
+                    else selected.push({ ...pickRandom(bankRadianos[i]), unitTag: 'RAD' });
+                }
+            }
+
+            state.quizQuestions = selected.map(q => shuffleOptions(q));
+        }
+
+        async function startQuiz() {
+            const name = document.getElementById('student-name').value.trim();
+            if (!name) {
+                showToast('Escreve o nome do(s) aluno(s) antes de começar!', 'error');
+                document.getElementById('student-name').focus();
+                return;
+            }
+
+            // Tentar ativar Ecrã Inteiro
+            try {
+                if (document.documentElement.requestFullscreen) {
+                    await document.documentElement.requestFullscreen();
+                }
+            } catch (err) {
+                // Continua mesmo se o navegador negar fullscreen
+            }
+
+            generateQuizBank();
+            state.currentIndex = 0;
+            state.selectedOption = null;
+            state.userAnswers = [];
+            state.quizActive = true;
+            state.quizFinished = false;
+            state.tabSwitches = 0;
+            state.fullscreenExits = 0;
+            state.isPausedBySecurity = false;
+
+            document.getElementById('live-tab-switches').textContent = '0';
+            document.getElementById('tab-warning-pill').className = 'px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-slate-400';
+
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+
+            renderCurrentQuestion();
+        }
+
+        function renderCurrentQuestion() {
+            const q = state.quizQuestions[state.currentIndex];
+            state.selectedOption = null;
+
+            document.getElementById('q-progress-badge').textContent = `Pergunta ${state.currentIndex + 1} / ${state.quizQuestions.length}`;
+            const unitBadge = document.getElementById('q-unit-badge');
+            unitBadge.textContent = q.unitTag;
+            unitBadge.className = q.unitTag === 'GRAUS'
+                ? 'px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono text-xs font-bold'
+                : 'px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-300 border border-purple-500/30 font-mono text-xs font-bold';
+
+            document.getElementById('current-q-prompt').textContent = q.prompt;
+            renderCurrentOptions();
+            startQuestionTimer(true);
+        }
+
+        function renderCurrentOptions() {
+            const q = state.quizQuestions[state.currentIndex];
+            const container = document.getElementById('current-q-options');
+            container.innerHTML = q.options.map((opt, oIdx) => {
+                const isSelected = state.selectedOption === oIdx;
+                const btnStyle = isSelected
+                    ? 'bg-cyan-950/90 border-cyan-400 text-white font-semibold shadow-md shadow-cyan-500/15'
+                    : 'bg-slate-950/90 border-slate-800 text-slate-300 hover:border-slate-600';
+
+                return `
+                    <button type="button" onclick="chooseOption(${oIdx})" class="text-left p-3.5 rounded-xl border text-xs sm:text-sm transition flex items-center gap-3 ${btnStyle}">
+                        <span class="w-6 h-6 rounded-full border flex items-center justify-center text-xs font-mono shrink-0 ${isSelected ? 'border-cyan-400 bg-cyan-500 text-slate-950 font-bold' : 'border-slate-600'}">
+                            ${String.fromCharCode(65 + oIdx)}
+                        </span>
+                        <span>${opt}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function chooseOption(oIdx) {
+            if (!state.quizActive || state.isPausedBySecurity) return;
+            state.selectedOption = oIdx;
+            renderCurrentOptions();
+        }
+
+        function startQuestionTimer(resetTime = true) {
+            clearInterval(state.timerInterval);
+            if (resetTime) {
+                state.timeLeft = QUESTION_TIME_LIMIT;
+            }
+            updateTimerUI();
+
+            state.timerInterval = setInterval(() => {
+                if (state.isPausedBySecurity) return;
+                state.timeLeft--;
+                updateTimerUI();
+
+                if (state.timeLeft <= 0) {
+                    clearInterval(state.timerInterval);
+                    recordAnswerAndAdvance(true);
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const secEl = document.getElementById('timer-seconds');
+            const boxEl = document.getElementById('timer-box');
+            const barEl = document.getElementById('timer-bar');
+
+            secEl.textContent = formatTime(state.timeLeft);
+            const pct = Math.max(0, (state.timeLeft / QUESTION_TIME_LIMIT) * 100);
+            barEl.style.width = `${pct}%`;
+
+            if (state.timeLeft <= 20) {
+                boxEl.className = 'px-3.5 py-1.5 rounded-xl bg-rose-950 border border-rose-500 font-mono text-sm font-extrabold text-rose-300 flex items-center gap-2 animate-pulse';
+                barEl.className = 'h-full bg-rose-500 transition-all duration-200';
+            } else if (state.timeLeft <= 45) {
+                boxEl.className = 'px-3.5 py-1.5 rounded-xl bg-amber-950/60 border border-amber-500/60 font-mono text-sm font-extrabold text-amber-300 flex items-center gap-2';
+                barEl.className = 'h-full bg-amber-500 transition-all duration-200';
+            } else {
+                boxEl.className = 'px-3.5 py-1.5 rounded-xl bg-slate-900 border border-cyan-500/40 font-mono text-sm font-extrabold text-cyan-300 flex items-center gap-2';
+                barEl.className = 'h-full bg-cyan-500 transition-all duration-200';
+            }
+        }
+
+        function confirmAndNext() {
+            if (state.selectedOption === null) {
+                showToast('Seleciona uma opção antes de avançar!', 'error');
+                return;
+            }
+            clearInterval(state.timerInterval);
+            recordAnswerAndAdvance(false);
+        }
+
+        function recordAnswerAndAdvance(timedOut) {
+            state.userAnswers.push({
+                selectedIdx: state.selectedOption,
+                timedOut: timedOut,
+                timeSpent: QUESTION_TIME_LIMIT - Math.max(0, state.timeLeft)
+            });
+
+            if (timedOut) {
+                showToast('Tempo esgotado! A avançar para a próxima pergunta...', 'error');
+            }
+
+            if (state.currentIndex + 1 < state.quizQuestions.length) {
+                state.currentIndex++;
+                renderCurrentQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            clearInterval(state.timerInterval);
+            state.quizActive = false;
+            state.quizFinished = true;
+
+            // Sair do ecrã inteiro automaticamente no fim
+            if (document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            }
+
+            let score = 0;
+            state.quizQuestions.forEach((q, idx) => {
+                if (state.userAnswers[idx].selectedIdx === q.correct) score++;
+            });
+            state.quizScore = score;
+
+            const studentName = document.getElementById('student-name').value.trim();
+            const studentClass = document.getElementById('student-class').value;
+
+            document.getElementById('result-student-info').textContent = `${studentName} (${studentClass})`;
+            document.getElementById('result-security-summary').innerHTML =
+                state.tabSwitches === 0
+                    ? '<span class="text-emerald-400 font-semibold">✓ Sem saídas de separador ou ecrã inteiro registadas.</span>'
+                    : `<span class="text-rose-400 font-bold">⚠ Saídas de separador/ecrã inteiro registadas: ${state.tabSwitches}</span>`;
+
+            document.getElementById('final-score-badge').textContent = `${score} / ${state.quizQuestions.length}`;
+
+            renderReview();
+
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            showToast(`Missão concluída! Pontuação: ${score}/${state.quizQuestions.length}.`, 'success');
+        }
+
+        function renderReview() {
+            const container = document.getElementById('review-container');
+            container.innerHTML = state.quizQuestions.map((q, idx) => {
+                const ans = state.userAnswers[idx];
+                const isCorrect = ans.selectedIdx === q.correct;
+                const studentChoiceText = ans.selectedIdx !== null
+                    ? q.options[ans.selectedIdx]
+                    : '(Sem resposta — tempo esgotado)';
+
+                return `
+                    <div class="glass-panel rounded-2xl p-5 border ${isCorrect ? 'border-emerald-500/40' : 'border-rose-500/40'} space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-start gap-2.5">
+                                <span class="px-2.5 py-0.5 rounded-lg font-mono text-xs font-bold ${isCorrect ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                                    Q${idx + 1}
+                                </span>
+                                <h3 class="text-sm font-bold text-white">${q.prompt}</h3>
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-400 shrink-0">${ans.timeSpent}s</span>
+                        </div>
+
+                        <div class="pl-0 sm:pl-9 text-xs space-y-1">
+                            <p class="${isCorrect ? 'text-emerald-300' : 'text-rose-300'}">
+                                <strong>Tua resposta:</strong> ${studentChoiceText}
+                            </p>
+                            ${!isCorrect ? `<p class="text-emerald-300"><strong>Resposta correta:</strong> ${q.options[q.correct]}</p>` : ''}
+                            <p class="text-slate-300 pt-1"><strong>Explicação:</strong> ${q.explanation}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function returnToSetup() {
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('setup-screen').classList.remove('hidden');
+        }
+
+        function downloadReportJSON() {
+            if (!state.quizFinished) return;
+
+            const studentName = document.getElementById('student-name').value.trim() || 'Aluno';
+            const studentClass = document.getElementById('student-class').value;
+            const now = new Date();
+            const modeNames = {
+                graus: 'Apenas Graus (°)',
+                radianos: 'Apenas Radianos (rad)',
+                misto: 'Modo Misto (° e rad)'
+            };
+
+            const report = {
+                aplicacao: 'Missão Prática (Modo Exame 2 min) — Seno e Cosseno',
+                separador_escolhido: modeNames[state.currentMode],
+                aluno_equipa: studentName,
+                turma: studentClass,
+                data_hora: now.toLocaleString('pt-PT'),
+                timestamp_iso: now.toISOString(),
+                pontuacao: `${state.quizScore} / ${state.quizQuestions.length}`,
+                percentagem: Math.round((state.quizScore / state.quizQuestions.length) * 100) + '%',
+                seguranca: {
+                    saidas_separador_ou_janela: state.tabSwitches,
+                    saidas_ecra_inteiro: state.fullscreenExits,
+                    limite_segundos_por_pergunta: QUESTION_TIME_LIMIT
+                },
+                respostas: state.quizQuestions.map((q, idx) => {
+                    const ans = state.userAnswers[idx];
+                    return {
+                        questao: idx + 1,
+                        unidade: q.unitTag,
+                        pergunta: q.prompt,
+                        resposta_aluno: ans.selectedIdx !== null ? q.options[ans.selectedIdx] : 'Sem resposta (Tempo esgotado)',
+                        resposta_correta: q.options[q.correct],
+                        correta: ans.selectedIdx === q.correct,
+                        tempo_gasto_segundos: ans.timeSpent
+                    };
+                })
+            };
+
+            const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const safeName = studentName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]/g, '_');
+            const filename = `SenoCosseno_${state.currentMode.toUpperCase()}_${studentClass.replace(/[^a-zA-Z0-9]/g, '')}_${safeName}.json`;
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast(`Relatório "${filename}" descarregado!`, 'success');
+        }
+    </script>
+</body>
+</html>

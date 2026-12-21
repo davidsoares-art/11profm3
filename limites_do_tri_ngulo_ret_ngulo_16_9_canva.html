@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Porque é que α ∈ ]0°, 90°[? — Triângulo Retângulo (16:9 Canva)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fontes: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html, body {
+            height: 100%;
+            background-color: #070b14;
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+        /* Estilo minimalista para o slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1e293b;
+            height: 8px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 3px solid #0f172a;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 3px solid #0f172a;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex items-center justify-center p-3 sm:p-5 font-sans antialiased selection:bg-cyan-500 selection:text-slate-950">
+
+    <!-- Contentor 16:9 compacto para apresentação no Canva (sem scroll) -->
+    <main class="w-full max-w-6xl bg-slate-900/95 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-[1.45fr_1fr] backdrop-blur-md">
+        
+        <!-- Coluna Esquerda: Canvas Visual -->
+        <section class="p-4 sm:p-5 flex flex-col gap-3 border-b lg:border-b-0 lg:border-r border-slate-800/80">
+            <!-- Estado do Triângulo (Banner Dinâmico) -->
+            <div id="status-banner"
+                class="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-semibold transition-all duration-200 bg-emerald-500/10 border-emerald-500/30 text-emerald-300">
+                <span id="status-icon" class="text-base shrink-0">✓</span>
+                <span id="status-text">Triângulo retângulo válido</span>
+            </div>
+
+            <!-- Contentor do Canvas Responsivo -->
+            <div id="canvas-wrapper" class="relative w-full h-[300px] sm:h-[380px] lg:h-[420px] bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden shadow-inner">
+                <canvas id="trigCanvas" class="w-full h-full block"></canvas>
+
+                <!-- Ecrã de destaque do ângulo α no canto superior direito -->
+                <div class="absolute top-3 right-3 bg-slate-900/90 border border-slate-700/80 rounded-xl px-3.5 py-2 text-right backdrop-blur-sm">
+                    <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Ângulo α</div>
+                    <div id="angle-display" class="text-xl sm:text-2xl font-mono font-extrabold text-white">45°</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Coluna Direita: Controlos e Ideia-Chave -->
+        <section class="p-5 sm:p-6 flex flex-col justify-between gap-5">
+            <div class="space-y-4">
+                <!-- Título & Seletor Graus / Radianos -->
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-tight">
+                            Triângulo Retângulo:<br>
+                            <span id="interval-title" class="text-cyan-400 font-mono">]0°, 90°[</span>
+                        </h1>
+                    </div>
+
+                    <div class="inline-flex bg-slate-950 p-1 rounded-xl border border-slate-800" role="group" aria-label="Unidade de ângulo">
+                        <button id="btn-deg" type="button" onclick="setUnit('deg')"
+                            class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-500 text-slate-950 shadow">
+                            Graus (°)
+                        </button>
+                        <button id="btn-rad" type="button" onclick="setUnit('rad')"
+                            class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">
+                            Radianos
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Explicação Intuitiva (sem círculo nem valores de sin/cos) -->
+                <div class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-4 space-y-2.5 text-sm text-slate-300 leading-relaxed">
+                    <p>
+                        A soma dos três ângulos internos de qualquer triângulo é sempre <strong class="text-white">180°</strong>.
+                    </p>
+                    <p>
+                        Como um dos ângulos já é <strong class="text-white">90°</strong> (reto), o ângulo <strong class="text-white">α</strong> tem de ficar estritamente entre <span class="font-mono text-rose-400 font-bold">0°</span> e <span class="font-mono text-rose-400 font-bold">90°</span>.
+                    </p>
+                    <div class="pt-1 flex flex-col gap-1.5 text-xs">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0"></span>
+                            <span><strong class="text-cyan-300">Base</strong> — desaparece em <span class="font-mono">90° (π/2 rad)</span></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+                            <span><strong class="text-amber-300">Altura</strong> — desaparece em <span class="font-mono">0° (0 rad)</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Soma dos Ângulos em Tempo Real -->
+                <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Outro ângulo (β)</span>
+                    <span id="beta-display" class="text-lg font-mono font-extrabold text-emerald-300">45°</span>
+                </div>
+            </div>
+
+            <!-- Controlos: Play/Pause + Slider + Atalhos -->
+            <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center gap-3">
+                    <button id="btn-play" type="button" onclick="togglePlay()"
+                        class="w-11 h-11 shrink-0 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold flex items-center justify-center shadow-lg shadow-cyan-500/20 transition active:scale-95"
+                        aria-label="Animar ângulo">
+                        <svg id="icon-play" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                        <svg id="icon-pause" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                        </svg>
+                    </button>
+
+                    <div class="flex-1 flex flex-col gap-1.5">
+                        <input id="angle-slider" type="range" min="0" max="90" step="0.5" value="45" class="w-full" oninput="onSliderInput(this.value)">
+                        <div class="flex justify-between text-[11px] font-mono text-slate-400 px-0.5">
+                            <button type="button" onclick="setAngle(0)" class="hover:text-rose-400 transition font-bold">0°</button>
+                            <button type="button" onclick="setAngle(30)" class="hover:text-cyan-300 transition">30°</button>
+                            <button type="button" onclick="setAngle(45)" class="hover:text-cyan-300 transition">45°</button>
+                            <button type="button" onclick="setAngle(60)" class="hover:text-cyan-300 transition">60°</button>
+                            <button type="button" onclick="setAngle(90)" class="hover:text-rose-400 transition font-bold">90°</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Estado da aplicação
+        const state = {
+            angleDeg: 45,       // Ângulo atual em graus [0, 90]
+            unit: 'deg',        // 'deg' ou 'rad'
+            isPlaying: false,   // Estado da animação automática
+            direction: 1,       // +1 (a subir até 90°) ou -1 (a descer até 0°)
+            pauseTimer: 0       // Pausa nos extremos 0° e 90°
+        };
+
+        const canvas = document.getElementById('trigCanvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        function formatPT(num, decimals = 2) {
+            return num.toFixed(decimals).replace('.', ',');
+        }
+
+        function formatAngle(deg) {
+            if (state.unit === 'deg') {
+                return `${deg % 1 === 0 ? deg.toFixed(0) : formatPT(deg, 1)}°`;
+            }
+            if (Math.abs(deg) < 0.01) return '0 rad';
+            if (Math.abs(deg - 30) < 0.01) return 'π/6 rad';
+            if (Math.abs(deg - 45) < 0.01) return 'π/4 rad';
+            if (Math.abs(deg - 60) < 0.01) return 'π/3 rad';
+            if (Math.abs(deg - 90) < 0.01) return 'π/2 rad';
+            const rad = (deg * Math.PI) / 180;
+            return `${formatPT(rad, 2)} rad`;
+        }
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            draw();
+        }
+
+        function setUnit(unit) {
+            state.unit = unit;
+            const btnDeg = document.getElementById('btn-deg');
+            const btnRad = document.getElementById('btn-rad');
+            const intervalTitle = document.getElementById('interval-title');
+
+            if (unit === 'deg') {
+                btnDeg.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-500 text-slate-950 shadow';
+                btnRad.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
+                intervalTitle.textContent = ']0°, 90°[';
+            } else {
+                btnRad.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-500 text-slate-950 shadow';
+                btnDeg.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
+                intervalTitle.textContent = ']0, π/2 rad[';
+            }
+            updateUI();
+            draw();
+        }
+
+        function setAngle(deg) {
+            state.isPlaying = false;
+            updatePlayButton();
+            state.angleDeg = deg;
+            document.getElementById('angle-slider').value = deg;
+            updateUI();
+            draw();
+        }
+
+        function onSliderInput(val) {
+            state.isPlaying = false;
+            updatePlayButton();
+            state.angleDeg = parseFloat(val);
+            updateUI();
+            draw();
+        }
+
+        function togglePlay() {
+            state.isPlaying = !state.isPlaying;
+            updatePlayButton();
+            if (state.isPlaying) {
+                state.pauseTimer = 0;
+                requestAnimationFrame(animateLoop);
+            }
+        }
+
+        function updatePlayButton() {
+            document.getElementById('icon-play').classList.toggle('hidden', state.isPlaying);
+            document.getElementById('icon-pause').classList.toggle('hidden', !state.isPlaying);
+        }
+
+        function updateUI() {
+            document.getElementById('angle-display').textContent = formatAngle(state.angleDeg);
+            const betaDeg = Math.max(0, 90 - state.angleDeg);
+            document.getElementById('beta-display').textContent = formatAngle(betaDeg);
+
+            const banner = document.getElementById('status-banner');
+            const icon = document.getElementById('status-icon');
+            const text = document.getElementById('status-text');
+
+            if (state.angleDeg <= 0.01) {
+                banner.className = 'flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-semibold transition-all duration-200 bg-rose-500/15 border-rose-500/40 text-rose-300';
+                icon.textContent = '⚠';
+                text.textContent = 'Sem triângulo! Em 0° (0 rad) a altura é zero — é apenas uma linha horizontal.';
+            } else if (state.angleDeg >= 89.99) {
+                banner.className = 'flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-semibold transition-all duration-200 bg-rose-500/15 border-rose-500/40 text-rose-300';
+                icon.textContent = '⚠';
+                text.textContent = 'Sem triângulo! Em 90° (π/2 rad) a base é zero — é apenas uma linha vertical.';
+            } else {
+                banner.className = 'flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-semibold transition-all duration-200 bg-emerald-500/10 border-emerald-500/30 text-emerald-300';
+                icon.textContent = '✓';
+                text.textContent = 'Triângulo retângulo válido';
+            }
+        }
+
+        function draw() {
+            const w = wrapper.getBoundingClientRect().width;
+            const h = wrapper.getBoundingClientRect().height;
+            if (w <= 0 || h <= 0) return;
+            ctx.clearRect(0, 0, w, h);
+
+            const padLeft = Math.max(54, w * 0.14);
+            const padBottom = Math.max(50, h * 0.15);
+            const padTop = 44;
+            const padRight = 56;
+
+            const originX = padLeft;
+            const originY = h - padBottom;
+            // Comprimento da hipotenusa garantidamente positivo
+            const hypLen = Math.max(10, Math.min(w - padLeft - padRight, h - padTop - padBottom));
+
+            const rad = (state.angleDeg * Math.PI) / 180;
+            const cosV = state.angleDeg === 90 ? 0 : Math.cos(rad);
+            const sinV = state.angleDeg === 0 ? 0 : Math.sin(rad);
+
+            const px = originX + hypLen * cosV;
+            const py = originY - hypLen * sinV;
+            const bx = px;
+            const by = originY;
+
+            const isDegenerate = state.angleDeg <= 0.01 || state.angleDeg >= 89.99;
+
+            // 1. Preenchimento do triângulo (apenas quando válido)
+            if (!isDegenerate) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.09)';
+                ctx.beginPath();
+                ctx.moveTo(originX, originY);
+                ctx.lineTo(bx, by);
+                ctx.lineTo(px, py);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 2. Quadrado do ângulo reto (90°)
+            const sqSize = Math.min(16, hypLen * cosV * 0.4, hypLen * sinV * 0.4);
+            if (!isDegenerate && sqSize > 3) {
+                ctx.save();
+                ctx.strokeStyle = '#94a3b8';
+                ctx.fillStyle = 'rgba(148, 163, 184, 0.16)';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.rect(bx - sqSize, by - sqSize, sqSize, sqSize);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 3. Arco do ângulo α na origem
+            if (state.angleDeg > 2) {
+                const arcR = Math.min(38, hypLen * 0.18);
+                ctx.save();
+                ctx.strokeStyle = isDegenerate ? '#f43f5e' : '#e2e8f0';
+                ctx.fillStyle = isDegenerate ? 'rgba(244, 63, 94, 0.18)' : 'rgba(226, 232, 240, 0.12)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(originX, originY);
+                ctx.arc(originX, originY, arcR, -rad, 0);
+                ctx.closePath();
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(originX, originY, arcR, -rad, 0);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 4. Base (Cateto Adjacente) — Ciano
+            ctx.save();
+            ctx.strokeStyle = state.angleDeg >= 89.99 ? '#f43f5e' : '#38bdf8';
+            ctx.lineWidth = state.angleDeg <= 0.01 ? 7 : 5;
+            ctx.lineCap = 'round';
+            if (cosV > 0.002) {
+                ctx.beginPath();
+                ctx.moveTo(originX, originY);
+                ctx.lineTo(bx, by);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // 5. Altura (Cateto Oposto) — Âmbar
+            ctx.save();
+            ctx.strokeStyle = state.angleDeg <= 0.01 ? '#f43f5e' : '#f59e0b';
+            ctx.lineWidth = state.angleDeg >= 89.99 ? 7 : 5;
+            ctx.lineCap = 'round';
+            if (sinV > 0.002) {
+                ctx.beginPath();
+                ctx.moveTo(bx, by);
+                ctx.lineTo(px, py);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // 6. Hipotenusa — Branco (ou vermelho quando colapsa)
+            ctx.save();
+            ctx.strokeStyle = isDegenerate ? '#fb7185' : '#f8fafc';
+            ctx.lineWidth = 3.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(originX, originY);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+            ctx.restore();
+
+            // 7. Vértices
+            ctx.save();
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(originX, originY, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = isDegenerate ? '#f43f5e' : '#38bdf8';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(px, py, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            // 8. Rótulos apenas geométricos (sem valores de sin/cos nem R=1)
+            ctx.save();
+            ctx.font = '700 14px "Inter", sans-serif';
+            ctx.textAlign = 'center';
+
+            if (cosV > 0.14) {
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('Base', (originX + bx) / 2, originY + 28);
+            } else if (state.angleDeg >= 89.99) {
+                ctx.fillStyle = '#fb7185';
+                ctx.fillText('Base = 0', originX + 18, originY + 28);
+            }
+
+            if (sinV > 0.14) {
+                ctx.fillStyle = '#f59e0b';
+                ctx.textAlign = 'left';
+                ctx.fillText('Altura', Math.min(bx + 14, w - 66), (by + py) / 2 + 5);
+            } else if (state.angleDeg <= 0.01) {
+                ctx.fillStyle = '#fb7185';
+                ctx.textAlign = 'center';
+                ctx.fillText('Altura = 0', (originX + bx) / 2, originY - 18);
+            }
+
+            if (!isDegenerate) {
+                const midX = (originX + px) / 2;
+                const midY = (originY + py) / 2;
+                const offset = 20;
+                ctx.fillStyle = '#e2e8f0';
+                ctx.textAlign = 'center';
+                ctx.fillText('Hipotenusa', midX - Math.sin(rad) * offset, midY - Math.cos(rad) * offset);
+            }
+            ctx.restore();
+        }
+
+        function animateLoop() {
+            if (!state.isPlaying) return;
+
+            if (state.pauseTimer > 0) {
+                state.pauseTimer -= 1;
+            } else {
+                state.angleDeg += 0.45 * state.direction;
+                if (state.angleDeg >= 90) {
+                    state.angleDeg = 90;
+                    state.direction = -1;
+                    state.pauseTimer = 65;
+                } else if (state.angleDeg <= 0) {
+                    state.angleDeg = 0;
+                    state.direction = 1;
+                    state.pauseTimer = 65;
+                }
+                document.getElementById('angle-slider').value = state.angleDeg;
+                updateUI();
+                draw();
+            }
+
+            requestAnimationFrame(animateLoop);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function () {
+            resizeCanvas();
+            updateUI();
+        };
+    </script>
+</body>
+</html>

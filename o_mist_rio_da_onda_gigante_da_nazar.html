@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nazaré 28,57 m — O Mistério da Medição & Formação do Pico</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #060d1a;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    /* Efeito de brilho oceânico sutil nos cartões */
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    /* Animação suave de entrada dos slides */
+    .slide-fade {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-slate-950 via-[#071526] to-slate-900 selection:bg-sky-500 selection:text-white">
+
+  <!-- BARRA SUPERIOR DE NAVEGAÇÃO (ESTILO APRESENTAÇÃO) -->
+  <header class="w-full border-b border-sky-900/50 bg-slate-950/90 px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-3 z-20">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-cyan-300 flex items-center justify-center text-slate-950 font-extrabold text-lg shadow-lg shadow-sky-500/20">
+        🌊
+      </div>
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-sky-400 block">Matemática • Trigonometria Aplicada</span>
+        <h1 class="text-base sm:text-lg font-extrabold text-white leading-tight">Praia do Norte, Nazaré — Recorde Mundial (28,57 m)</h1>
+      </div>
+    </div>
+
+    <!-- Seletores de Slide -->
+    <nav class="flex items-center gap-1.5 sm:gap-2 bg-slate-900 p-1.5 rounded-xl border border-slate-800">
+      <button id="btnSlide1" onclick="goToSlide(1)"
+        class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-500 text-slate-950 shadow-md shadow-sky-500/25">
+        1. O Mistério (28,57 m)
+      </button>
+      <button id="btnSlide2" onclick="goToSlide(2)"
+        class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+        2. Tamanho &amp; "Pico"
+      </button>
+      <button id="btnSlide3" onclick="goToSlide(3)"
+        class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+        3. Solução (2 Triângulos)
+      </button>
+    </nav>
+
+    <!-- Botão Ecrã Inteiro -->
+    <button onclick="toggleFullScreen()" title="Alternar Ecrã Inteiro para Projeção"
+      class="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
+      <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+      </svg>
+      <span>Projetar (16:9)</span>
+    </button>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-8 py-4 sm:py-6 flex flex-col justify-center">
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 1: O MISTÉRIO DA ONDA DE 28,57 M                    -->
+    <!-- ========================================================= -->
+    <section id="slide1" class="slide-fade grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      
+      <!-- Coluna Esquerda: Ilustração Animada em Canvas (7 colunas) -->
+      <div class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden flex flex-col relative min-h-[360px] sm:min-h-[460px] lg:min-h-[540px]">
+        <!-- Etiqueta no canto superior esquerdo do canvas -->
+        <div class="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-2">
+          <span class="px-3 py-1 rounded-full bg-slate-950/80 border border-sky-500/40 text-xs font-semibold text-sky-300 backdrop-blur-md">
+            📍 Forte de S. Miguel Arcanjo • Praia do Norte
+          </span>
+          <span id="hintBadge" class="hidden px-3 py-1 rounded-full bg-amber-500/90 text-slate-950 text-xs font-extrabold shadow-lg">
+            📐 Triângulo Retângulo Ativo
+          </span>
+        </div>
+
+        <!-- Canvas Interativo da Nazaré -->
+        <div class="relative flex-1 w-full h-full">
+          <canvas id="nazareCanvas"></canvas>
+        </div>
+
+        <!-- Barra de controlo inferior do Canvas -->
+        <div class="bg-slate-950/90 border-t border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <!-- Seletor de Vista para os Alunos (Animação vs. Imagem Realista) -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex items-center p-1 rounded-xl bg-slate-900 border border-slate-800">
+              <button id="btnModeAnim1" onclick="setCoverMode('animated')"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-sky-500 text-slate-950 shadow-sm">
+                🎬 Animação
+              </button>
+              <button id="btnModeReal1" onclick="setCoverMode('realistic')"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white">
+                📸 Vista Ilustrada
+              </button>
+            </div>
+          </div>
+
+          <button id="btnRevealHint" onclick="toggleGeometryHint()"
+            class="px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            <span id="btnRevealHintText">Revelar Pista Geométrica</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Coluna Direita: Enunciado do Problema (5 colunas) -->
+      <div class="lg:col-span-5 glass-panel rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+        <div class="space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-bold uppercase tracking-wider">
+            <span>Desafio Inicial</span>
+            <span>•</span>
+            <span>Recorde Guinness / WSL</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">
+            O Mistério da Onda de <span class="text-sky-400">28,57 metros</span>
+          </h2>
+
+          <p class="text-slate-200 text-base sm:text-lg leading-relaxed">
+            Esta é a <strong class="text-white">Praia do Norte, na Nazaré</strong>, onde se batem os recordes mundiais de ondas gigantes.
+          </p>
+
+          <div class="p-4 rounded-xl bg-sky-950/60 border-l-4 border-sky-400 text-slate-100 text-sm sm:text-base leading-relaxed">
+            Em fevereiro de 2024, o surfista alemão <strong class="text-sky-300">Sebastian Steudtner</strong> surfou uma onda de <strong class="text-amber-300 font-extrabold">28,57 metros de altura</strong> na Praia do Norte, na Nazaré, Portugal.
+          </div>
+
+          <div class="space-y-3 pt-1">
+            <p class="text-base sm:text-lg font-bold text-amber-300 leading-snug">
+              A questão é: Como é que sabem que a onda tinha 28,57 metros — e consequentemente, como a World Surf League sabe que o recorde mundial foi batido — se:
+            </p>
+
+            <ul class="space-y-3 text-slate-200 text-sm sm:text-base">
+              <li class="flex items-start gap-3 bg-slate-900/80 p-3.5 rounded-xl border border-slate-800">
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-rose-500/20 text-rose-400 font-bold flex items-center justify-center text-sm mt-0.5">✕</span>
+                <span>Ninguém pode <strong>congelar o mar</strong> para lá ir com uma fita métrica;</span>
+              </li>
+              <li class="flex items-start gap-3 bg-slate-900/80 p-3.5 rounded-xl border border-slate-800">
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-rose-500/20 text-rose-400 font-bold flex items-center justify-center text-sm mt-0.5">✕</span>
+                <span>O surfista <strong>não vai no topo da crista</strong> para usar um GPS e comparar a sua altitude com a do jet-ski que está na base da onda.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Rodapé do cartão com chamada para discussão / próximo slide -->
+        <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between gap-3">
+          <span class="text-xs text-slate-400 italic">💡 Discute com o teu colega durante 2 minutos antes de avançar.</span>
+          <button onclick="goToSlide(2)"
+            class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition flex items-center gap-1.5 shadow-lg shadow-sky-500/20 flex-shrink-0">
+            <span>Como se mede?</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 2: TAMANHO DE ONDA & FORMAÇÃO DO "PICO"             -->
+    <!-- ========================================================= -->
+    <section id="slide2" class="hidden slide-fade grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      
+      <!-- PARTE 1 (Esquerda - 5 colunas): Medição da Altura (Cava até à Crista) -->
+      <div class="lg:col-span-5 glass-panel rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-bold uppercase tracking-wider">
+              1. O Conceito de Tamanho de Onda
+            </span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">
+            Da <span class="text-rose-400">Cava</span> até à <span class="text-cyan-300">Crista</span>
+          </h2>
+          <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+            Em relação ao <strong class="text-emerald-300">Nível Médio do Mar (0 m)</strong>, a <strong class="text-cyan-300">Crista</strong> sobe bem acima da superfície e a <strong class="text-rose-400">Cava</strong> afunda-se abaixo dela. A altura total da onda é a soma vertical entre ambos, alinhada com a <strong class="text-amber-300">Boia Flutuante</strong> e o <strong class="text-amber-300">Pico</strong>.
+          </p>
+        </div>
+
+        <!-- Canvas Esquema de Medição da Onda -->
+        <div class="relative my-3 rounded-xl overflow-hidden border border-slate-800 bg-slate-950 h-[270px] sm:h-[310px]">
+          <canvas id="measureCanvas"></canvas>
+        </div>
+
+        <!-- Botões de Destaque Interativo -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setMeasureFocus('all')" id="mBtnAll"
+              class="flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 transition">
+              Ver Tudo
+            </button>
+            <button onclick="setMeasureFocus('cava')" id="mBtnCava"
+              class="flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
+              1. Nível do Mar: Cava vs. Crista
+            </button>
+            <button onclick="setMeasureFocus('pico')" id="mBtnPico"
+              class="flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
+              2. Boia Flutuante &amp; Pico
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PARTE 2 (Direita - 7 colunas): Simulação Animada da Dinâmica de Formação do "Pico" -->
+      <div class="lg:col-span-7 glass-panel rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+        <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider">
+              2. Simulação Física • Fundo Marinho da Nazaré
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1.5">
+              Porque rebentam as ondas sempre no mesmo ponto? (<span class="text-amber-300">O "Pico"</span>)
+            </h2>
+          </div>
+
+          <!-- Controlos da Simulação -->
+          <div class="flex flex-wrap items-center gap-1.5 bg-slate-950/90 p-1.5 rounded-xl border border-slate-800">
+            <button id="btnSimPlay" onclick="toggleSimPlay()"
+              class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+              ⏸ Pausa
+            </button>
+            <button id="btnSimArrows" onclick="toggleSimArrows()"
+              class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-300 font-bold text-xs transition">
+              ⇄ Setas: ON
+            </button>
+            <button id="btnSimSpeed" onclick="cycleSimSpeed()"
+              class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition">
+              1×
+            </button>
+            <button onclick="resetSandSimulation()"
+              class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs transition"
+              title="Aplanar fundo marinho para ver o pico a formar-se de novo">
+              ↺ Reiniciar Areia
+            </button>
+          </div>
+        </div>
+
+        <!-- Canvas da Simulação de Correntes e Areia -->
+        <div class="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950 h-[250px] sm:h-[290px]">
+          <canvas id="picoSimCanvas"></canvas>
+        </div>
+
+        <!-- Texto Explicativo Integrado -->
+        <div class="mt-3 p-3.5 sm:p-4 rounded-xl bg-slate-900/90 border border-amber-500/30 text-slate-200 text-xs sm:text-sm leading-relaxed">
+          <p>
+            <strong class="text-amber-300">Sabias que nas praias de ondas gigantes as ondas rebentam sempre no mesmo ponto?</strong>
+            Rebentam ao chegar a um banco de areia chamado <strong class="text-amber-300 underline decoration-amber-400/60">PICO</strong> (assinalado no fundo).
+            Quando uma onda se forma, <span class="text-sky-300 font-semibold">arrasta água (e areia da frente do pico) para cima em direção à praia</span>, enquanto a <span class="text-rose-300 font-semibold">água baixa junto à praia desce de volta em direção à onda</span>. Esta circulação empurra e acumula areia sempre no mesmo sítio, criando o pico que faz a onda levantar!
+          </p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 3: A SOLUÇÃO COM TRIGONOMETRIA (2 TRIÂNGULOS)       -->
+    <!-- ========================================================= -->
+    <section id="slide3" class="hidden slide-fade grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      
+      <!-- Coluna Esquerda: Diagrama Interativo dos Dois Triângulos (7 colunas) -->
+      <div class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden flex flex-col relative min-h-[380px] sm:min-h-[470px] lg:min-h-[540px]">
+        <!-- Etiquetas superiores -->
+        <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <span class="px-3 py-1 rounded-full bg-slate-950/85 border border-sky-500/40 text-xs font-semibold text-sky-300 backdrop-blur-md">
+            📍 Praia do Norte • Medição com Clinómetro no Topo da Falésia
+          </span>
+          <div id="solutionAngleBadges" class="hidden flex items-center gap-1.5">
+            <span class="px-2.5 py-1 rounded-full bg-cyan-950/90 border border-cyan-400/50 text-xs font-bold text-cyan-300">
+              ▲ 26,95° (Crista)
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-rose-950/90 border border-rose-400/50 text-xs font-bold text-rose-300">
+              ▼ 48,74° (Boia)
+            </span>
+          </div>
+        </div>
+
+        <!-- Canvas da Resolução (2 Triângulos Retângulos) -->
+        <div class="relative flex-1 w-full h-full">
+          <canvas id="solutionCanvas"></canvas>
+        </div>
+
+        <!-- Barra de controlo inferior do Canvas (Seletores de Vista, Triângulos e Medidas) -->
+        <div class="bg-slate-950/90 border-t border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Seletor de Vista (Animação vs. Vista Ilustrada) também no Slide 3 -->
+            <div class="inline-flex items-center p-1 rounded-xl bg-slate-900 border border-slate-800">
+              <button id="btnModeAnim3" onclick="setCoverMode('animated')"
+                class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all bg-sky-500 text-slate-950 shadow-sm">
+                🎬 Animação
+              </button>
+              <button id="btnModeReal3" onclick="setCoverMode('realistic')"
+                class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white">
+                📸 Vista Ilustrada
+              </button>
+            </div>
+
+            <button id="btnToggleTriangles" onclick="toggleSolutionTriangles()"
+              class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition shadow-md shadow-amber-500/20 flex items-center gap-1.5">
+              <span>📐</span>
+              <span id="txtToggleTriangles">Mostrar Triângulos Retângulos</span>
+            </button>
+            <button id="btnToggleMeasures" onclick="toggleSolutionMeasures()"
+              class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-1.5">
+              <span>📏</span>
+              <span id="txtToggleMeasures">Mostrar Medidas (17,32 m; 26,95°; 48,74°)</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="lockAnswers()" id="btnLockTop"
+              class="hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold transition">
+              🔒 Trancar Respostas
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coluna Direita: Enunciado & Resolução Protegida por Cadeado (5 colunas) -->
+      <div class="lg:col-span-5 glass-panel rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold uppercase tracking-wider">
+              <span>3. Resolução com Trigonometria</span>
+              <span>•</span>
+              <span>Tangente (TOA)</span>
+            </div>
+            <span id="lockStatusPill" class="px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[11px] font-bold">
+              🔒 Respostas Bloqueadas
+            </span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white leading-snug">
+            Dois Triângulos Retângulos, <span class="text-amber-300">Uma Onda</span>
+          </h2>
+
+          <p class="text-slate-200 text-xs sm:text-sm leading-relaxed bg-slate-900/90 p-3.5 rounded-xl border border-slate-800">
+            Quando a onda passa pelo <strong class="text-amber-300">Pico</strong> (assinalado pela <strong class="text-amber-300">boia flutuante</strong>), o observador no topo da falésia, com um clinómetro, mede <strong class="text-white">2 ângulos em simultâneo</strong>: <strong class="text-cyan-300">26,95° para cima</strong> (até à crista) e <strong class="text-rose-400">48,74° para baixo</strong> (até à boia/nível da cava). Sabendo que a distância horizontal entre o observador e o Pico é de <strong class="text-amber-300">17,32 metros</strong>, determina a altura total da onda.
+          </p>
+
+          <!-- PAINEL COM CADEADO (EXIGE AUTORIZAÇÃO DO PROFESSOR) -->
+          <div id="lockedAnswersBox" class="p-5 rounded-xl bg-slate-950/90 border-2 border-dashed border-amber-500/40 text-center space-y-3">
+            <div class="w-11 h-11 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 flex items-center justify-center mx-auto text-xl">
+              🔒
+            </div>
+            <div class="space-y-1">
+              <h3 class="text-sm font-extrabold text-white">Cálculos e Resposta Trancados</h3>
+              <p class="text-xs text-slate-400">
+                Resolve primeiro no caderno! Só podes desbloquear os passos da resolução com autorização do professor.
+              </p>
+            </div>
+            <div class="flex items-center justify-center gap-2 pt-1">
+              <input id="unlockPinInput" type="password" maxlength="8" placeholder="Código (PIN)"
+                onkeydown="if(event.key==='Enter') attemptUnlockAnswers()"
+                class="w-32 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-center text-white text-xs font-mono focus:outline-none focus:border-amber-400" />
+              <button onclick="attemptUnlockAnswers()"
+                class="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition shadow-md shadow-amber-500/20">
+                🔓 Desbloquear
+              </button>
+            </div>
+            <p id="unlockErrorMsg" class="hidden text-xs font-bold text-rose-400">Código incorreto. Pede autorização ao professor!</p>
+          </div>
+
+          <!-- CONTEÚDO DESBLOQUEADO: BOTÕES DE REVELAÇÃO PROGRESSIVA -->
+          <div id="unlockedAnswersBox" class="hidden space-y-2.5 pt-1">
+            <!-- PASSO 1 -->
+            <div class="rounded-xl border border-cyan-500/30 bg-slate-900/80 overflow-hidden">
+              <button onclick="setSolutionStep(1)"
+                class="w-full px-4 py-2.5 flex items-center justify-between text-left bg-cyan-950/40 hover:bg-cyan-900/40 transition">
+                <span class="text-xs sm:text-sm font-bold text-cyan-300">Passo 1: Triângulo Superior (26,95° para cima)</span>
+                <span id="badgeStep1" class="text-xs font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200">Mostrar</span>
+              </button>
+              <div id="contentStep1" class="hidden px-4 py-3 text-xs sm:text-sm text-slate-200 space-y-1 border-t border-cyan-500/20 font-mono">
+                <div>tan(26,95°) = <span class="text-cyan-300">h₁</span> / 17,32</div>
+                <div><span class="text-cyan-300">h₁</span> = 17,32 × tan(26,95°) ≈ <strong class="text-cyan-300 text-base">8,81 m</strong></div>
+              </div>
+            </div>
+
+            <!-- PASSO 2 -->
+            <div class="rounded-xl border border-rose-500/30 bg-slate-900/80 overflow-hidden">
+              <button onclick="setSolutionStep(2)"
+                class="w-full px-4 py-2.5 flex items-center justify-between text-left bg-rose-950/40 hover:bg-rose-900/40 transition">
+                <span class="text-xs sm:text-sm font-bold text-rose-300">Passo 2: Triângulo Inferior (48,74° para baixo)</span>
+                <span id="badgeStep2" class="text-xs font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-200">Mostrar</span>
+              </button>
+              <div id="contentStep2" class="hidden px-4 py-3 text-xs sm:text-sm text-slate-200 space-y-1 border-t border-rose-500/20 font-mono">
+                <div>tan(48,74°) = <span class="text-rose-300">h₂</span> / 17,32</div>
+                <div><span class="text-rose-300">h₂</span> = 17,32 × tan(48,74°) ≈ <strong class="text-rose-300 text-base">19,76 m</strong></div>
+              </div>
+            </div>
+
+            <!-- PASSO 3 -->
+            <div class="rounded-xl border border-amber-500/40 bg-slate-900/80 overflow-hidden">
+              <button onclick="setSolutionStep(3)"
+                class="w-full px-4 py-2.5 flex items-center justify-between text-left bg-amber-950/40 hover:bg-amber-900/40 transition">
+                <span class="text-xs sm:text-sm font-bold text-amber-300">Passo 3: Altura Total da Onda (h₁ + h₂)</span>
+                <span id="badgeStep3" class="text-xs font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-200">Mostrar</span>
+              </button>
+              <div id="contentStep3" class="hidden px-4 py-3 text-xs sm:text-sm text-slate-200 space-y-1.5 border-t border-amber-500/20 font-mono">
+                <div>H<sub>total</sub> = <span class="text-cyan-300">h₁</span> + <span class="text-rose-300">h₂</span> = 8,81 + 19,76</div>
+                <div class="text-base sm:text-lg font-extrabold text-amber-300">H<sub>total</sub> = 28,57 metros! 🏆</div>
+                <p class="font-sans text-[11px] text-emerald-300 pt-0.5">
+                  ✓ Valor exato do recorde mundial de Sebastian Steudtner (2024)!
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mini-Verificador Rápido para os Alunos (Funciona mesmo com os passos trancados!) -->
+        <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <label for="studentGuess" class="text-xs text-slate-400 font-semibold">Validar cálculo (m):</label>
+            <input id="studentGuess" type="number" step="0.01" placeholder="ex: 28.57"
+              onkeydown="if(event.key==='Enter') verifyStudentAnswer()"
+              class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-xs font-mono focus:outline-none focus:border-sky-400" />
+            <button onclick="verifyStudentAnswer()"
+              class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition">
+              Verificar
+            </button>
+          </div>
+          <span id="guessFeedback" class="text-xs font-bold"></span>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- RODAPÉ DISCRETO -->
+  <footer class="w-full px-6 py-2.5 border-t border-slate-900 text-center sm:flex sm:justify-between sm:items-center text-[11px] text-slate-500">
+    <span>Módulo OP3 — Funções Periódicas (Trigonometria) • Ensino Profissional (Usa as setas ← → do teclado)</span>
+    <span id="slideCounter" class="font-semibold text-slate-400">Slide 1 de 3</span>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- SCRIPT DE ANIMAÇÃO E INTERATIVIDADE (CANVAS HTML5)        -->
+  <!-- ========================================================= -->
+  <script>
+    // Estado Global da Apresentação
+    let currentSlide = 1;
+    let showGeometryHint = false;
+    let hintProgress = 0; // 0 a 1 para animação suave das linhas
+    let measureFocus = 'all'; // 'all' | 'cava' | 'pico'
+    let coverMode = 'animated'; // 'animated' | 'realistic'
+    let realisticImg = null;
+    let realisticImgReady = false;
+
+    // Embute diretamente a ilustração vetorial fiel à imagem da Nazaré (1600x900) no HTML (100% offline/autónomo)
+    (function buildEmbeddedIllustration() {
+      const svgMarkup = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e2edf3"/>
+              <stop offset="55%" stop-color="#f5efe2"/>
+              <stop offset="100%" stop-color="#faeed9"/>
+            </linearGradient>
+            <linearGradient id="seaFar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#58b4ce"/>
+              <stop offset="100%" stop-color="#1e82a6"/>
+            </linearGradient>
+            <linearGradient id="waveFace" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="45%" stop-color="#0ea5e9"/>
+              <stop offset="100%" stop-color="#0284c7"/>
+            </linearGradient>
+            <linearGradient id="waveBarrel" x1="0" y1="0" x2="1" y2="0.8">
+              <stop offset="0%" stop-color="#0369a1"/>
+              <stop offset="60%" stop-color="#0284c7"/>
+              <stop offset="100%" stop-color="#38bdf8"/>
+            </linearGradient>
+            <linearGradient id="sandBar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e2b45a"/>
+              <stop offset="50%" stop-color="#c69648"/>
+              <stop offset="100%" stop-color="#9e7638"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Céu e Nuvens suaves -->
+          <rect width="1600" height="900" fill="url(#skyGrad)"/>
+          <path d="M180 155 Q230 120 290 145 Q340 115 400 150 Q450 145 480 165 L140 165 Z" fill="#ffffff" opacity="0.65"/>
+          <path d="M650 230 Q720 190 800 225 Q870 195 940 235 L620 235 Z" fill="#ffffff" opacity="0.55"/>
+          <path d="M1320 130 Q1400 75 1485 115 Q1545 85 1600 120 L1600 175 L1280 175 Z" fill="#ffffff" opacity="0.65"/>
+
+          <!-- Mar de fundo e horizonte -->
+          <rect x="340" y="612" width="1260" height="288" fill="url(#seaFar)"/>
+          <line x1="340" y1="612" x2="1600" y2="612" stroke="#8ad3e6" stroke-width="2"/>
+
+          <!-- Raios de luz subaquáticos -->
+          <polygon points="620,650 740,650 560,880 440,880" fill="#7dd3fc" opacity="0.16"/>
+          <polygon points="880,650 990,650 820,880 710,880" fill="#7dd3fc" opacity="0.16"/>
+          <polygon points="1350,640 1470,640 1310,880 1190,880" fill="#7dd3fc" opacity="0.14"/>
+
+          <!-- Banco de Areia (Pico) no fundo do mar -->
+          <path d="M520 875 Q780 865 980 810 Q1160 755 1277 706 Q1375 706 1465 775 Q1540 810 1600 805 L1600 900 L520 900 Z" fill="url(#sandBar)"/>
+          <path d="M980 810 Q1160 755 1277 706 Q1375 706 1465 775" fill="none" stroke="#f3cf7a" stroke-width="4" opacity="0.7"/>
+
+          <!-- Onda Gigante (Corpo principal e tubo) -->
+          <path d="M720 650 Q940 645 1060 470 Q1145 330 1070 250 Q1000 185 1045 110 Q1115 45 1255 68 Q1415 110 1515 340 Q1565 440 1600 470 L1600 660 L720 660 Z" fill="url(#waveFace)"/>
+          <!-- Interior sombreado do tubo -->
+          <path d="M1035 235 Q1135 165 1235 215 Q1310 265 1270 430 Q1220 555 1035 615 Q1155 480 1140 340 Q1125 255 1035 235 Z" fill="url(#waveBarrel)"/>
+          <!-- Linhas de textura da parede da onda -->
+          <path d="M1265 115 Q1375 210 1445 450" fill="none" stroke="#7dd3fc" stroke-width="5" opacity="0.55" stroke-linecap="round"/>
+          <path d="M1325 140 Q1435 255 1515 475" fill="none" stroke="#bae6fd" stroke-width="4" opacity="0.45" stroke-linecap="round"/>
+          <path d="M1195 255 Q1235 385 1165 535" fill="none" stroke="#38bdf8" stroke-width="5" opacity="0.5" stroke-linecap="round"/>
+
+          <!-- Espuma da crista e base -->
+          <path d="M960 220 Q950 115 1065 72 Q1185 45 1280 95 Q1345 130 1385 180 Q1335 175 1295 150 Q1245 120 1185 135 Q1130 150 1090 130 Q1040 130 1025 185 Q1015 245 995 275 Q975 255 960 220 Z" fill="#ffffff"/>
+          <path d="M680 645 Q720 605 770 615 Q805 565 865 575 Q905 520 975 535 Q1025 495 1085 520 Q1135 555 1110 615 Q1020 650 680 645 Z" fill="#e0f2fe"/>
+          <path d="M710 648 Q780 612 855 622 Q920 582 995 595 Q1055 575 1105 618 L1080 652 L710 652 Z" fill="#ffffff"/>
+          <!-- Salpicos brancos -->
+          <circle cx="1365" cy="545" r="5" fill="#ffffff"/>
+          <circle cx="1390" cy="560" r="7" fill="#ffffff"/>
+          <circle cx="1420" cy="540" r="4" fill="#ffffff"/>
+          <circle cx="1445" cy="575" r="6" fill="#ffffff"/>
+          <circle cx="965" cy="295" r="4" fill="#ffffff"/>
+          <circle cx="985" cy="315" r="3" fill="#ffffff"/>
+
+          <!-- Onda frontal / Cava -->
+          <path d="M475 705 Q645 645 815 675 Q975 695 1125 615 Q1265 545 1395 595 Q1505 635 1600 635 L1600 665 Q1495 665 1395 620 Q1265 570 1125 640 Q975 720 815 695 Q645 668 485 725 Z" fill="#ffffff"/>
+
+          <!-- Surfista na parede da onda -->
+          <g transform="translate(1165, 398) rotate(-32)">
+            <ellipse cx="0" cy="14" rx="22" ry="4.5" fill="#d97706" stroke="#fef3c7" stroke-width="1.2"/>
+            <path d="M-6 11 L-2 -4 L5 -14 L12 -8 M-2 -4 L-11 -9 M-2 2 L6 10" stroke="#334155" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <circle cx="6" cy="-18" r="4.5" fill="#334155"/>
+          </g>
+
+          <!-- Jet-Ski na cava -->
+          <g transform="translate(890, 662)">
+            <path d="M-42 6 L36 6 L48 -4 L22 -12 L-18 -12 L-36 -2 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+            <path d="M-40 6 L38 6 L32 13 L-34 13 Z" fill="#1e293b"/>
+            <path d="M-12 -12 L18 -12 L26 -5 L-8 -5 Z" fill="#dc2626"/>
+            <ellipse cx="0" cy="-12" rx="12" ry="4" fill="#eab308"/>
+            <circle cx="8" cy="-18" r="4.5" fill="#1e293b"/>
+            <path d="M4 -14 L14 -14 L16 -8" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+          </g>
+
+          <!-- Boia Amarela flutuante alinhada com o Pico (x = 1285, y = 655) -->
+          <g transform="translate(1285, 655)">
+            <ellipse cx="0" cy="4" rx="18" ry="8" fill="#eab308" stroke="#a16207" stroke-width="1.5"/>
+            <path d="M-14 2 L4 -36 L12 2 Z" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+            <line x1="4" y1="-36" x2="4" y2="4" stroke="#854d0e" stroke-width="2"/>
+          </g>
+
+          <!-- Falésia do Promontório da Nazaré à esquerda -->
+          <polygon points="0,210 65,198 115,240 245,240 295,262 322,305 312,350 385,515 442,670 585,900 0,900" fill="#4a3b2c"/>
+          <polygon points="0,210 65,198 115,240 165,420 130,680 185,900 0,900" fill="#36291e"/>
+          <polygon points="115,240 245,240 295,262 240,440 285,660 215,900 185,900 130,680 165,420" fill="#5c4936"/>
+          <polygon points="295,262 322,305 312,350 385,515 442,670 585,900 460,900 345,650 275,440" fill="#6b5640"/>
+
+          <!-- Forte de S. Miguel Arcanjo e Farol -->
+          <g transform="translate(98, 72)">
+            <!-- Anexo esquerdo -->
+            <rect x="0" y="122" width="56" height="46" fill="#e7d8c9" stroke="#8c3b2b" stroke-width="2"/>
+            <polygon points="-4,122 28,108 58,122" fill="#a8382b"/>
+            <rect x="16" y="136" width="12" height="16" fill="#5c3a28"/>
+            <!-- Torre do Farol -->
+            <rect x="52" y="42" width="46" height="126" fill="#efe4d8" stroke="#8c3b2b" stroke-width="2"/>
+            <!-- Cunhais vermelhos -->
+            <rect x="52" y="42" width="7" height="126" fill="#a8382b"/>
+            <rect x="91" y="42" width="7" height="126" fill="#a8382b"/>
+            <!-- Porta e janelas -->
+            <path d="M69 168 L69 144 A6 6 0 0 1 81 144 L81 168 Z" fill="#5c3a28"/>
+            <rect x="70" y="102" width="10" height="16" fill="#5c3a28"/>
+            <rect x="70" y="66" width="10" height="16" fill="#5c3a28"/>
+            <!-- Varandim e Lanterna vermelha -->
+            <rect x="44" y="34" width="62" height="8" fill="#a8382b"/>
+            <rect x="58" y="14" width="34" height="20" fill="#cbd5e1" stroke="#a8382b" stroke-width="2"/>
+            <path d="M56 14 Q75 -6 94 14 Z" fill="#a8382b"/>
+            <circle cx="75" cy="1" r="3.5" fill="#a8382b"/>
+          </g>
+
+          <!-- Câmara de medição no tripé junto à borda da falésia (x = 285, y = 214) -->
+          <g transform="translate(285, 214)">
+            <line x1="0" y1="6" x2="-12" y2="48" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+            <line x1="0" y1="6" x2="12" y2="48" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+            <line x1="0" y1="6" x2="0" y2="48" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="-11" y="-9" width="20" height="14" rx="2" fill="#64748b" stroke="#1e293b" stroke-width="1.5"/>
+            <polygon points="9,-6 16,-9 16,6 9,3" fill="#475569" stroke="#1e293b" stroke-width="1.5"/>
+          </g>
+        </svg>
+      `;
+      const blob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        realisticImg = img;
+        realisticImgReady = true;
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    })();
+
+    function handleRealImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          realisticImg = img;
+          realisticImgReady = true;
+          setCoverMode('realistic');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Controlos do Slide 3 (Ocultos por defeito + Cadeado com PIN do Professor)
+    let showSolutionTriangles = false;
+    let showSolutionMeasures = false;
+    let answersUnlocked = false;
+    let solutionStep = 0; // 0: oculto, 1: h1, 2: h2, 3: soma total (28,57 m)
+    const TEACHER_PIN = '2857'; // Código de autorização do professor (recorde 28,57 m)
+
+    // Estado da Simulação do Pico (Slide 2)
+    let simPlaying = true;
+    let simShowArrows = true;
+    let simSpeed = 1;
+    let simTime = 0;
+
+    // Arrays de partículas para a simulação do Pico
+    const waterParticles = [];
+    const sandParticles = [];
+    // Perfil do fundo marinho (altura do banco de areia em cada coluna x normalizada 0..1)
+    const SAND_COLS = 120;
+    let sandBed = new Float32Array(SAND_COLS);
+
+    // =========================================================
+    // NAVEGAÇÃO E CONTROLOS INTERATIVOS DOS SLIDES
+    // =========================================================
+    function goToSlide(slideNum) {
+      currentSlide = slideNum;
+      for (let i = 1; i <= 3; i++) {
+        const sec = document.getElementById('slide' + i);
+        const btn = document.getElementById('btnSlide' + i);
+        if (sec) sec.classList.toggle('hidden', i !== slideNum);
+        if (btn) {
+          if (i === slideNum) {
+            btn.className = 'px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-sky-500 text-slate-950 shadow-md shadow-sky-500/25';
+          } else {
+            btn.className = 'px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-800';
+          }
+        }
+      }
+      const counter = document.getElementById('slideCounter');
+      if (counter) counter.textContent = `Slide ${slideNum} de 3`;
+      resizeAllCanvases();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight' && currentSlide < 3) goToSlide(currentSlide + 1);
+      if (e.key === 'ArrowLeft' && currentSlide > 1) goToSlide(currentSlide - 1);
+    });
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function toggleGeometryHint() {
+      showGeometryHint = !showGeometryHint;
+      const badge = document.getElementById('hintBadge');
+      const btnText = document.getElementById('btnRevealHintText');
+      if (badge) badge.classList.toggle('hidden', !showGeometryHint);
+      if (btnText) btnText.textContent = showGeometryHint ? 'Ocultar Pista Geométrica' : 'Revelar Pista Geométrica';
+    }
+
+    function setCoverMode(mode) {
+      coverMode = mode;
+      [1, 3].forEach((slideIdx) => {
+        const btnAnim = document.getElementById('btnModeAnim' + slideIdx);
+        const btnReal = document.getElementById('btnModeReal' + slideIdx);
+        const lblImg = document.getElementById('lblChangeImg' + slideIdx);
+        const padClass = slideIdx === 1 ? 'px-3 py-1.5' : 'px-2.5 py-1';
+        if (btnAnim && btnReal) {
+          if (mode === 'animated') {
+            btnAnim.className = `${padClass} rounded-lg text-xs font-bold transition-all bg-sky-500 text-slate-950 shadow-sm`;
+            btnReal.className = `${padClass} rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white`;
+          } else {
+            btnReal.className = `${padClass} rounded-lg text-xs font-bold transition-all bg-sky-500 text-slate-950 shadow-sm`;
+            btnAnim.className = `${padClass} rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white`;
+          }
+        }
+      });
+    }
+
+    function toggleSimPlay() {
+      simPlaying = !simPlaying;
+      const btn = document.getElementById('btnSimPlay');
+      if (btn) {
+        btn.textContent = simPlaying ? '⏸ Pausa' : '▶ Continuar';
+        btn.className = simPlaying
+          ? 'px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition'
+          : 'px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition';
+      }
+    }
+
+    function toggleSimArrows() {
+      simShowArrows = !simShowArrows;
+      const btn = document.getElementById('btnSimArrows');
+      if (btn) {
+        btn.textContent = simShowArrows ? '⇄ Setas: ON' : '⇄ Setas: OFF';
+        btn.className = simShowArrows
+          ? 'px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-300 font-bold text-xs transition'
+          : 'px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-400 font-bold text-xs transition';
+      }
+    }
+
+    function cycleSimSpeed() {
+      simSpeed = simSpeed === 1 ? 2 : (simSpeed === 2 ? 0.5 : 1);
+      const btn = document.getElementById('btnSimSpeed');
+      if (btn) btn.textContent = simSpeed + '×';
+    }
+
+    function resetSandSimulation() {
+      sandBed.fill(0);
+      waterParticles.length = 0;
+      sandParticles.length = 0;
+      for (let i = 0; i < 65; i++) {
+        waterParticles.push({
+          x: 0.12 + Math.random() * 0.68,
+          y: Math.random(),
+          speed: 0.35 + Math.random() * 0.25,
+          layer: Math.random() > 0.5 ? 'top' : 'bottom'
+        });
+      }
+      for (let i = 0; i < 48; i++) {
+        const fromSea = i % 2 === 0;
+        sandParticles.push({
+          x: fromSea ? 0.15 + Math.random() * 0.32 : 0.56 + Math.random() * 0.26,
+          offsetY: Math.random() * 10,
+          fromSea
+        });
+      }
+    }
+
+    function setSolutionStep(step) {
+      if (!answersUnlocked && step > 0) return;
+      solutionStep = step;
+      for (let i = 1; i <= 3; i++) {
+        const content = document.getElementById('contentStep' + i);
+        const badge = document.getElementById('badgeStep' + i);
+        const isVisible = step >= i;
+        if (content) content.classList.toggle('hidden', !isVisible);
+        if (badge) badge.textContent = isVisible ? 'Visível ✓' : 'Mostrar';
+      }
+    }
+
+    function toggleSolutionTriangles() {
+      showSolutionTriangles = !showSolutionTriangles;
+      const btn = document.getElementById('btnToggleTriangles');
+      const txt = document.getElementById('txtToggleTriangles');
+      if (txt) {
+        txt.textContent = showSolutionTriangles ? 'Ocultar Triângulos Retângulos' : 'Mostrar Triângulos Retângulos';
+      }
+      if (btn) {
+        btn.className = showSolutionTriangles
+          ? 'px-3.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold transition flex items-center gap-1.5'
+          : 'px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition shadow-md shadow-amber-500/20 flex items-center gap-1.5';
+      }
+    }
+
+    function toggleSolutionMeasures() {
+      showSolutionMeasures = !showSolutionMeasures;
+      const btn = document.getElementById('btnToggleMeasures');
+      const txt = document.getElementById('txtToggleMeasures');
+      const badges = document.getElementById('solutionAngleBadges');
+      if (txt) {
+        txt.textContent = showSolutionMeasures ? 'Ocultar Medidas' : 'Mostrar Medidas (17,32 m; 26,95°; 48,74°)';
+      }
+      if (btn) {
+        btn.className = showSolutionMeasures
+          ? 'px-3.5 py-1.5 rounded-xl bg-sky-500 text-slate-950 text-xs font-extrabold transition flex items-center gap-1.5'
+          : 'px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-1.5';
+      }
+      if (badges) {
+        badges.classList.toggle('hidden', !showSolutionMeasures);
+      }
+    }
+
+    function attemptUnlockAnswers() {
+      const input = document.getElementById('unlockPinInput');
+      const err = document.getElementById('unlockErrorMsg');
+      if (!input) return;
+      const code = input.value.trim();
+      if (code === TEACHER_PIN || code.toLowerCase() === 'nazare') {
+        answersUnlocked = true;
+        if (err) err.classList.add('hidden');
+        document.getElementById('lockedAnswersBox')?.classList.add('hidden');
+        document.getElementById('unlockedAnswersBox')?.classList.remove('hidden');
+        document.getElementById('btnLockTop')?.classList.remove('hidden');
+        const pill = document.getElementById('lockStatusPill');
+        if (pill) {
+          pill.textContent = '🔓 Autorizado';
+          pill.className = 'px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold';
+        }
+        // Revela automaticamente os triângulos, medidas e passos se o professor autorizou
+        if (!showSolutionTriangles) toggleSolutionTriangles();
+        if (!showSolutionMeasures) toggleSolutionMeasures();
+        setSolutionStep(3);
+      } else {
+        if (err) err.classList.remove('hidden');
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    function lockAnswers() {
+      answersUnlocked = false;
+      setSolutionStep(0);
+      document.getElementById('unlockedAnswersBox')?.classList.add('hidden');
+      document.getElementById('lockedAnswersBox')?.classList.remove('hidden');
+      document.getElementById('btnLockTop')?.classList.add('hidden');
+      const input = document.getElementById('unlockPinInput');
+      if (input) input.value = '';
+      const pill = document.getElementById('lockStatusPill');
+      if (pill) {
+        pill.textContent = '🔒 Respostas Bloqueadas';
+        pill.className = 'px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[11px] font-bold';
+      }
+    }
+
+    function verifyStudentAnswer() {
+      const input = document.getElementById('studentGuess');
+      const feedback = document.getElementById('guessFeedback');
+      if (!input || !feedback) return;
+      const val = parseFloat(input.value);
+      if (isNaN(val)) {
+        feedback.textContent = 'Insere um número.';
+        feedback.className = 'text-xs font-bold text-amber-400';
+        return;
+      }
+      if (Math.abs(val - 28.57) <= 0.12) {
+        feedback.textContent = '✓ Exato! (28,57 m — Recorde Mundial!)';
+        feedback.className = 'text-xs font-bold text-emerald-400';
+      } else {
+        feedback.textContent = '✕ Tenta novamente (usa tan em DEG).';
+        feedback.className = 'text-xs font-bold text-rose-400';
+      }
+    }
+
+    function resizeAllCanvases() {
+      const ids = ['nazareCanvas', 'measureCanvas', 'picoSimCanvas', 'solutionCanvas'];
+      const dpr = window.devicePixelRatio || 1;
+      ids.forEach((id) => {
+        const c = document.getElementById(id);
+        if (!c || !c.parentElement) return;
+        const rect = c.parentElement.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          c.width = Math.round(rect.width * dpr);
+          c.height = Math.round(rect.height * dpr);
+          const ctx = c.getContext('2d');
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      });
+    }
+
+    window.addEventListener('resize', resizeAllCanvases);
+
+    // =========================================================
+    // DESENHO DO SLIDE 1: ONDA GIGANTE DA NAZARÉ + PISTA
+    // =========================================================
+    function drawUserRealisticImage(ctx, w, h) {
+      // Calcula o retângulo de encaixe (cover) para manter a proporção exata da imagem enviada
+      const imgW = (realisticImgReady && realisticImg) ? realisticImg.naturalWidth : 1600;
+      const imgH = (realisticImgReady && realisticImg) ? realisticImg.naturalHeight : 900;
+      const scale = Math.max(w / imgW, h / imgH);
+      const drawW = imgW * scale;
+      const drawH = imgH * scale;
+      const offsetX = (w - drawW) / 2;
+      const offsetY = (h - drawH) / 2;
+
+      if (realisticImgReady && realisticImg) {
+        ctx.drawImage(realisticImg, offsetX, offsetY, drawW, drawH);
+      }
+
+      // Coordenadas calibradas na ilustração embutida (1600x900):
+      // Câmara no tripé (x = 295/1600 = 0.1844, y = 214/900 = 0.2378),
+      // Crista da onda (x = 1285/1600 = 0.8031, y = 68/900 = 0.0755),
+      // Boia amarela (x = 1285/1600 = 0.8031, y = 655/900 = 0.7278)
+      return {
+        camX: offsetX + drawW * 0.1844,
+        camY: offsetY + drawH * 0.2378,
+        crestX: offsetX + drawW * 0.8031,
+        crestY: offsetY + drawH * 0.0755,
+        buoyY: offsetY + drawH * 0.7278
+      };
+    }
+
+    function drawNazareSlide1(t) {
+      const canvas = document.getElementById('nazareCanvas');
+      if (!canvas || currentSlide !== 1) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w === 0 || h === 0) return;
+
+      ctx.clearRect(0, 0, w, h);
+
+      let camX = w * 0.22 - 6;
+      let camY = h * 0.35 - 16;
+      let crestX = w * 0.75;
+      let crestY = h * 0.17 + Math.sin(t * 1.6) * 5;
+      let buoyY = h * 0.75 + Math.sin(t * 2.5) * 3;
+
+      if (coverMode === 'realistic') {
+        const pts = drawUserRealisticImage(ctx, w, h);
+        camX = pts.camX;
+        camY = pts.camY;
+        crestX = pts.crestX;
+        crestY = pts.crestY;
+        buoyY = pts.buoyY;
+      } else {
+        // 1. Céu dramático ao entardecer
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.78);
+        skyGrad.addColorStop(0, '#09192f');
+        skyGrad.addColorStop(0.55, '#1e3a5f');
+        skyGrad.addColorStop(1, '#bae6fd');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 2. Fundo marinho com o Pico
+        const picoX = w * 0.75;
+        ctx.fillStyle = '#b48a4e';
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        ctx.lineTo(0, h * 0.94);
+        ctx.quadraticCurveTo(w * 0.45, h * 0.92, picoX - w * 0.13, h * 0.89);
+        ctx.quadraticCurveTo(picoX, h * 0.78, picoX + w * 0.14, h * 0.88);
+        ctx.lineTo(w, h * 0.89);
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // Boia amarela sobre o Pico
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(picoX, buoyY, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(picoX - 4, buoyY);
+        ctx.lineTo(picoX, buoyY - 13);
+        ctx.lineTo(picoX + 4, buoyY);
+        ctx.closePath();
+        ctx.fill();
+
+        // 3. Onda gigante animada
+        const troughY = h * 0.74;
+
+        const waveGrad = ctx.createLinearGradient(crestX - w * 0.25, crestY, crestX + w * 0.2, h * 0.85);
+        waveGrad.addColorStop(0, '#38bdf8');
+        waveGrad.addColorStop(0.5, '#0284c7');
+        waveGrad.addColorStop(1, '#0369a1');
+
+        ctx.fillStyle = waveGrad;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.30, troughY);
+        ctx.bezierCurveTo(
+          w * 0.52, troughY - 6,
+          crestX - w * 0.14, crestY + (troughY - crestY) * 0.46,
+          crestX, crestY
+        );
+        ctx.bezierCurveTo(
+          crestX + w * 0.12, crestY + 14,
+          crestX + w * 0.18, h * 0.62,
+          w, h * 0.72
+        );
+        ctx.lineTo(w, h * 0.88);
+        ctx.lineTo(w * 0.30, h * 0.88);
+        ctx.closePath();
+        ctx.fill();
+
+        // Espuma da crista
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.moveTo(crestX + 6, crestY + 2);
+        ctx.quadraticCurveTo(crestX - w * 0.05, crestY - 12, crestX - w * 0.11, crestY + 26);
+        ctx.quadraticCurveTo(crestX - w * 0.06, crestY + 38, crestX - w * 0.04, crestY + 18);
+        ctx.closePath();
+        ctx.fill();
+
+        // Surfista na parede da onda
+        const surferX = crestX - w * 0.062;
+        const surferY = crestY + (troughY - crestY) * 0.52;
+        ctx.save();
+        ctx.translate(surferX, surferY);
+        ctx.rotate(-0.42);
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 13, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-3, 2); ctx.lineTo(-1, -6); ctx.lineTo(3, -11);
+        ctx.stroke();
+        ctx.restore();
+
+        // Jet-Ski na cava/base
+        const jetX = w * 0.52;
+        const jetY = troughY - 2 + Math.cos(t * 2.2) * 2.5;
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.ellipse(jetX, jetY, 15, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(jetX - 7, jetY - 5, 11, 3);
+
+        // 4. Falésia do Forte de S. Miguel Arcanjo
+        const cliffTopY = h * 0.35;
+        const cliffEdgeX = w * 0.22;
+        ctx.fillStyle = '#292524';
+        ctx.beginPath();
+        ctx.moveTo(0, cliffTopY - 10);
+        ctx.lineTo(cliffEdgeX, cliffTopY);
+        ctx.lineTo(cliffEdgeX + 20, h * 0.52);
+        ctx.lineTo(w * 0.30, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // Farol vermelho e branco
+        const lhX = w * 0.10;
+        ctx.fillStyle = '#e7e5e4';
+        ctx.fillRect(lhX - 18, cliffTopY - 18, 36, 16);
+        ctx.fillStyle = '#f5f5f4';
+        ctx.fillRect(lhX - 6, cliffTopY - 46, 14, 28);
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.arc(lhX + 1, cliffTopY - 46, 7, Math.PI, 0);
+        ctx.fill();
+
+        // Câmara no tripé
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(camX, camY + 4); ctx.lineTo(camX - 6, cliffTopY);
+        ctx.moveTo(camX, camY + 4); ctx.lineTo(camX + 6, cliffTopY);
+        ctx.stroke();
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(camX - 5, camY - 4, 11, 7);
+      }
+
+      // 5. Pista Geométrica Animada (Triângulo Retângulo calibrado)
+      const targetProgress = showGeometryHint ? 1 : 0;
+      hintProgress += (targetProgress - hintProgress) * 0.12;
+
+      if (hintProgress > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = hintProgress;
+        ctx.strokeStyle = coverMode === 'realistic' ? '#1e293b' : '#facc15';
+        ctx.lineWidth = 2.6;
+        ctx.setLineDash([7, 5]);
+
+        // Linha horizontal câmara -> vertical do pico
+        ctx.beginPath();
+        ctx.moveTo(camX, camY);
+        ctx.lineTo(camX + (crestX - camX) * hintProgress, camY);
+        ctx.stroke();
+
+        // Hipotenusa câmara -> crista
+        ctx.beginPath();
+        ctx.moveTo(camX, camY);
+        ctx.lineTo(camX + (crestX - camX) * hintProgress, camY + (crestY - camY) * hintProgress);
+        ctx.stroke();
+
+        // Vertical alinhada com a boia e o pico
+        ctx.beginPath();
+        ctx.moveTo(crestX, crestY);
+        ctx.lineTo(crestX, crestY + (buoyY - crestY) * hintProgress);
+        ctx.stroke();
+
+        // Ângulo reto (90°)
+        ctx.setLineDash([]);
+        ctx.strokeRect(crestX - 13, camY - 13, 13, 13);
+        ctx.restore();
+      }
+    }
+
+    // =========================================================
+    // DESENHO DO SLIDE 2 (ESQUERDA): ESQUEMA CAVA VS. CRISTA
+    // =========================================================
+    function drawMeasureSlide2(t) {
+      const canvas = document.getElementById('measureCanvas');
+      if (!canvas || currentSlide !== 2) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w === 0 || h === 0) return;
+
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.fillStyle = '#071324';
+      ctx.fillRect(0, 0, w, h);
+
+      const seaLevelY = h * 0.48;
+      const crestX = w * 0.58;
+      const crestY = h * 0.16 + Math.sin(t * 2) * 3;
+      const troughX = w * 0.25;
+      const troughY = h * 0.67 + Math.sin(t * 2) * 2;
+      const seabedBaseY = h * 0.88;
+
+      // Perfil da água (cava abaixo do nível do mar e crista acima)
+      const waterGrad = ctx.createLinearGradient(0, crestY, 0, seabedBaseY);
+      waterGrad.addColorStop(0, 'rgba(56, 189, 248, 0.72)');
+      waterGrad.addColorStop(0.5, 'rgba(2, 132, 199, 0.82)');
+      waterGrad.addColorStop(1, 'rgba(7, 89, 133, 0.94)');
+
+      ctx.fillStyle = waterGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, seabedBaseY);
+      ctx.lineTo(0, seaLevelY);
+      ctx.bezierCurveTo(w * 0.12, seaLevelY, troughX - 25, troughY, troughX, troughY);
+      ctx.bezierCurveTo(troughX + 45, troughY, crestX - 45, crestY, crestX, crestY);
+      ctx.bezierCurveTo(crestX + 45, crestY, w * 0.82, seaLevelY - 6, w, seaLevelY);
+      ctx.lineTo(w, seabedBaseY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Contorno da superfície da onda
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(0, seaLevelY);
+      ctx.bezierCurveTo(w * 0.12, seaLevelY, troughX - 25, troughY, troughX, troughY);
+      ctx.bezierCurveTo(troughX + 45, troughY, crestX - 45, crestY, crestX, crestY);
+      ctx.bezierCurveTo(crestX + 45, crestY, w * 0.82, seaLevelY - 6, w, seaLevelY);
+      ctx.stroke();
+
+      // Fundo marinho com o PICO alinhado verticalmente com crestX
+      ctx.fillStyle = '#ca8a04';
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      ctx.lineTo(0, seabedBaseY);
+      ctx.quadraticCurveTo(crestX - 70, seabedBaseY, crestX, h * 0.76);
+      ctx.quadraticCurveTo(crestX + 70, seabedBaseY, w, seabedBaseY - 6);
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Linha do Nível Médio do Mar (0 m)
+      ctx.save();
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(10, seaLevelY);
+      ctx.lineTo(w - 10, seaLevelY);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.fillStyle = '#34d399';
+      ctx.fillText('Nível Médio do Mar (0 m)', 12, seaLevelY - 6);
+
+      // Linha horizontal tracejada ao nível da Cava até à vertical do Pico
+      ctx.save();
+      ctx.strokeStyle = '#fb7185';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(troughX, troughY);
+      ctx.lineTo(crestX, troughY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Etiqueta da Cava (abaixo do nível do mar)
+      ctx.fillStyle = '#fb7185';
+      ctx.fillText('▼ Cava (abaixo do nível)', 14, troughY + 15);
+
+      // Etiqueta da Crista (acima do nível do mar)
+      ctx.fillStyle = '#67e8f9';
+      ctx.fillText('▲ Crista (acima)', crestX - 96, crestY + 4);
+
+      // Cota vertical total da Onda (Crista -> nível da Cava)
+      const alphaCava = measureFocus === 'pico' ? 0.25 : 1;
+      ctx.save();
+      ctx.globalAlpha = alphaCava;
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(crestX, crestY);
+      ctx.lineTo(crestX, troughY);
+      ctx.stroke();
+
+      // Setas nas extremidades da cota vertical
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(crestX, crestY);
+      ctx.lineTo(crestX - 5, crestY + 9);
+      ctx.lineTo(crestX + 5, crestY + 9);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(crestX, troughY);
+      ctx.lineTo(crestX - 5, troughY - 9);
+      ctx.lineTo(crestX + 5, troughY - 9);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.fillText('Altura Total', crestX + 8, (crestY + troughY) / 2 + 4);
+      ctx.restore();
+
+      // Boia Flutuante e Pico alinhados
+      const alphaPico = measureFocus === 'cava' ? 0.25 : 1;
+      ctx.save();
+      ctx.globalAlpha = alphaPico;
+
+      // Linha vertical de alinhamento até ao Pico
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(crestX, troughY);
+      ctx.lineTo(crestX, h * 0.76);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Boia flutuante
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(crestX, troughY, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(crestX - 4, troughY);
+      ctx.lineTo(crestX, troughY - 12);
+      ctx.lineTo(crestX + 4, troughY);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.fillStyle = '#fde047';
+      ctx.fillText('🟡 Boia Flutuante', crestX + 10, troughY + 4);
+      ctx.textAlign = 'center';
+      ctx.fillText('▲ PICO (Banco de Areia)', crestX, h * 0.76 + 18);
+      ctx.restore();
+    }
+
+    // =========================================================
+    // FUNÇÃO AUXILIAR: SETA CURVA COM ETIQUETA
+    // =========================================================
+    function drawCurvedArrow(ctx, x1, y1, cx, cy, x2, y2, color, label) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2.4;
+
+      // Curva quadrática
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.quadraticCurveTo(cx, cy, x2, y2);
+      ctx.stroke();
+
+      // Ponta da seta calculada pela tangente final da curva quadrática
+      const angle = Math.atan2(y2 - cy, x2 - cx);
+      const headLen = 9;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      // Etiqueta legível junto ao ponto de controlo
+      if (label) {
+        ctx.font = 'bold 11px Inter, sans-serif';
+        const metrics = ctx.measureText(label);
+        const padX = 6;
+        const boxW = metrics.width + padX * 2;
+        const boxH = 18;
+        const labelX = Math.max(8, Math.min(ctx.canvas.clientWidth - boxW - 8, cx - boxW / 2));
+        const labelY = cy - 22;
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.fillRect(labelX, labelY, boxW, boxH);
+        ctx.fillStyle = color;
+        ctx.fillText(label, labelX + padX, labelY + 13);
+      }
+      ctx.restore();
+    }
+
+    // =========================================================
+    // DESENHO DO SLIDE 2 (DIREITA): SIMULAÇÃO DO "PICO"
+    // =========================================================
+    function drawPicoSimulationSlide2(dt) {
+      const canvas = document.getElementById('picoSimCanvas');
+      if (!canvas || currentSlide !== 2) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w === 0 || h === 0) return;
+
+      if (simPlaying) {
+        simTime += dt * simSpeed;
+      }
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. Céu / Fundo escuro
+      ctx.fillStyle = '#071324';
+      ctx.fillRect(0, 0, w, h);
+
+      // Geometria do corte transversal:
+      // Esquerda (x = 0..0.45): Mar profundo / Canhão da Nazaré
+      // Centro (x = 0.52): Zona de encontro das correntes -> Formação do PICO
+      // Direita (x = 0.78..1.0): Praia / Areia seca
+      const baseWaterY = h * 0.44;
+      const deepBedY = h * 0.86;
+      const beachTopY = h * 0.30;
+
+      // Helper para obter a altura Y do fundo marinho (incluindo o pico acumulado) em xNorm (0..1)
+      function getSeabedY(xNorm) {
+        // Rampa natural da praia a partir de x = 0.62 até 1.0
+        let baseY = deepBedY;
+        if (xNorm > 0.62) {
+          const tBeach = (xNorm - 0.62) / 0.38;
+          baseY = deepBedY - (deepBedY - beachTopY) * Math.pow(tBeach, 1.35);
+        }
+        // Somar a acumulação dinâmica de areia (o Pico!)
+        const colIdx = Math.min(SAND_COLS - 1, Math.max(0, Math.floor(xNorm * (SAND_COLS - 1))));
+        const moundHeight = sandBed[colIdx] * (h * 0.48);
+        return baseY - moundHeight;
+      }
+
+      // Helper para obter a superfície da água (com onda a levantar exatamente ao chegar ao Pico!)
+      function getWaterSurfaceY(xNorm) {
+        if (xNorm > 0.86) return null; // Praia seca
+        // Onda viajando da esquerda para o pico (x = 0.52) e rebentando até à praia
+        const cycle = (simTime * 0.42) % 1; // 0..1
+        const wavePos = 0.08 + cycle * 0.74;
+        const distToWave = xNorm - wavePos;
+
+        // A onda ganha altura máxima exatamente ao passar sobre o PICO (x ≈ 0.52)
+        const picoProximity = Math.exp(-Math.pow((xNorm - 0.52) / 0.14, 2));
+        const baseWaveAmp = 14 + picoProximity * 44;
+        const waveShape = Math.exp(-Math.pow(distToWave / 0.065, 2));
+
+        // Ondulação secundária suave
+        const ripple = Math.sin(xNorm * 18 - simTime * 3.5) * 3;
+        return baseWaterY - waveShape * baseWaveAmp + ripple;
+      }
+
+      // 2. Desenhar o volume de água (azul translúcido)
+      const waterGrad = ctx.createLinearGradient(0, baseWaterY - 40, 0, deepBedY);
+      waterGrad.addColorStop(0, 'rgba(56, 189, 248, 0.55)');
+      waterGrad.addColorStop(0.5, 'rgba(2, 132, 199, 0.72)');
+      waterGrad.addColorStop(1, 'rgba(7, 89, 133, 0.90)');
+
+      ctx.fillStyle = waterGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, deepBedY);
+      const waterEnd = 0.85;
+      for (let i = 0; i <= 100; i++) {
+        const xn = (i / 100) * waterEnd;
+        const wy = getWaterSurfaceY(xn);
+        ctx.lineTo(xn * w, wy);
+      }
+      ctx.lineTo(waterEnd * w, getSeabedY(waterEnd));
+      ctx.lineTo(0, deepBedY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Linha brilhante da superfície da água
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const xn = (i / 100) * waterEnd;
+        const wy = getWaterSurfaceY(xn);
+        i === 0 ? ctx.moveTo(xn * w, wy) : ctx.lineTo(xn * w, wy);
+      }
+      ctx.stroke();
+
+      // 3. Atualizar e desenhar partículas de água (circulação: superfície -> praia | fundo -> onda)
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.75)';
+      for (let p of waterParticles) {
+        if (simPlaying) {
+          if (p.layer === 'top') {
+            // Arrasta água para cima em direção à praia
+            p.x += p.speed * dt * simSpeed * 0.55;
+            if (p.x > 0.81) {
+              p.x = 0.81;
+              p.layer = 'bottom'; // Ao chegar à praia, desce para a corrente de retorno!
+            }
+          } else {
+            // Água baixa junto à praia desce de volta em direção à onda (até ao pico)
+            p.x -= p.speed * dt * simSpeed * 0.50;
+            if (p.x < 0.12) {
+              p.x = 0.12;
+              p.layer = 'top';
+            }
+          }
+        }
+
+        const px = p.x * w;
+        const surfY = getWaterSurfaceY(p.x) || baseWaterY;
+        const bedY = getSeabedY(p.x);
+        const py = p.layer === 'top'
+          ? surfY + 8 + p.y * Math.max(8, (bedY - surfY) * 0.35)
+          : bedY - 8 - p.y * Math.max(8, (bedY - surfY) * 0.32);
+
+        ctx.beginPath();
+        ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 4. Desenhar o fundo marinho e a Praia (Areia)
+      const sandGrad = ctx.createLinearGradient(0, beachTopY, 0, h);
+      sandGrad.addColorStop(0, '#eab308');
+      sandGrad.addColorStop(0.45, '#ca8a04');
+      sandGrad.addColorStop(1, '#713f12');
+
+      ctx.fillStyle = sandGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let i = 0; i < SAND_COLS; i++) {
+        const xn = i / (SAND_COLS - 1);
+        ctx.lineTo(xn * w, getSeabedY(xn));
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Contorno superior da areia
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < SAND_COLS; i++) {
+        const xn = i / (SAND_COLS - 1);
+        const sy = getSeabedY(xn);
+        i === 0 ? ctx.moveTo(xn * w, sy) : ctx.lineTo(xn * w, sy);
+      }
+      ctx.stroke();
+
+      // 5. Atualizar e desenhar grãos de areia a serem empurrados para o PICO (x = 0.52)
+      for (let s of sandParticles) {
+        if (simPlaying) {
+          if (s.fromSea) {
+            // Onda empurra areia da frente do pico em direção ao pico/praia
+            s.x += 0.14 * dt * simSpeed;
+            if (s.x >= 0.51) {
+              // Deposita areia no Pico (até um limite realista)
+              const centerCol = Math.floor(0.52 * (SAND_COLS - 1));
+              for (let k = -8; k <= 8; k++) {
+                const idx = centerCol + k;
+                if (idx >= 0 && idx < SAND_COLS && sandBed[idx] < 0.34) {
+                  sandBed[idx] += 0.00045 * Math.exp(-(k * k) / 18);
+                }
+              }
+              s.x = 0.14 + Math.random() * 0.22;
+            }
+          } else {
+            // Ressaca da praia empurra areia para baixo em direção ao pico
+            s.x -= 0.14 * dt * simSpeed;
+            if (s.x <= 0.53) {
+              s.x = 0.66 + Math.random() * 0.18;
+            }
+          }
+        }
+
+        const sx = s.x * w;
+        const sy = getSeabedY(s.x) - 3 - (s.offsetY % 5);
+        ctx.fillStyle = s.fromSea ? '#38bdf8' : '#fb7185';
+        ctx.beginPath();
+        ctx.arc(sx, sy, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 6. Setas Explicativas das Correntes (Toggle ON/OFF)
+      if (simShowArrows) {
+        // Seta 1 (Azul claro): Onda arrasta água e areia para cima em direção à praia
+        drawCurvedArrow(
+          ctx,
+          w * 0.22, baseWaterY - 12,
+          w * 0.52, baseWaterY - 26,
+          w * 0.76, baseWaterY - 8,
+          '#38bdf8',
+          '1. Onda arrasta água e areia → Praia'
+        );
+
+        // Seta 2 (Rosa/Coral): Água baixa junto à praia desce de volta em direção à onda
+        drawCurvedArrow(
+          ctx,
+          w * 0.78, h * 0.64,
+          w * 0.65, h * 0.74,
+          w * 0.55, h * 0.77,
+          '#fb7185',
+          '2. Água baixa desce ← em direção à onda'
+        );
+      }
+
+      // 7. Etiquetas de Referência no Cenário
+      const picoPeakX = 0.52 * w;
+      const picoPeakY = getSeabedY(0.52);
+
+      // Marcador do PICO
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(picoPeakX, picoPeakY, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.fillStyle = '#fde047';
+      ctx.textAlign = 'center';
+      ctx.fillText('▲ PICO (Banco de Areia)', picoPeakX, picoPeakY + 20);
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText('🏖️ PRAIA', w * 0.91, beachTopY - 10);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'left';
+      ctx.fillText('🌊 Mar Aberto (Canhão da Nazaré)', 14, 22);
+      ctx.textAlign = 'left';
+    }
+
+    // =========================================================
+    // DESENHO DO SLIDE 3: DOIS TRIÂNGULOS RETÂNGULOS (SOLUÇÃO)
+    // =========================================================
+    function drawSolutionSlide3(t) {
+      const canvas = document.getElementById('solutionCanvas');
+      if (!canvas || currentSlide !== 3) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w === 0 || h === 0) return;
+
+      ctx.clearRect(0, 0, w, h);
+
+      let obsX, obsY, crestX, crestY, buoyY;
+
+      if (coverMode === 'realistic') {
+        const pts = drawUserRealisticImage(ctx, w, h);
+        obsX = pts.camX;
+        obsY = pts.camY;
+        crestX = pts.crestX;
+        crestY = pts.crestY;
+        buoyY = pts.buoyY;
+      } else {
+        // 1. Céu
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.75);
+        skyGrad.addColorStop(0, '#09192f');
+        skyGrad.addColorStop(0.6, '#163d63');
+        skyGrad.addColorStop(1, '#7dd3fc');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 2. Fundo marinho com o Pico alinhado
+        const picoX = w * 0.74;
+        ctx.fillStyle = '#b48a4e';
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        ctx.lineTo(0, h * 0.94);
+        ctx.quadraticCurveTo(w * 0.45, h * 0.92, picoX - w * 0.12, h * 0.89);
+        ctx.quadraticCurveTo(picoX, h * 0.79, picoX + w * 0.14, h * 0.88);
+        ctx.lineTo(w, h * 0.89);
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // 3. Onda Gigante alinhada com o Pico
+        crestX = picoX;
+        crestY = h * 0.18;
+        const troughY = h * 0.74;
+
+        const waveGrad = ctx.createLinearGradient(crestX - w * 0.25, crestY, crestX + w * 0.2, h * 0.85);
+        waveGrad.addColorStop(0, 'rgba(56, 189, 248, 0.85)');
+        waveGrad.addColorStop(0.5, 'rgba(2, 132, 199, 0.88)');
+        waveGrad.addColorStop(1, 'rgba(3, 105, 161, 0.92)');
+
+        ctx.fillStyle = waveGrad;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.34, troughY);
+        ctx.bezierCurveTo(
+          w * 0.54, troughY - 8,
+          crestX - w * 0.14, crestY + (troughY - crestY) * 0.45,
+          crestX, crestY
+        );
+        ctx.bezierCurveTo(
+          crestX + w * 0.11, crestY + 15,
+          crestX + w * 0.18, h * 0.62,
+          w, h * 0.72
+        );
+        ctx.lineTo(w, h * 0.88);
+        ctx.lineTo(w * 0.34, h * 0.88);
+        ctx.closePath();
+        ctx.fill();
+
+        // Espuma na crista
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.moveTo(crestX + 6, crestY + 2);
+        ctx.quadraticCurveTo(crestX - w * 0.05, crestY - 12, crestX - w * 0.10, crestY + 24);
+        ctx.quadraticCurveTo(crestX - w * 0.06, crestY + 36, crestX - w * 0.04, crestY + 18);
+        ctx.closePath();
+        ctx.fill();
+
+        // Surfista na parede da onda
+        const surferX = crestX - w * 0.062;
+        const surferY = crestY + (troughY - crestY) * 0.50;
+        ctx.save();
+        ctx.translate(surferX, surferY);
+        ctx.rotate(-0.42);
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 12, 2.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-3, 2); ctx.lineTo(-1, -6); ctx.lineTo(3, -11);
+        ctx.stroke();
+        ctx.restore();
+
+        // Boia Flutuante alinhada com o Pico e a cava
+        buoyY = troughY;
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(crestX, buoyY, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(crestX - 4, buoyY);
+        ctx.lineTo(crestX, buoyY - 14);
+        ctx.lineTo(crestX + 4, buoyY);
+        ctx.closePath();
+        ctx.fill();
+
+        // 4. Falésia do Promontório à esquerda
+        const cliffTopY = h * 0.35;
+        const cliffEdgeX = w * 0.22;
+        ctx.fillStyle = '#292524';
+        ctx.beginPath();
+        ctx.moveTo(0, cliffTopY - 10);
+        ctx.lineTo(cliffEdgeX, cliffTopY);
+        ctx.lineTo(cliffEdgeX + 20, h * 0.52);
+        ctx.lineTo(w * 0.30, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // Farol simplificado
+        const lhX = w * 0.10;
+        ctx.fillStyle = '#e7e5e4';
+        ctx.fillRect(lhX - 18, cliffTopY - 18, 36, 16);
+        ctx.fillStyle = '#f5f5f4';
+        ctx.fillRect(lhX - 6, cliffTopY - 46, 14, 28);
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.arc(lhX + 1, cliffTopY - 46, 7, Math.PI, 0);
+        ctx.fill();
+
+        // Observador / Clinómetro no topo da falésia
+        obsX = cliffEdgeX - 6;
+        obsY = cliffTopY - 16;
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(obsX, obsY + 4); ctx.lineTo(obsX - 6, cliffTopY);
+        ctx.moveTo(obsX, obsY + 4); ctx.lineTo(obsX + 6, cliffTopY);
+        ctx.stroke();
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(obsX - 5, obsY - 4, 11, 7);
+
+        // Etiqueta da Boia / Pico sempre visível na água
+        ctx.fillStyle = '#fde047';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('🟡 Boia (Pico)', crestX + 10, buoyY + 4);
+      }
+
+      // 5. DOIS TRIÂNGULOS RETÂNGULOS (SÓ DESENHA QUANDO O SELETOR ESTÁ ATIVO)
+      const horizY = obsY;
+      if (showSolutionTriangles) {
+        // Sombreado do Triângulo Superior (26,95° para cima)
+        ctx.fillStyle = (answersUnlocked && solutionStep >= 1) ? 'rgba(34, 211, 238, 0.24)' : 'rgba(34, 211, 238, 0.12)';
+        ctx.beginPath();
+        ctx.moveTo(obsX, horizY);
+        ctx.lineTo(crestX, horizY);
+        ctx.lineTo(crestX, crestY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Sombreado do Triângulo Inferior (48,74° para baixo)
+        ctx.fillStyle = (answersUnlocked && solutionStep >= 2) ? 'rgba(251, 113, 133, 0.24)' : 'rgba(251, 113, 133, 0.12)';
+        ctx.beginPath();
+        ctx.moveTo(obsX, horizY);
+        ctx.lineTo(crestX, horizY);
+        ctx.lineTo(crestX, buoyY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Linha Horizontal Comum
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(obsX, horizY);
+        ctx.lineTo(crestX, horizY);
+        ctx.stroke();
+
+        // Hipotenusa Superior (para a Crista)
+        ctx.strokeStyle = '#22d3ee';
+        ctx.beginPath();
+        ctx.moveTo(obsX, horizY);
+        ctx.lineTo(crestX, crestY);
+        ctx.stroke();
+
+        // Hipotenusa Inferior (para a Boia Flutuante)
+        ctx.strokeStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.moveTo(obsX, horizY);
+        ctx.lineTo(crestX, buoyY);
+        ctx.stroke();
+
+        // Vertical do Pico: Cateto Superior (h1) e Cateto Inferior (h2)
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(crestX, crestY);
+        ctx.lineTo(crestX, horizY);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(crestX, horizY);
+        ctx.lineTo(crestX, buoyY);
+        ctx.stroke();
+
+        // Símbolos de Ângulo Reto (90°) em cima e em baixo na vertical do Pico
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 1.8;
+        ctx.strokeRect(crestX - 13, horizY - 13, 13, 13);
+        ctx.strokeRect(crestX - 13, horizY, 13, 13);
+
+        // Arcos dos dois ângulos junto ao clinómetro
+        const angUp = Math.atan2(crestY - horizY, crestX - obsX);
+        const angDown = Math.atan2(buoyY - horizY, crestX - obsX);
+
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(obsX, horizY, 44, angUp, 0);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(obsX, horizY, 38, 0, angDown);
+        ctx.stroke();
+
+        // Etiquetas das incógnitas h1 e h2 na vertical do Pico
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#22d3ee';
+        const labelH1 = (answersUnlocked && solutionStep >= 1) ? 'h₁ ≈ 8,81 m' : 'h₁ = ?';
+        ctx.fillText(labelH1, crestX + 10, (crestY + horizY) / 2 + 4);
+
+        ctx.fillStyle = '#fb7185';
+        const labelH2 = (answersUnlocked && solutionStep >= 2) ? 'h₂ ≈ 19,76 m' : 'h₂ = ?';
+        ctx.fillText(labelH2, crestX + 10, (horizY + buoyY) / 2 + 4);
+      }
+
+      // 6. MEDIDAS (SÓ DESENHA QUANDO O SELETOR DE MEDIDAS ESTÁ ATIVO)
+      if (showSolutionMeasures) {
+        ctx.font = 'bold 12px Inter, sans-serif';
+
+        // Etiqueta 26,95°
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#22d3ee';
+        ctx.fillText('26,95°', obsX + 50, horizY - 8);
+
+        // Etiqueta 48,74°
+        ctx.fillStyle = '#fb7185';
+        ctx.fillText('48,74°', obsX + 44, horizY + 20);
+
+        // Etiqueta Distância Horizontal (17,32 m)
+        const midX = (obsX + crestX) / 2;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+        ctx.fillRect(midX - 42, horizY - 11, 84, 20);
+        ctx.fillStyle = '#fde047';
+        ctx.textAlign = 'center';
+        ctx.fillText('17,32 m', midX, horizY + 3);
+      }
+
+      // Destaque da Altura Total (28,57 m) quando desbloqueado e Passo 3 ativo
+      if (answersUnlocked && solutionStep >= 3) {
+        ctx.fillStyle = 'rgba(6, 78, 59, 0.94)';
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(crestX - 142, crestY - 6, 132, 24);
+        ctx.strokeRect(crestX - 142, crestY - 6, 132, 24);
+        ctx.fillStyle = '#6ee7b7';
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('Total = 28,57 m', crestX - 134, crestY + 10);
+      }
+    }
+
+    // =========================================================
+    // LOOP PRINCIPAL DE ANIMAÇÃO (60 FPS)
+    // =========================================================
+    let lastTimestamp = 0;
+    function mainLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+      const elapsedSec = timestamp / 1000;
+
+      if (currentSlide === 1) {
+        drawNazareSlide1(elapsedSec);
+      } else if (currentSlide === 2) {
+        drawMeasureSlide2(elapsedSec);
+        drawPicoSimulationSlide2(dt);
+      } else if (currentSlide === 3) {
+        drawSolutionSlide3(elapsedSec);
+      }
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    // Arranque inicial após carregamento da página
+    window.onload = function () {
+      resetSandSimulation();
+      resizeAllCanvases();
+      requestAnimationFrame(mainLoop);
+    };
+  </script>
+</body>
+</html>

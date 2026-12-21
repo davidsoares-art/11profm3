@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Escala Cósmica — Funções Periódicas</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html, body {
+            background-color: #070b14;
+            color: #e2e8f0;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1e293b;
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #06b6d4;
+            cursor: pointer;
+            border: 2px solid #090d16;
+            box-shadow: 0 0 8px rgba(6, 182, 212, 0.7);
+            transition: transform 0.12s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        canvas {
+            touch-action: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .glass-panel {
+            background: rgba(13, 20, 36, 0.92);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(51, 65, 85, 0.65);
+        }
+    </style>
+</head>
+<body class="min-h-screen lg:h-screen flex flex-col justify-center font-sans antialiased selection:bg-cyan-500 selection:text-slate-950 p-2 sm:p-3">
+
+    <main class="max-w-7xl w-full mx-auto flex flex-col gap-2.5">
+        
+        <!-- CABEÇALHO COMPACTO -->
+        <header class="glass-panel rounded-xl px-3.5 py-2 shadow-lg flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                <h1 class="text-sm sm:text-base font-extrabold text-white tracking-tight">
+                    O Pulso do Universo <span class="text-cyan-400 font-mono text-xs font-normal">• A Escala Cósmica y = f(x)</span>
+                </h1>
+            </div>
+            <span class="text-[11px] font-mono text-slate-400">Do Átomo às Órbitas Planetárias</span>
+        </header>
+
+        <!-- SECÇÃO PRINCIPAL: A ESCALA CÓSMICA (7 ESCALAS) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+            
+            <!-- LADO ESQUERDO (7 COLUNAS): CANVAS + 7 PARAGENS -->
+            <div class="lg:col-span-7 glass-panel rounded-xl p-3 flex flex-col justify-between shadow-xl">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span id="scale-badge" class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/30 shrink-0">3/7 • Circadiano</span>
+                        <h2 id="scale-title" class="text-sm sm:text-base font-bold text-white truncate">Ciclo Circadiano (Hormonas 24h)</h2>
+                    </div>
+                    <button id="btn-scale-play" onclick="toggleScalePlay()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-mono font-bold text-cyan-300 shrink-0 transition">
+                        ⏸ Pausa
+                    </button>
+                </div>
+
+                <!-- Canvas Compacto -->
+                <div class="relative w-full h-[230px] sm:h-[255px] bg-slate-950 rounded-lg border border-slate-800 overflow-hidden">
+                    <canvas id="canvas-cosmic"></canvas>
+                </div>
+
+                <!-- Controlos Extras Exclusivos para O Teu Coração -->
+                <div id="heart-controls" class="hidden mt-2 p-2 rounded-lg bg-emerald-950/20 border border-emerald-500/35">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
+                        <span class="text-[10px] font-mono uppercase font-bold text-slate-300">💓 Estado Cardíaco:</span>
+                        <span id="heart-mode-badge" class="text-[10px] font-mono font-bold text-emerald-300">Repouso (~70 bpm)</span>
+                    </div>
+                    <div class="grid grid-cols-5 gap-1">
+                        <button onclick="setHeartMode('rest')" id="heart-btn-rest" class="py-1 px-1 rounded-md border text-[9.5px] font-bold transition truncate">
+                            Repouso
+                        </button>
+                        <button onclick="setHeartMode('exercise')" id="heart-btn-exercise" class="py-1 px-1 rounded-md border text-[9.5px] font-bold transition truncate">
+                            Exercício
+                        </button>
+                        <button onclick="setHeartMode('arrhythmia')" id="heart-btn-arrhythmia" class="py-1 px-1 rounded-md border text-[9.5px] font-bold transition truncate">
+                            Arritmia
+                        </button>
+                        <button onclick="setHeartMode('stroke')" id="heart-btn-stroke" class="py-1 px-1 rounded-md border text-[9.5px] font-bold transition truncate">
+                            AVC / Stress
+                        </button>
+                        <button onclick="setHeartMode('flatline')" id="heart-btn-flatline" class="py-1 px-1 rounded-md border text-[9.5px] font-bold transition truncate">
+                            Paragem
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Controlos Extras Exclusivos para Vénus & Terra -->
+                <div id="venus-controls" class="hidden mt-2 p-2 rounded-lg bg-pink-950/25 border border-pink-500/35 space-y-1.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <div class="flex justify-between text-[10px] font-mono mb-0.5">
+                                <span class="text-sky-300 font-bold">🌍 Vel. Terra (ciclos)</span>
+                                <span id="val-venus-earth" class="text-white font-bold">8</span>
+                            </div>
+                            <input type="range" id="slider-venus-earth" min="1" max="15" step="1" value="8" class="w-full" oninput="onVenusSpeedChange()">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[10px] font-mono mb-0.5">
+                                <span class="text-pink-300 font-bold">🪐 Vel. Vénus (ciclos)</span>
+                                <span id="val-venus-planet" class="text-white font-bold">13</span>
+                            </div>
+                            <input type="range" id="slider-venus-planet" min="1" max="20" step="1" value="13" class="w-full" oninput="onVenusSpeedChange()">
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-1 pt-0.5">
+                        <div class="flex flex-wrap items-center gap-1">
+                            <span class="text-[10px] font-mono text-slate-400">Razão:</span>
+                            <button onclick="setVenusPreset(8, 13)" class="px-2 py-0.5 rounded bg-pink-950/80 hover:bg-pink-900 border border-pink-500/50 text-[10px] font-mono text-pink-200 font-bold transition">8:13 (Rosa Real)</button>
+                            <button onclick="setVenusPreset(3, 5)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-slate-300 transition">3:5 (Estrela)</button>
+                            <button onclick="setVenusPreset(1, 2)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-slate-300 transition">1:2 (Coração)</button>
+                        </div>
+                        <button onclick="clearVenusChords()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-amber-300 transition">↺ Limpar Rasto</button>
+                    </div>
+                </div>
+
+                <!-- Slider + 7 Botões Compactos -->
+                <div class="mt-2.5 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-mono text-slate-400 shrink-0">Micro</span>
+                        <input type="range" id="slider-scale" min="0" max="6" step="1" value="2" class="w-full" oninput="setCosmicStop(Number(this.value))">
+                        <span class="text-[10px] font-mono text-slate-400 shrink-0">Macro</span>
+                    </div>
+                    
+                    <div class="grid grid-cols-7 gap-1">
+                        <button onclick="setCosmicStop(0)" id="stop-btn-0" class="py-1.5 px-1 rounded-lg bg-slate-900 border border-slate-800 text-center transition">
+                            <div class="text-xs">⚛️</div>
+                            <div class="text-[9.5px] font-bold text-slate-300 truncate">1. Átomos</div>
+                        </button>
+                        <button onclick="setCosmicStop(1)" id="stop-btn-1" class="py-1.5 px-1 rounded-lg bg-slate-900 border border-slate-800 text-center transition">
+                            <div class="text-xs">💓</div>
+                            <div class="text-[9.5px] font-bold text-slate-300 truncate">2. Coração</div>
+                        </button>
+                        <button onclick="setCosmicStop(2)" id="stop-btn-2" class="py-1.5 px-1 rounded-lg bg-cyan-950/80 border border-cyan-400 text-center transition">
+                            <div class="text-xs">🧬</div>
+                            <div class="text-[9.5px] font-bold text-white truncate">3. Hormonas</div>
+                        </button>
+                        <button onclick="setCosmicStop(3)" id="stop-btn-3" class="py-1.5 px-1 rounded-lg bg-slate-900 border border-slate-800 text-center transition">
+                            <div class="text-xs">🌍</div>
+                            <div class="text-[9.5px] font-bold text-slate-300 truncate">4. Terra/Dia</div>
+                        </button>
+                        <button onclick="setCosmicStop(4)" id="stop-btn-4" class="py-1.5 px-1 rounded-lg bg-slate-900 border border-slate-800 text-center transition">
+                            <div class="text-xs">🌓</div>
+                            <div class="text-[9.5px] font-bold text-slate-300 truncate">5. Lua/Marés</div>
+                        </button>
+                        <button onclick="setCosmicStop(5)" id="stop-btn-5" class="py-1.5 px-1 rounded-lg bg-slate-900 border border-slate-800 text-center transition">
+                            <div class="text-xs">☀️</div>
+                            <div class="text-[9.5px] font-bold text-slate-300 truncate">6. Estações</div>
+                        </button>
+                        <button onclick="setCosmicStop(6)" id="stop-btn-6" class="py-1.5 px-1 rounded-lg bg-slate-900 border border-slate-800 text-center transition">
+                            <div class="text-xs">🌹</div>
+                            <div class="text-[9.5px] font-bold text-slate-300 truncate">7. Vénus</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LADO DIREITO (5 COLUNAS): VARIÁVEIS (x vs y) + PERÍODO + CURIOSIDADE -->
+            <div class="lg:col-span-5 flex flex-col justify-between gap-2">
+                
+                <!-- PAINEL EM DESTAQUE: VARIÁVEIS DA FUNÇÃO PERIÓDICA -->
+                <div class="glass-panel rounded-xl p-3 shadow-lg border border-slate-700/80 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-white font-bold">Variáveis da Função Periódica</span>
+                        <span class="text-[11px] font-mono text-slate-400">y = f(x)</span>
+                    </div>
+
+                    <!-- Variável Independente (x) -->
+                    <div class="p-2 rounded-lg bg-cyan-950/40 border border-cyan-500/40">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-mono uppercase font-bold text-cyan-300">Variável Independente (x) — Avança sozinha</span>
+                            <span class="text-[10px] font-mono text-cyan-400">Eixo Horizontal →</span>
+                        </div>
+                        <div id="var-indep" class="text-xs sm:text-sm font-bold text-white mt-0.5">
+                            Hora do dia (x) de 0h a 24h
+                        </div>
+                    </div>
+
+                    <!-- Variável Dependente (y) -->
+                    <div class="p-2 rounded-lg bg-emerald-950/40 border border-emerald-500/40">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-mono uppercase font-bold text-emerald-300">Variável Dependente (y) — Sobe e desce</span>
+                            <span class="text-[10px] font-mono text-emerald-400">Eixo Vertical ↑</span>
+                        </div>
+                        <div id="var-dep" class="text-xs sm:text-sm font-bold text-white mt-0.5">
+                            Nível hormonal no sangue (y): Energia vs. Sono
+                        </div>
+                    </div>
+
+                    <!-- Período (P) -->
+                    <div class="p-2 rounded-lg bg-amber-950/35 border border-amber-500/40 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[10px] font-mono uppercase font-bold text-amber-300 block">Período (P) — Tempo de 1 Ciclo</span>
+                            <span id="scale-period-note" class="text-[11px] text-slate-300">2 ondas opostas / dia</span>
+                        </div>
+                        <div id="scale-period" class="text-sm sm:text-base font-extrabold font-mono text-amber-300 text-right shrink-0">
+                            24 horas
+                        </div>
+                    </div>
+                </div>
+
+                <!-- O que acontece + Perspetiva Cósmica Compacta -->
+                <div class="glass-panel rounded-xl p-3 shadow-lg bg-gradient-to-br from-slate-900/95 to-purple-950/35 border border-purple-500/30 flex-1 flex flex-col justify-between">
+                    <div>
+                        <span class="text-[10px] font-mono uppercase tracking-wider text-purple-300 font-bold">✦ Porque é que isto fascina?</span>
+                        <p id="scale-what" class="text-xs text-slate-300 leading-snug mt-1">
+                            De manhã (07h–09h) disparam o Cortisol e a Testosterona para te dar energia e foco; à noite (22h–03h) sobe a Melatonina para induzir o sono.
+                        </p>
+                        <p id="scale-curiosity" class="text-xs text-slate-200 leading-snug mt-1.5">
+                            A luz azul do telemóvel à noite engana o cérebro e trava a onda da Melatonina — por isso custa adormecer e o cansaço acumula.
+                        </p>
+                    </div>
+                    <div class="mt-2 pt-1.5 border-t border-slate-800 text-[11px] text-cyan-200 font-mono truncate">
+                        Regra: Para cada instante <span class="text-cyan-400 font-bold">x</span>, há um único valor <span class="text-emerald-400 font-bold">y</span>.
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const appState = {
+            cosmicStop: 2,
+            cosmicPlaying: true,
+            cosmicPhase: 0,
+            heartMode: 'rest',
+            venusChords: [],
+            venusEarthSpeed: 8,
+            venusPlanetSpeed: 13,
+            lastFrameTime: 0
+        };
+
+        // Configuração dos 5 estados cardíacos (Paragem 2)
+        const HEART_MODES = {
+            rest: {
+                id: 'rest',
+                label: 'Repouso',
+                canvasLabel: 'Repouso (~70 bpm)',
+                period: '~ 0,8 segundos',
+                periodNote: '60 a 75 ciclos/minuto',
+                accent: '#10b981',
+                speed: 2.2,
+                cycles: 3,
+                what: 'Em repouso, o coração contrai e relaxa num ciclo periódico regular para bombear sangue de forma eficiente.',
+                curiosity: 'Numa vida média, o teu coração completa mais de 2,5 mil milhões de ciclos periódicos sem parar.'
+            },
+            exercise: {
+                id: 'exercise',
+                label: 'Exercício',
+                canvasLabel: 'Exercício (~155 bpm)',
+                period: '~ 0,38 segundos',
+                periodNote: '140 a 170 ciclos/minuto',
+                accent: '#f59e0b',
+                speed: 4.5,
+                cycles: 5,
+                what: 'Durante o exercício físico, o coração precisa de enviar mais oxigénio aos músculos: o período encurta (mais frequência) e a amplitude do pulso aumenta.',
+                curiosity: 'Em termos matemáticos, acelerar o batimento é aumentar o parâmetro b da função (encurtando o período P) mantendo a regularidade.'
+            },
+            arrhythmia: {
+                id: 'arrhythmia',
+                label: 'Arritmia',
+                canvasLabel: 'Arritmia (Irregular)',
+                period: 'Variável',
+                periodNote: 'Perde a periodicidade',
+                accent: '#fb923c',
+                speed: 2.6,
+                cycles: 3.5,
+                what: 'Na arritmia, os impulsos elétricos do coração ficam descompassados: uns ciclos são muito curtos e outros demasiado longos.',
+                curiosity: 'A função deixa de ser estritamente periódica porque já não existe um tempo fixo P que se repita sempre da mesma forma.'
+            },
+            stroke: {
+                id: 'stroke',
+                label: 'AVC / Stress',
+                canvasLabel: 'AVC / Stress Agudo',
+                period: 'Irregular / Alto',
+                periodNote: 'Picos de pressão tensos',
+                accent: '#f43f5e',
+                speed: 3.6,
+                cycles: 4,
+                what: 'Num AVC ou episódio de stress agudo, a pressão arterial dispara e o ritmo cardíaco/circulatório pode tornar-se acelerado e irregular.',
+                curiosity: 'Os monitores hospitalares analisam precisamente o desvio em relação à onda periódica saudável para detetar alertas precoces.'
+            },
+            flatline: {
+                id: 'flatline',
+                label: 'Paragem',
+                canvasLabel: 'Assistolia (Paragem)',
+                period: 'Sem período',
+                periodNote: '0 ciclos / minuto',
+                accent: '#ef4444',
+                speed: 1.5,
+                cycles: 3,
+                what: 'Na paragem cardíaca (assistolia), deixa de haver contração rítmica: a função periódica reduz-se a uma linha quase constante (y ≈ 0).',
+                curiosity: 'É a prova mais clara de que a vida depende de funções periódicas — quando a onda desaparece, é preciso reanimar para reiniciar o ciclo.'
+            }
+        };
+
+        // Dados das 7 Paragens Cósmicas com Variável Independente (x) e Dependente (y)
+        const COSMIC_STOPS = [
+            {
+                badge: '1/7 • Átomos',
+                title: 'Átomos e Luz (Risca H-alfa do Hidrogénio)',
+                varIndep: 'Tempo (x) em femtossegundos (10⁻¹⁵ s)',
+                varDep: 'Campo eletromagnético da luz (y)',
+                xAxisLabel: 'x: Tempo (fs)',
+                yAxisLabel: 'y: Campo da Luz',
+                what: 'Cada elemento emite ondas de luz com um período fixo. Aqui vemos a luz vermelha característica do Hidrogénio (H-alfa).',
+                period: '2,19 × 10⁻¹⁵ s',
+                periodNote: '457 triliões de ciclos/s',
+                curiosity: 'Cada átomo tem uma "assinatura" de cores fixa: é assim que os astrónomos descobrem do que são feitas as estrelas a anos-luz.',
+                waveSpeed: 5.2,
+                waveCycles: 4,
+                accent: '#f43f5e'
+            },
+            {
+                badge: '2/7 • Corpo',
+                title: 'O Teu Coração',
+                varIndep: 'Tempo (x) em segundos (s)',
+                varDep: 'Pressão / Fluxo sanguíneo (y)',
+                xAxisLabel: 'x: Tempo (s)',
+                yAxisLabel: 'y: Pulso Cardíaco',
+                what: HEART_MODES.rest.what,
+                period: HEART_MODES.rest.period,
+                periodNote: HEART_MODES.rest.periodNote,
+                curiosity: HEART_MODES.rest.curiosity,
+                waveSpeed: HEART_MODES.rest.speed,
+                waveCycles: HEART_MODES.rest.cycles,
+                accent: HEART_MODES.rest.accent
+            },
+            {
+                badge: '3/7 • Relógio Interno',
+                title: 'Ciclo Circadiano (Hormonas ao Longo de 24h)',
+                varIndep: 'Hora do dia (x) de 0h a 24h',
+                varDep: 'Nível hormonal no sangue (y): Energia vs. Sono',
+                xAxisLabel: 'x: Hora do dia (24h)',
+                yAxisLabel: 'y: Nível Hormonal',
+                what: 'De manhã (07h–09h) disparam o Cortisol e a Testosterona para te dar energia e foco; à noite (22h–03h) sobe a Melatonina para induzir o sono.',
+                period: '24 horas',
+                periodNote: '2 ondas opostas / dia',
+                curiosity: 'A luz azul do telemóvel à noite engana o cérebro e trava a onda da Melatonina — por isso custa adormecer e o cansaço acumula.',
+                waveSpeed: 0.95,
+                waveCycles: 2,
+                accent: '#fbbf24'
+            },
+            {
+                badge: '4/7 • Planeta',
+                title: 'Rotação da Terra (Dia/Noite)',
+                varIndep: 'Tempo (x) em horas (h)',
+                varDep: 'Altura / Luz do Sol (y)',
+                xAxisLabel: 'x: Tempo (horas)',
+                yAxisLabel: 'y: Luz Solar',
+                what: 'A Terra gira sem parar: o teu lugar passa do Sol pleno (meio-dia) à sombra (meia-noite) e volta ao início.',
+                period: '24 horas',
+                periodNote: '1 rotação = 1 onda',
+                curiosity: 'A rotação da Terra a 1.670 km/h no equador é o metrónomo que regula a temperatura e a vida em todo o planeta.',
+                waveSpeed: 1.4,
+                waveCycles: 2,
+                accent: '#38bdf8'
+            },
+            {
+                badge: '5/7 • Lua/Marés',
+                title: 'A Lua e as Marés',
+                varIndep: 'Tempo (x) em horas (h)',
+                varDep: 'Nível da água do mar (y)',
+                xAxisLabel: 'x: Tempo (horas)',
+                yAxisLabel: 'y: Nível da Maré',
+                what: 'A maré sobe tanto do lado da Terra virado para a Lua (atração gravitacional) como do lado oposto (efeito da inércia/força centrífuga da órbita). Por isso, ao girar em 24h, cada praia passa por 2 marés cheias e 2 baixas.',
+                period: '~ 12h 25m',
+                periodNote: '2 marés cheias por dia',
+                curiosity: 'As tabelas de marés usadas por pescadores e surfistas são calculadas somando funções periódicas.',
+                waveSpeed: 1.2,
+                waveCycles: 2,
+                accent: '#f59e0b'
+            },
+            {
+                badge: '6/7 • Estações',
+                title: 'Estações do Ano',
+                varIndep: 'Tempo (x) em dias / meses',
+                varDep: 'Temperatura média / Inclinação solar (y)',
+                xAxisLabel: 'x: Tempo (meses)',
+                yAxisLabel: 'y: Temp. / Sol',
+                what: 'Enquanto gira inclinada, a Terra dá uma volta completa ao Sol, alternando Verão e Inverno.',
+                period: '365,25 dias',
+                periodNote: '4 estações por ciclo',
+                curiosity: 'Já deste cerca de 16 ou 17 voltas completas ao Sol a viajar a 107.000 km/h pelo espaço.',
+                waveSpeed: 0.9,
+                waveCycles: 2,
+                accent: '#a855f7'
+            },
+            {
+                badge: '7/7 • Órbitas 8:13',
+                title: 'Vénus e Terra (Rosa Cósmica 8:13)',
+                varIndep: 'Tempo (x) em anos terrestres',
+                varDep: 'Distância Terra–Vénus / Alinhamento (y)',
+                xAxisLabel: 'x: Anos Terrestres',
+                yAxisLabel: 'y: Dist. Terra–Vénus',
+                what: 'A cada 8 anos na Terra, Vénus completa exatamente 13 voltas ao Sol. As linhas que unem os dois planetas desenham uma rosa de 5 pétalas.',
+                period: '8 anos terrestres',
+                periodNote: '8 voltas Terra = 13 Vénus',
+                curiosity: 'Esta mandala espacial acontece naturalmente no Sistema Solar há milhares de milhões de anos sem ninguém a desenhar.',
+                waveSpeed: 0.75,
+                waveCycles: 5,
+                accent: '#f472b6'
+            }
+        ];
+
+        // Calcula o sinal cardíaco conforme o estado selecionado
+        function getHeartSignal(p, mode) {
+            if (mode === 'rest') {
+                const beat = Math.pow(Math.max(0, Math.sin(p)), 3) - 0.35 * Math.pow(Math.max(0, Math.sin(p - 0.5)), 4);
+                return beat * 1.1 - 0.15;
+            }
+            if (mode === 'exercise') {
+                const beat = Math.pow(Math.max(0, Math.sin(p)), 4) - 0.42 * Math.pow(Math.max(0, Math.sin(p - 0.45)), 4);
+                return beat * 1.3 - 0.18;
+            }
+            if (mode === 'arrhythmia') {
+                // Distorção de fase para criar batimentos descompassados
+                const warped = p + 0.85 * Math.sin(p * 0.37) + 0.45 * Math.cos(p * 0.71);
+                const beat = Math.pow(Math.max(0, Math.sin(warped)), 3) - 0.32 * Math.pow(Math.max(0, Math.sin(warped - 0.5)), 4);
+                const extra = 0.35 * Math.pow(Math.max(0, Math.sin(warped * 1.7 + 1.2)), 6);
+                return (beat + extra) * 1.1 - 0.15;
+            }
+            if (mode === 'stroke') {
+                // Ritmo acelerado, irregular e com picos de pressão arterial elevados
+                const warped = p + 0.65 * Math.sin(p * 0.53);
+                const main = Math.pow(Math.max(0, Math.sin(warped)), 3) - 0.25 * Math.pow(Math.max(0, Math.sin(warped - 0.4)), 4);
+                const spike = 0.28 * Math.sin(p * 2.3) * Math.sin(p * 0.7);
+                return Math.max(-0.95, Math.min(1.0, main * 1.25 + spike + 0.1));
+            }
+            // flatline (Assistolia): linha quase plana com pequeno ruído residual
+            return 0.03 * Math.sin(p * 7.3) + 0.015 * Math.cos(p * 13.1);
+        }
+
+        // Utilitário de Canvas Responsivo (DPR)
+        function setupCanvas(canvas) {
+            if (!canvas || !canvas.parentElement) return null;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return null;
+            const dpr = window.devicePixelRatio || 1;
+            if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+                canvas.width = Math.round(rect.width * dpr);
+                canvas.height = Math.round(rect.height * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, width: rect.width, height: rect.height };
+        }
+
+        // Alterar estado cardíaco na paragem 2
+        function setHeartMode(modeId) {
+            appState.heartMode = modeId;
+            const hm = HEART_MODES[modeId];
+
+            const stop = COSMIC_STOPS[1];
+            stop.what = hm.what;
+            stop.period = hm.period;
+            stop.periodNote = hm.periodNote;
+            stop.curiosity = hm.curiosity;
+            stop.waveSpeed = hm.speed;
+            stop.waveCycles = hm.cycles;
+            stop.accent = hm.accent;
+
+            const badge = document.getElementById('heart-mode-badge');
+            if (badge) {
+                badge.textContent = hm.canvasLabel;
+                badge.style.color = hm.accent;
+            }
+
+            // Atualiza estilo dos botões do painel cardíaco
+            Object.keys(HEART_MODES).forEach(k => {
+                const btn = document.getElementById(`heart-btn-${k}`);
+                if (!btn) return;
+                if (k === modeId) {
+                    const color = HEART_MODES[k].accent;
+                    btn.style.backgroundColor = `${color}30`;
+                    btn.style.borderColor = color;
+                    btn.style.color = '#ffffff';
+                } else {
+                    btn.style.backgroundColor = '#0f172a';
+                    btn.style.borderColor = '#1e293b';
+                    btn.style.color = '#94a3b8';
+                }
+            });
+
+            if (appState.cosmicStop === 1) {
+                document.getElementById('scale-period').textContent = hm.period;
+                document.getElementById('scale-period-note').textContent = hm.periodNote;
+                document.getElementById('scale-what').textContent = hm.what;
+                document.getElementById('scale-curiosity').textContent = hm.curiosity;
+            }
+        }
+
+        // Selecionar uma das 7 escalas
+        function setCosmicStop(idx) {
+            appState.cosmicStop = idx;
+            document.getElementById('slider-scale').value = idx;
+
+            const stop = COSMIC_STOPS[idx];
+            document.getElementById('scale-badge').textContent = stop.badge;
+            document.getElementById('scale-title').textContent = stop.title;
+            document.getElementById('var-indep').textContent = stop.varIndep;
+            document.getElementById('var-dep').textContent = stop.varDep;
+            document.getElementById('scale-period').textContent = stop.period;
+            document.getElementById('scale-period-note').textContent = stop.periodNote;
+            document.getElementById('scale-what').textContent = stop.what;
+            document.getElementById('scale-curiosity').textContent = stop.curiosity;
+
+            // Mostrar/ocultar controlos exclusivos
+            const heartPanel = document.getElementById('heart-controls');
+            if (idx === 1) {
+                heartPanel.classList.remove('hidden');
+                setHeartMode(appState.heartMode);
+            } else {
+                heartPanel.classList.add('hidden');
+            }
+
+            const venusPanel = document.getElementById('venus-controls');
+            if (idx === 6) {
+                venusPanel.classList.remove('hidden');
+                appState.venusChords = [];
+            } else {
+                venusPanel.classList.add('hidden');
+            }
+
+            for (let i = 0; i < 7; i++) {
+                const btn = document.getElementById(`stop-btn-${i}`);
+                if (i === idx) {
+                    btn.className = 'py-1.5 px-1 rounded-lg bg-cyan-950/80 border border-cyan-400 text-center transition shadow-md shadow-cyan-500/15';
+                    btn.querySelector('div:last-child').className = 'text-[9.5px] font-bold text-white truncate';
+                } else {
+                    btn.className = 'py-1.5 px-1 rounded-lg bg-slate-900 border border-slate-800 hover:border-cyan-500/50 text-center transition';
+                    btn.querySelector('div:last-child').className = 'text-[9.5px] font-bold text-slate-400 truncate';
+                }
+            }
+        }
+
+        function toggleScalePlay() {
+            appState.cosmicPlaying = !appState.cosmicPlaying;
+            document.getElementById('btn-scale-play').textContent = appState.cosmicPlaying ? '⏸ Pausa' : '▶ Animar';
+        }
+
+        function onVenusSpeedChange() {
+            appState.venusEarthSpeed = parseInt(document.getElementById('slider-venus-earth').value, 10);
+            appState.venusPlanetSpeed = parseInt(document.getElementById('slider-venus-planet').value, 10);
+            document.getElementById('val-venus-earth').textContent = appState.venusEarthSpeed;
+            document.getElementById('val-venus-planet').textContent = appState.venusPlanetSpeed;
+            appState.venusChords = [];
+        }
+
+        function setVenusPreset(earthSpd, venusSpd) {
+            appState.venusEarthSpeed = earthSpd;
+            appState.venusPlanetSpeed = venusSpd;
+            document.getElementById('slider-venus-earth').value = earthSpd;
+            document.getElementById('slider-venus-planet').value = venusSpd;
+            document.getElementById('val-venus-earth').textContent = earthSpd;
+            document.getElementById('val-venus-planet').textContent = venusSpd;
+            appState.venusChords = [];
+        }
+
+        function clearVenusChords() {
+            appState.venusChords = [];
+        }
+
+        function drawCosmicCanvas() {
+            const canvas = document.getElementById('canvas-cosmic');
+            const setup = setupCanvas(canvas);
+            if (!setup) return;
+            const { ctx, width, height } = setup;
+
+            const stop = COSMIC_STOPS[appState.cosmicStop];
+            const phase = appState.cosmicPhase;
+
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = '#050811';
+            ctx.fillRect(0, 0, width, height);
+
+            // Estrelas subtis de fundo
+            for (let i = 0; i < 34; i++) {
+                const sx = ((i * 97) % 100) / 100 * width;
+                const sy = ((i * 53) % 100) / 100 * height;
+                const alpha = 0.14 + 0.22 * Math.sin(phase * 1.4 + i);
+                ctx.fillStyle = `rgba(226, 232, 240, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(sx, sy, 1.1, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Modo Especial Vénus & Terra (100% do Canvas para a Animação Orbital)
+            if (appState.cosmicStop === 6) {
+                const simCx = width * 0.5;
+                const simCy = height * 0.5;
+                const orbitEarthR = Math.min(width, height) * 0.43;
+                const orbitVenusR = orbitEarthR * 0.723;
+
+                // Órbitas circulares
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(simCx, simCy, orbitEarthR, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(244, 114, 182, 0.28)';
+                ctx.beginPath();
+                ctx.arc(simCx, simCy, orbitVenusR, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Linhas históricas da mandala orbital
+                const totalChords = appState.venusChords.length;
+                for (let c = 0; c < totalChords; c++) {
+                    const ch = appState.venusChords[c];
+                    const alpha = 0.10 + (c / Math.max(1, totalChords)) * 0.52;
+                    ctx.strokeStyle = `rgba(244, 114, 182, ${alpha})`;
+                    ctx.lineWidth = 1.1;
+                    ctx.beginPath();
+                    ctx.moveTo(simCx + ch.ex * orbitEarthR, simCy - ch.ey * orbitEarthR);
+                    ctx.lineTo(simCx + ch.vx * orbitVenusR, simCy - ch.vy * orbitVenusR);
+                    ctx.stroke();
+                }
+
+                // Ângulos atuais proporcionais aos seletores
+                const earthAng = phase * (appState.venusEarthSpeed * 0.1);
+                const venusAng = phase * (appState.venusPlanetSpeed * 0.1);
+                const ex = Math.cos(earthAng), ey = Math.sin(earthAng);
+                const vx = Math.cos(venusAng), vy = Math.sin(venusAng);
+
+                // Linha de ligação atual
+                ctx.strokeStyle = 'rgba(253, 224, 71, 0.9)';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(simCx + ex * orbitEarthR, simCy - ey * orbitEarthR);
+                ctx.lineTo(simCx + vx * orbitVenusR, simCy - vy * orbitVenusR);
+                ctx.stroke();
+
+                // Sol no centro
+                const sunG = ctx.createRadialGradient(simCx, simCy, 2, simCx, simCy, 18);
+                sunG.addColorStop(0, '#fef08a');
+                sunG.addColorStop(0.65, '#f59e0b');
+                sunG.addColorStop(1, 'rgba(245, 158, 11, 0)');
+                ctx.fillStyle = sunG;
+                ctx.beginPath();
+                ctx.arc(simCx, simCy, 18, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Terra e Vénus
+                const earthPx = simCx + ex * orbitEarthR;
+                const earthPy = simCy - ey * orbitEarthR;
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(earthPx, earthPy, 7.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.4;
+                ctx.stroke();
+
+                const venusPx = simCx + vx * orbitVenusR;
+                const venusPy = simCy - vy * orbitVenusR;
+                ctx.fillStyle = '#f472b6';
+                ctx.beginPath();
+                ctx.arc(venusPx, venusPy, 6.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.4;
+                ctx.stroke();
+
+                // Legenda nos cantos
+                ctx.font = 'bold 11px JetBrains Mono, monospace';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText(`● Terra (${appState.venusEarthSpeed})`, 12, 20);
+                ctx.fillStyle = '#f472b6';
+                ctx.fillText(`● Vénus (${appState.venusPlanetSpeed})`, 12, 36);
+
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#fde047';
+                ctx.fillText(`Razão ${appState.venusEarthSpeed} : ${appState.venusPlanetSpeed}`, width - 12, 20);
+                return;
+            }
+
+            // Divisão padrão para as escalas 1 a 6: Esquerda (36%) = Fenómeno | Direita (64%) = Gráfico y = f(x)
+            const simCx = width * 0.18;
+            const simCy = height * 0.48;
+            const simR = Math.min(width * 0.12, height * 0.27);
+
+            const graphLeft = width * 0.42;
+            const graphRight = width - 16;
+            const graphW = Math.max(90, graphRight - graphLeft);
+            const graphCy = height * 0.50;
+            const graphAmp = height * 0.28;
+
+            // Linha divisória vertical
+            ctx.strokeStyle = 'rgba(51, 65, 85, 0.5)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(width * 0.36, 12);
+            ctx.lineTo(width * 0.36, height - 12);
+            ctx.stroke();
+
+            let currentSignal = Math.sin(phase);
+            let projY = graphCy - currentSignal * graphAmp;
+
+            // 1. Fenómeno Cósmico à Esquerda
+            if (appState.cosmicStop === 0) {
+                const pulse = 1 + 0.12 * Math.sin(phase * 3);
+                const grad = ctx.createRadialGradient(simCx, simCy, 2, simCx, simCy, simR * 0.55 * pulse);
+                grad.addColorStop(0, '#ffffff');
+                grad.addColorStop(0.45, '#f43f5e');
+                grad.addColorStop(1, 'rgba(244, 63, 94, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(simCx, simCy, simR * 0.55 * pulse, 0, Math.PI * 2);
+                ctx.fill();
+
+                for (let o = 0; o < 3; o++) {
+                    ctx.save();
+                    ctx.translate(simCx, simCy);
+                    ctx.rotate((o * Math.PI) / 3);
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.38)';
+                    ctx.lineWidth = 1.3;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, simR, simR * 0.36, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    const eAng = phase * 2.2 + o * 2.1;
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(simR * Math.cos(eAng), simR * 0.36 * Math.sin(eAng), 3.8, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Indicador de estado quântico (Excitação vs. Desexcitação/Emissão)
+                const isEmitting = Math.cos(phase) < 0;
+                if (isEmitting) {
+                    const photonProg = ((-Math.cos(phase)) + 1) * 0.5;
+                    const px = simCx + simR * 0.4 + photonProg * (simR * 0.9);
+                    ctx.fillStyle = '#f43f5e';
+                    ctx.beginPath();
+                    ctx.arc(px, simCy - 6, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.fillStyle = isEmitting ? '#fb7185' : '#94a3b8';
+                ctx.font = 'bold 10px JetBrains Mono, monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(isEmitting ? '⬇ Desexcitação (Emite)' : '⬆ Excitação (Absorve)', simCx, simCy + simR + 18);
+
+            } else if (appState.cosmicStop === 1) {
+                const hm = HEART_MODES[appState.heartMode];
+                currentSignal = getHeartSignal(phase, appState.heartMode);
+                projY = graphCy - currentSignal * graphAmp;
+
+                const isFlat = appState.heartMode === 'flatline';
+                const pulseAmount = isFlat ? 0 : Math.max(0, currentSignal);
+                const scale = isFlat ? 0.96 : (1 + 0.17 * pulseAmount);
+
+                ctx.save();
+                ctx.translate(simCx, simCy);
+                ctx.scale(scale, scale);
+
+                ctx.fillStyle = isFlat ? 'rgba(100, 116, 139, 0.14)' : `${hm.accent}2b`;
+                ctx.beginPath();
+                ctx.arc(0, 0, simR * 0.85, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = isFlat ? '#475569' : hm.accent;
+                ctx.beginPath();
+                const s = simR * 0.48;
+                ctx.moveTo(0, s * 0.75);
+                ctx.bezierCurveTo(-s * 1.4, -s * 0.2, -s * 0.7, -s * 1.1, 0, -s * 0.35);
+                ctx.bezierCurveTo(s * 0.7, -s * 1.1, s * 1.4, -s * 0.2, 0, s * 0.75);
+                ctx.fill();
+                ctx.restore();
+
+                ctx.fillStyle = hm.accent;
+                ctx.font = 'bold 9.5px JetBrains Mono, monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(hm.canvasLabel, simCx, simCy + simR + 18);
+
+            } else if (appState.cosmicStop === 2) {
+                // Relógio Biológico Circadiano 24h
+                const hour = (((phase / (Math.PI * 2)) * 24) % 24 + 24) % 24;
+                const clockAng = (hour / 24) * Math.PI * 2 - Math.PI / 2;
+
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.arc(simCx, simCy, simR * 0.86, 0, Math.PI);
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(129, 140, 248, 0.35)';
+                ctx.beginPath();
+                ctx.arc(simCx, simCy, simR * 0.86, Math.PI, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(simCx, simCy, simR * 0.76, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = 'bold 8.5px JetBrains Mono, monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('00h', simCx, simCy - simR * 0.94);
+                ctx.fillText('12h', simCx, simCy + simR * 1.08);
+                ctx.fillText('06h', simCx + simR * 1.12, simCy + 3);
+                ctx.fillText('18h', simCx - simR * 1.12, simCy + 3);
+
+                const hx = simCx + simR * 0.68 * Math.cos(clockAng);
+                const hy = simCy + simR * 0.68 * Math.sin(clockAng);
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(simCx, simCy);
+                ctx.lineTo(hx, hy);
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(hx, hy, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                const hh = String(Math.floor(hour)).padStart(2, '0');
+                const mm = String(Math.floor((hour % 1) * 60)).padStart(2, '0');
+                const isDay = hour >= 6 && hour < 19;
+                ctx.fillStyle = isDay ? '#fbbf24' : '#a5b4fc';
+                ctx.font = 'bold 10px JetBrains Mono, monospace';
+                ctx.fillText(`${hh}:${mm} ${isDay ? '☀' : '🌙'}`, simCx, simCy + simR + 22);
+
+                const cortAngle = ((hour - 8) / 24) * Math.PI * 2;
+                currentSignal = Math.cos(cortAngle);
+                projY = graphCy - currentSignal * graphAmp;
+
+            } else if (appState.cosmicStop === 3) {
+                const sunGrad = ctx.createLinearGradient(simCx - simR * 1.5, simCy, simCx + simR, simCy);
+                sunGrad.addColorStop(0, 'rgba(251, 191, 36, 0.32)');
+                sunGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                ctx.fillStyle = sunGrad;
+                ctx.fillRect(simCx - simR * 1.5, simCy - simR * 1.1, simR * 2.4, simR * 2.2);
+
+                ctx.fillStyle = '#0284c7';
+                ctx.beginPath();
+                ctx.arc(simCx, simCy, simR * 0.8, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(7, 11, 20, 0.74)';
+                ctx.beginPath();
+                ctx.arc(simCx, simCy, simR * 0.81, -Math.PI / 2, Math.PI / 2);
+                ctx.fill();
+
+                currentSignal = -Math.cos(phase);
+                projY = graphCy - currentSignal * graphAmp;
+                const px = simCx + simR * 0.8 * Math.cos(phase);
+                const py = simCy - simR * 0.8 * Math.sin(phase);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = 'bold 10px JetBrains Mono, monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(currentSignal >= 0 ? '☀ DIA' : '🌙 NOITE', simCx, simCy + simR + 18);
+
+            } else if (appState.cosmicStop === 4) {
+                // Órbita da Lua
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.arc(simCx, simCy, simR * 0.96, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Duas protuberâncias oceânicas (alinhadas com o eixo Terra–Lua)
+                const majorRx = simR * 0.68;
+                const minorRy = simR * 0.37;
+
+                ctx.save();
+                ctx.translate(simCx, simCy);
+                ctx.rotate(-phase);
+
+                // Elipse dos oceanos (cheia nos 2 extremos opostos)
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.32)';
+                ctx.strokeStyle = 'rgba(125, 211, 252, 0.85)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, majorRx, minorRy, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Linha tracejada sutil ligando os dois polos de maré cheia
+                ctx.strokeStyle = 'rgba(252, 211, 77, 0.7)';
+                ctx.setLineDash([3, 2]);
+                ctx.lineWidth = 1.1;
+                ctx.beginPath();
+                ctx.moveTo(-majorRx, 0);
+                ctx.lineTo(majorRx, 0);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.restore();
+
+                // Etiquetas 'Cheia' (nos dois extremos alinhados com a Lua) e 'Baixa' (perpendiculares)
+                const cosP = Math.cos(phase);
+                const sinP = Math.sin(phase);
+                ctx.font = 'bold 8.5px JetBrains Mono, monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                ctx.fillStyle = '#fde047';
+                ctx.fillText('Cheia', simCx + (majorRx + 14) * cosP, simCy - (majorRx + 14) * sinP);
+                ctx.fillText('Cheia', simCx - (majorRx + 14) * cosP, simCy + (majorRx + 14) * sinP);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText('Baixa', simCx + (minorRy + 12) * sinP, simCy + (minorRy + 12) * cosP);
+                ctx.fillText('Baixa', simCx - (minorRy + 12) * sinP, simCy - (minorRy + 12) * cosP);
+                ctx.textBaseline = 'alphabetic';
+
+                // Terra no centro
+                ctx.fillStyle = '#0ea5e9';
+                ctx.beginPath();
+                ctx.arc(simCx, simCy, simR * 0.30, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                // Lua na órbita
+                const mx = simCx + simR * 0.96 * cosP;
+                const my = simCy - simR * 0.96 * sinP;
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.arc(mx, my, 6.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fcd34d';
+                ctx.font = 'bold 9.5px JetBrains Mono, monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('2 Marés Cheias / Dia', simCx, simCy + simR + 20);
+
+            } else if (appState.cosmicStop === 5) {
+                ctx.strokeStyle = 'rgba(168, 85, 247, 0.38)';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.arc(simCx, simCy, simR * 0.95, 0, Math.PI * 2);
+                ctx.stroke();
+
+                const sunG = ctx.createRadialGradient(simCx, simCy, 2, simCx, simCy, simR * 0.42);
+                sunG.addColorStop(0, '#fef08a');
+                sunG.addColorStop(0.6, '#f59e0b');
+                sunG.addColorStop(1, 'rgba(245, 158, 11, 0)');
+                ctx.fillStyle = sunG;
+                ctx.beginPath();
+                ctx.arc(simCx, simCy, simR * 0.42, 0, Math.PI * 2);
+                ctx.fill();
+
+                const ex = simCx + simR * 0.95 * Math.cos(phase);
+                const ey = simCy - simR * 0.95 * Math.sin(phase);
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(ex, ey, 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                const seasons = ['Primavera', 'Verão', 'Outono', 'Inverno'];
+                const sIdx = Math.floor((((phase % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 2));
+                ctx.fillStyle = '#d8b4fe';
+                ctx.font = 'bold 10px JetBrains Mono, monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(seasons[sIdx], simCx, simCy + simR + 18);
+            }
+
+            // 2. Gráfico à Direita com Eixos Explícitos (x e y) e Período (P)
+            const topY = graphCy - graphAmp;
+            const botY = graphCy + graphAmp;
+
+            // Eixo Vertical (Y — Variável Dependente)
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(graphLeft, topY - 10);
+            ctx.lineTo(graphLeft, botY + 10);
+            ctx.stroke();
+
+            ctx.fillStyle = '#34d399';
+            ctx.beginPath();
+            ctx.moveTo(graphLeft, topY - 14);
+            ctx.lineTo(graphLeft - 4, topY - 6);
+            ctx.lineTo(graphLeft + 4, topY - 6);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.font = 'bold 10px JetBrains Mono, monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(`↑ ${stop.yAxisLabel}`, graphLeft + 6, topY - 8);
+
+            // Eixo Horizontal Central (X — Variável Independente)
+            ctx.strokeStyle = 'rgba(34, 211, 238, 0.55)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(graphLeft, graphCy);
+            ctx.lineTo(graphRight, graphCy);
+            ctx.stroke();
+
+            ctx.fillStyle = '#22d3ee';
+            ctx.beginPath();
+            ctx.moveTo(graphRight + 2, graphCy);
+            ctx.lineTo(graphRight - 6, graphCy - 4);
+            ctx.lineTo(graphRight - 6, graphCy + 4);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = '9px JetBrains Mono, monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText('MÁX', graphLeft - 5, topY + 4);
+            ctx.fillText('MÍN', graphLeft - 5, botY + 3);
+
+            ctx.fillStyle = '#22d3ee';
+            ctx.font = 'bold 10px JetBrains Mono, monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(`${stop.xAxisLabel} →`, graphRight - 4, botY + 18);
+
+            // Marcação visual de 1 Período (P)
+            const hidePeriodBar = appState.cosmicStop === 1 && (appState.heartMode === 'arrhythmia' || appState.heartMode === 'stroke' || appState.heartMode === 'flatline');
+            const pBarY = botY + 13;
+
+            if (!hidePeriodBar) {
+                const oneCycleW = graphW / stop.waveCycles;
+                const pX1 = graphLeft + 6;
+                const pX2 = pX1 + oneCycleW;
+
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(pX1, pBarY - 4); ctx.lineTo(pX1, pBarY + 4);
+                ctx.moveTo(pX1, pBarY); ctx.lineTo(pX2, pBarY);
+                ctx.moveTo(pX2, pBarY - 4); ctx.lineTo(pX2, pBarY + 4);
+                ctx.stroke();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = 'bold 9.5px JetBrains Mono, monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('1 Período (P)', (pX1 + pX2) / 2, pBarY - 3);
+            } else {
+                ctx.fillStyle = '#fb7185';
+                ctx.font = 'bold 9px JetBrains Mono, monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('⚠ Sem período fixo (quebra a periodicidade)', graphLeft + 6, pBarY);
+            }
+
+            // Curva Sinusoidal / Cardíaca
+            const samples = 160;
+            if (appState.cosmicStop === 0) {
+                for (let i = 1; i <= samples; i++) {
+                    const tPrev = (i - 1) / samples;
+                    const tCurr = i / samples;
+                    const pPrev = phase - (1 - tPrev) * stop.waveCycles * Math.PI * 2;
+                    const pCurr = phase - (1 - tCurr) * stop.waveCycles * Math.PI * 2;
+                    const sigPrev = Math.sin(pPrev);
+                    const sigCurr = Math.sin(pCurr);
+
+                    const gx1 = graphLeft + tPrev * graphW;
+                    const gy1 = graphCy - sigPrev * graphAmp;
+                    const gx2 = graphLeft + tCurr * graphW;
+                    const gy2 = graphCy - sigCurr * graphAmp;
+
+                    const descending = sigCurr < sigPrev;
+                    ctx.save();
+                    if (descending) {
+                        ctx.strokeStyle = '#f43f5e';
+                        ctx.lineWidth = 3.2;
+                        ctx.setLineDash([]);
+                    } else {
+                        ctx.strokeStyle = '#475569';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([4, 4]);
+                    }
+                    ctx.beginPath();
+                    ctx.moveTo(gx1, gy1);
+                    ctx.lineTo(gx2, gy2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            } else if (appState.cosmicStop === 2) {
+                // Onda 1: Cortisol / Testosterona
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2.8;
+                ctx.beginPath();
+                for (let i = 0; i <= samples; i++) {
+                    const tFrac = i / samples;
+                    const gx = graphLeft + tFrac * graphW;
+                    const localPhase = phase - (1 - tFrac) * stop.waveCycles * Math.PI * 2;
+                    const localHour = (localPhase / (Math.PI * 2)) * 24;
+                    const sigCort = Math.cos(((localHour - 8) / 24) * Math.PI * 2);
+                    const gy = graphCy - sigCort * graphAmp;
+                    if (i === 0) ctx.moveTo(gx, gy);
+                    else ctx.lineTo(gx, gy);
+                }
+                ctx.stroke();
+
+                // Onda 2: Melatonina
+                ctx.strokeStyle = '#818cf8';
+                ctx.lineWidth = 2.8;
+                ctx.beginPath();
+                for (let i = 0; i <= samples; i++) {
+                    const tFrac = i / samples;
+                    const gx = graphLeft + tFrac * graphW;
+                    const localPhase = phase - (1 - tFrac) * stop.waveCycles * Math.PI * 2;
+                    const localHour = (localPhase / (Math.PI * 2)) * 24;
+                    const sigMela = Math.cos(((localHour - 2) / 24) * Math.PI * 2);
+                    const gy = graphCy - sigMela * graphAmp;
+                    if (i === 0) ctx.moveTo(gx, gy);
+                    else ctx.lineTo(gx, gy);
+                }
+                ctx.stroke();
+
+                const currHour = (((phase / (Math.PI * 2)) * 24) % 24 + 24) % 24;
+                const currMela = Math.cos(((currHour - 2) / 24) * Math.PI * 2);
+                const melaY = graphCy - currMela * graphAmp;
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(graphRight, melaY, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#818cf8';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.font = 'bold 9.5px JetBrains Mono, monospace';
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText('● Cortisol/Testost. (Manhã)', graphRight - 4, topY + 2);
+                ctx.fillStyle = '#a5b4fc';
+                ctx.fillText('● Melatonina (Noite)', graphRight - 4, topY + 14);
+            } else {
+                ctx.strokeStyle = stop.accent;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                for (let i = 0; i <= samples; i++) {
+                    const tFrac = i / samples;
+                    const gx = graphLeft + tFrac * graphW;
+                    const localPhase = phase - (1 - tFrac) * stop.waveCycles * Math.PI * 2;
+                    let sig;
+                    if (appState.cosmicStop === 1) {
+                        sig = getHeartSignal(localPhase, appState.heartMode);
+                    } else if (appState.cosmicStop === 3) {
+                        sig = -Math.cos(localPhase);
+                    } else {
+                        sig = Math.sin(localPhase);
+                    }
+                    const gy = graphCy - sig * graphAmp;
+                    if (i === 0) ctx.moveTo(gx, gy);
+                    else ctx.lineTo(gx, gy);
+                }
+                ctx.stroke();
+            }
+
+            // Ponto atual na ponta direita
+            const isAtomDark = appState.cosmicStop === 0 && Math.cos(phase) >= 0;
+            ctx.fillStyle = isAtomDark ? '#94a3b8' : '#ffffff';
+            ctx.beginPath();
+            ctx.arc(graphRight, projY, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = isAtomDark ? '#475569' : stop.accent;
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+        }
+
+        // Loop Principal de Animação (60 FPS)
+        function mainLoop(timestamp) {
+            if (!appState.lastFrameTime) appState.lastFrameTime = timestamp;
+            const dt = Math.min(0.05, (timestamp - appState.lastFrameTime) / 1000);
+            appState.lastFrameTime = timestamp;
+
+            if (appState.cosmicPlaying) {
+                const stop = COSMIC_STOPS[appState.cosmicStop];
+                appState.cosmicPhase += dt * stop.waveSpeed * Math.PI;
+                if (appState.cosmicStop === 6) {
+                    const earthAng = appState.cosmicPhase * (appState.venusEarthSpeed * 0.1);
+                    const venusAng = appState.cosmicPhase * (appState.venusPlanetSpeed * 0.1);
+                    const lastChord = appState.venusChords[appState.venusChords.length - 1];
+                    const stepDelta = Math.max(
+                        Math.abs(earthAng - (lastChord ? lastChord.eAng : -999)),
+                        Math.abs(venusAng - (lastChord ? lastChord.vAng : -999))
+                    );
+                    if (!lastChord || stepDelta > 0.15) {
+                        appState.venusChords.push({
+                            eAng: earthAng,
+                            vAng: venusAng,
+                            ex: Math.cos(earthAng),
+                            ey: Math.sin(earthAng),
+                            vx: Math.cos(venusAng),
+                            vy: Math.sin(venusAng)
+                        });
+                        if (appState.venusChords.length > 130) {
+                            appState.venusChords.shift();
+                        }
+                    }
+                }
+            }
+            drawCosmicCanvas();
+            requestAnimationFrame(mainLoop);
+        }
+
+        window.addEventListener('resize', drawCosmicCanvas);
+
+        window.onload = function () {
+            setHeartMode('rest');
+            setCosmicStop(2);
+            requestAnimationFrame(mainLoop);
+        };
+    </script>
+</body>
+</html>
